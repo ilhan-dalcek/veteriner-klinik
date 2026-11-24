@@ -1,0 +1,14 @@
+namespace VeterinerKlinik.Models;
+
+// Hekimin randevu verebildiği saat aralığı; aynı güne birden çok aralık girilebilir
+public class MusaitlikSaati
+{
+    public int Id { get; set; }
+
+    public int VeterinerId { get; set; }
+    public Veteriner? Veteriner { get; set; }
+
+    public DayOfWeek Gun { get; set; }
+    public TimeOnly BaslangicSaati { get; set; }
+    public TimeOnly BitisSaati { get; set; }
+}

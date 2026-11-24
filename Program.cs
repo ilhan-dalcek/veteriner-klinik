@@ -1,7 +1,14 @@
+using Microsoft.EntityFrameworkCore;
+using VeterinerKlinik.Veri;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+// Veritabanı bağlamı; bağlantı dizesi appsettings.json'daki VeriTabani'dan okunur
+builder.Services.AddDbContext<VeriTabani>(secenekler =>
+    secenekler.UseSqlServer(builder.Configuration.GetConnectionString("VeriTabani")));
 
 var app = builder.Build();
 
