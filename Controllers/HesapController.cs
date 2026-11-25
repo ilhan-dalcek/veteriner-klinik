@@ -1,0 +1,116 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using VeterinerKlinik.Kimlik;
+using VeterinerKlinik.Models;
+using VeterinerKlinik.ViewModels;
+
+namespace VeterinerKlinik.Controllers;
+
+// Üye olma, giriş ve çıkış işlemleri
+public class HesapController : Controller
+{
+    private readonly UserManager<Kullanici> _kullaniciYoneticisi;
+    private readonly SignInManager<Kullanici> _girisYoneticisi;
+
+    public HesapController(UserManager<Kullanici> kullaniciYoneticisi, SignInManager<Kullanici> girisYoneticisi)
+    {
+        _kullaniciYoneticisi = kullaniciYoneticisi;
+        _girisYoneticisi = girisYoneticisi;
+    }
+
+    [HttpGet]
+    public IActionResult Kayit()
+    {
+        return View();
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Kayit(KayitVM model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        // Kullanıcı adı olarak e-posta kullanılır
+        var kullanici = new Kullanici
+        {
+            UserName = model.Eposta,
+            Email = model.Eposta,
+            Ad = model.Ad,
+            Soyad = model.Soyad
+        };
+
+        var sonuc = await _kullaniciYoneticisi.CreateAsync(kullanici, model.Sifre);
+        if (!sonuc.Succeeded)
+        {
+            foreach (var hata in sonuc.Errors)
+            {
+                ModelState.AddModelError(string.Empty, hata.Description);
+            }
+            return View(model);
+        }
+
+        await _kullaniciYoneticisi.AddToRoleAsync(kullanici, Roller.Uye);
+        await _girisYoneticisi.SignInAsync(kullanici, isPersistent: false);
+
+        TempData["Mesaj"] = $"Hoş geldiniz {kullanici.Ad}, üyeliğiniz oluşturuldu.";
+        return RedirectToAction("Index", "Home");
+    }
+
+    [HttpGet]
+    public IActionResult Giris(string? donusAdresi)
+    {
+        return View(new GirisVM { DonusAdresi = donusAdresi });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Giris(GirisVM model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        // lockoutOnFailure: hatalı denemeler sayılır, sınır aşılınca hesap kilitlenir
+        var sonuc = await _girisYoneticisi.PasswordSignInAsync(
+            model.Eposta, model.Sifre, model.BeniHatirla, lockoutOnFailure: true);
+
+        if (sonuc.Succeeded)
+        {
+            // Yalnızca site içindeki bir adrese dönülür, başka siteye yönlendirme yapılmaz
+            if (Url.IsLocalUrl(model.DonusAdresi))
+            {
+                return LocalRedirect(model.DonusAdresi);
+            }
+            return RedirectToAction("Index", "Home");
+        }
+
+        if (sonuc.IsLockedOut)
+        {
+            ModelState.AddModelError(string.Empty, "Çok fazla hatalı deneme yapıldı. Hesabınız kilitlendi, birkaç dakika sonra tekrar deneyin.");
+        }
+        else
+        {
+            // Hangi bilginin yanlış olduğu söylenmez
+            ModelState.AddModelError(string.Empty, "E-posta ya da şifre hatalı.");
+        }
+        return View(model);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Cikis()
+    {
+        await _girisYoneticisi.SignOutAsync();
+        return RedirectToAction("Index", "Home");
+    }
+
+    [HttpGet]
+    public IActionResult ErisimEngellendi()
+    {
+        return View();
+    }
+}

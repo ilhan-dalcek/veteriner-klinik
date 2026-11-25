@@ -1,0 +1,24 @@
+﻿@* Menünün sağ tarafı: giriş yapan kişinin adı ve çıkış ya da giriş ve üye ol bağlantıları *@
+<ul class="navbar-nav">
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <li class="nav-item">
+            <span class="nav-link text-dark">@(User.FindFirst("AdSoyad")?.Value)</span>
+        </li>
+        <li class="nav-item">
+            @* Çıkış bağlantıyla değil POST formuyla yapılır; başka bir site kullanıcıyı habersiz çıkaramaz *@
+            <form asp-controller="Hesap" asp-action="Cikis" method="post">
+                <button type="submit" class="nav-link btn btn-link text-dark">Çıkış</button>
+            </form>
+        </li>
+    }
+    else
+    {
+        <li class="nav-item">
+            <a class="nav-link text-dark" asp-controller="Hesap" asp-action="Giris">Giriş Yap</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link text-dark" asp-controller="Hesap" asp-action="Kayit">Üye Ol</a>
+        </li>
+    }
+</ul>
