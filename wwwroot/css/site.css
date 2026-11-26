@@ -1,31 +1,357 @@
-html {
-  font-size: 14px;
+/* VetKlinik görünümü: renkler, yazı tipi ve Bootstrap değişkenlerinin ezilmesi */
+
+/* Açık tema renkleri */
+:root {
+    --vk-patlican: #4A1B5C;
+    --vk-patlican-koyu: #3A1248;
+    --vk-bant: #4A1B5C;
+    --vk-bal: #FFB020;
+    --vk-bal-koyu: #E89B00;
+    --vk-zemin: #FFFFFF;
+    --vk-yuzey: #F6F0FA;
+    --vk-cizgi: #E7DDF0;
+    --vk-metin: #26152F;
+    --vk-metin-ikincil: #5B4A66;
+    --vk-basari: #1E9E6A;
+    --vk-basari-zemin: #E3F5EC;
+    --vk-basari-metin: #146B47;
+    --vk-baglanti: #4A1B5C;
+    --vk-baglanti-rgb: 74, 27, 92;
+    --vk-baglanti-ustunde-rgb: 58, 18, 72;
 }
 
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
+/* Koyu tema renkleri; tema çerezi "koyu" ise html etiketine data-bs-theme="dark" yazılır */
+:root[data-bs-theme=dark] {
+    --vk-patlican: #7A3A94;
+    --vk-patlican-koyu: #63287A;
+    --vk-bant: #33123F;
+    --vk-zemin: #1B1220;
+    --vk-yuzey: #251A2C;
+    --vk-cizgi: #3A2C44;
+    --vk-metin: #F1EAF5;
+    --vk-metin-ikincil: #BFAFCB;
+    --vk-basari: #3FC48E;
+    --vk-basari-zemin: #173528;
+    --vk-basari-metin: #7FE0B4;
+    --vk-baglanti: #CBA6E0;
+    --vk-baglanti-rgb: 203, 166, 224;
+    --vk-baglanti-ustunde-rgb: 228, 208, 240;
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+/* Bootstrap'in kendi değişkenleri yukarıdaki renklere bağlanır */
+:root {
+    --bs-body-font-family: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --bs-body-line-height: 1.6;
+    --bs-body-bg: var(--vk-zemin);
+    --bs-body-color: var(--vk-metin);
+    --bs-emphasis-color: var(--vk-metin);
+    --bs-secondary-color: var(--vk-metin-ikincil);
+    --bs-border-color: var(--vk-cizgi);
+    --bs-link-color: var(--vk-baglanti);
+    --bs-link-color-rgb: var(--vk-baglanti-rgb);
+    --bs-link-hover-color-rgb: var(--vk-baglanti-ustunde-rgb);
+    --bs-border-radius: .75rem;
 }
 
-html {
-  position: relative;
-  min-height: 100%;
+h1, h2, h3, h4, .h1, .h2, .h3, .h4 {
+    font-weight: 800;
+    letter-spacing: -.01em;
 }
 
-body {
-  margin-bottom: 60px;
+h5, h6, .h5, .h6 {
+    font-weight: 700;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+/* Bootstrap'in mavi düğme ve odak renkleri patlıcan ve bala çevrilir.
+   Düğme renkleri Bootstrap derlenirken sınıfa yazıldığı için her sınıfta ayrıca ezilir. */
+.btn-primary {
+    --bs-btn-bg: var(--vk-patlican);
+    --bs-btn-border-color: var(--vk-patlican);
+    --bs-btn-hover-bg: var(--vk-patlican-koyu);
+    --bs-btn-hover-border-color: var(--vk-patlican-koyu);
+    --bs-btn-active-bg: var(--vk-patlican-koyu);
+    --bs-btn-active-border-color: var(--vk-patlican-koyu);
+    --bs-btn-disabled-bg: var(--vk-patlican);
+    --bs-btn-disabled-border-color: var(--vk-patlican);
+    --bs-btn-focus-shadow-rgb: 255, 176, 32;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+.btn-outline-primary {
+    --bs-btn-color: var(--vk-baglanti);
+    --bs-btn-border-color: var(--vk-baglanti);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--vk-patlican);
+    --bs-btn-hover-border-color: var(--vk-patlican);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--vk-patlican-koyu);
+    --bs-btn-active-border-color: var(--vk-patlican-koyu);
+    --bs-btn-focus-shadow-rgb: 255, 176, 32;
+}
+
+/* Bal rengi, hap biçiminde ana düğme (Üye ol gibi) */
+.btn-bal {
+    --bs-btn-color: #3A1248;
+    --bs-btn-bg: var(--vk-bal);
+    --bs-btn-border-color: var(--vk-bal);
+    --bs-btn-hover-color: #3A1248;
+    --bs-btn-hover-bg: var(--vk-bal-koyu);
+    --bs-btn-hover-border-color: var(--vk-bal-koyu);
+    --bs-btn-active-color: #3A1248;
+    --bs-btn-active-bg: var(--vk-bal-koyu);
+    --bs-btn-active-border-color: var(--vk-bal-koyu);
+    --bs-btn-focus-shadow-rgb: 255, 176, 32;
+    --bs-btn-font-weight: 800;
+    padding-inline: 1.4rem;
+    border-radius: 50rem;
+}
+
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+    border-color: var(--vk-patlican);
+    box-shadow: 0 0 0 .25rem rgba(255, 176, 32, .35);
+}
+
+.form-check-input:checked {
+    background-color: var(--vk-patlican);
+    border-color: var(--vk-patlican);
+}
+
+/* "İçeriğe geç" bağlantısı yalnızca klavyeyle odaklanınca görünür */
+.vk-icerige-gec:focus {
+    position: absolute;
+    top: .5rem;
+    left: .5rem;
+    z-index: 1080;
+    padding: .5rem 1rem;
+    border-radius: .5rem;
+    background: var(--vk-bal);
+    color: #3A1248;
+    font-weight: 800;
+}
+
+/* Üst menü: her sayfada patlıcan renkli şerit */
+.vk-bant {
+    background-color: var(--vk-bant);
+    color: #fff;
+}
+
+.navbar.vk-bant {
+    --bs-navbar-color: rgba(255, 255, 255, .85);
+    --bs-navbar-hover-color: #fff;
+    --bs-navbar-active-color: var(--vk-bal);
+    --bs-navbar-brand-color: #fff;
+    --bs-navbar-brand-hover-color: #fff;
+}
+
+.vk-logo {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    font-weight: 800;
+}
+
+/* Pati işareti; boyutu kullanıldığı yere göre değişir */
+.vk-pati {
+    width: 1.5em;
+    height: 1.5em;
+    fill: var(--vk-bal);
+}
+
+/* Ana sayfanın karşılama bölümü; menüyle aynı renkte devam eder */
+.vk-karsilama {
+    padding: 2.5rem 0 3.5rem;
+}
+
+/* text-wrap: satırlar dengeli bölünür, son kelime tek başına kalmaz */
+.vk-karsilama h1 {
+    max-width: 20ch;
+    font-size: clamp(2rem, 4.5vw, 3rem);
+    line-height: 1.12;
+    text-wrap: balance;
+}
+
+.vk-karsilama .lead {
+    max-width: 42ch;
+    margin-bottom: 1.75rem;
+    color: rgba(255, 255, 255, .85);
+    text-wrap: pretty;
+}
+
+/* Örnek randevu kartı; alttaki kesik çizgi bir randevu fişini andırır */
+.vk-randevu-karti {
+    position: relative;
+    max-width: 21rem;
+    padding: 1.25rem 1.25rem 1rem;
+    border: 1px solid var(--vk-cizgi);
+    border-radius: 1rem;
+    background: var(--vk-zemin);
+    color: var(--vk-metin);
+    box-shadow: 0 1rem 2.5rem rgba(20, 6, 26, .35);
+}
+
+.vk-ornek {
+    position: absolute;
+    top: 1rem;
+    right: 1.1rem;
+    font-size: .8rem;
+    color: var(--vk-metin-ikincil);
+}
+
+.vk-kart-baslik {
+    margin-bottom: .5rem;
+    font-size: 1.15rem;
+    font-weight: 800;
+}
+
+.vk-kart-satir {
+    margin-bottom: .25rem;
+    color: var(--vk-metin-ikincil);
+}
+
+.vk-kart-satir .bi {
+    margin-right: .4rem;
+    color: var(--vk-baglanti);
+}
+
+.vk-rozet-onay {
+    display: inline-block;
+    margin-top: .5rem;
+    padding: .2rem .75rem;
+    border-radius: 50rem;
+    background: var(--vk-basari-zemin);
+    color: var(--vk-basari-metin);
+    font-size: .8rem;
+    font-weight: 800;
+}
+
+.vk-randevu-karti figcaption {
+    margin-top: 1rem;
+    padding-top: .75rem;
+    border-top: 1px dashed var(--vk-cizgi);
+    font-size: .85rem;
+    color: var(--vk-metin-ikincil);
+}
+
+/* Randevu adımlarının numaraları */
+.vk-adim-no {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background: var(--vk-bal);
+    color: #3A1248;
+    font-size: 1.1rem;
+    font-weight: 800;
+}
+
+/* Yüzey renginde panel (klinik listesi, formlar) */
+.vk-panel {
+    border-radius: 1rem;
+    background: var(--vk-yuzey);
+}
+
+.vk-klinik {
+    height: 100%;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--vk-cizgi);
+    border-radius: .75rem;
+    background: var(--vk-zemin);
+}
+
+.vk-klinik .bi {
+    margin-right: .35rem;
+    color: var(--vk-baglanti);
+}
+
+.vk-form-kart {
+    max-width: 28rem;
+    margin: 1rem auto;
+    padding: 2rem;
+}
+
+/* 404, hata ve erişim engellendi sayfaları */
+.vk-durum {
+    max-width: 30rem;
+    margin: 2rem auto;
+    text-align: center;
+}
+
+.vk-durum .vk-pati {
+    width: 4rem;
+    height: 4rem;
+    margin-bottom: 1rem;
+}
+
+/* Yönetim düzeninin sol menüsü */
+.vk-yan-menu {
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+    width: 100%;
+}
+
+.vk-yan-menu a {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    padding: .55rem .8rem;
+    border-radius: .6rem;
+    color: var(--vk-metin);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.vk-yan-menu a:hover {
+    background: var(--vk-yuzey);
+}
+
+.vk-yan-menu a.active {
+    background: var(--vk-patlican);
+    color: #fff;
+}
+
+@media (min-width: 992px) {
+    .vk-yan-kutu {
+        padding: .5rem;
+        border: 1px solid var(--vk-cizgi);
+        border-radius: 1rem;
+    }
+}
+
+/* Yönetim panelindeki sayılar */
+.vk-sayi {
+    height: 100%;
+    padding: 1rem 1.1rem;
+    border-radius: .9rem;
+    background: var(--vk-yuzey);
+}
+
+.vk-sayi-deger {
+    display: block;
+    font-size: 1.9rem;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.vk-sayi-ad {
+    color: var(--vk-metin-ikincil);
+}
+
+.vk-sayi-ad .vk-pati {
+    width: 1em;
+    height: 1em;
+    margin-right: .25rem;
+    vertical-align: -.125em;
+}
+
+/* Köşe bildirimi ve altbilgi */
+.vk-bildirim .bi {
+    color: var(--vk-basari);
+}
+
+.vk-altbilgi {
+    color: var(--vk-metin-ikincil);
 }

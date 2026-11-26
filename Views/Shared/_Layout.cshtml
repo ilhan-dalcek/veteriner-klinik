@@ -1,53 +1,87 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+﻿@{
+    // Tema çerezi "koyu" ise sayfa koyu temayla açılır
+    var koyuTema = Context.Request.Cookies["tema"] == "koyu";
+    var temaAciklamasi = koyuTema ? "Açık temaya geç" : "Koyu temaya geç";
+
+    // Menüde bulunulan sayfanın bağlantısı vurgulanır
+    var denetleyici = ViewContext.RouteData.Values["controller"]?.ToString();
+    var anaSayfada = denetleyici == "Home" && ViewContext.RouteData.Values["action"]?.ToString() == "Index";
+    var yonetimde = denetleyici == "Yonetim";
+}
+<!DOCTYPE html>
+<html lang="tr" data-bs-theme="@(koyuTema ? "dark" : "light")">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - VeterinerKlinik</title>
+    <title>@ViewData["Title"] - VetKlinik</title>
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" />
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/VeterinerKlinik.styles.css" asp-append-version="true" />
 </head>
-<body>
+<body class="d-flex flex-column min-vh-100">
+    <a class="visually-hidden-focusable vk-icerige-gec" href="#icerik">İçeriğe geç</a>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">VeterinerKlinik</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+        <nav class="navbar navbar-expand-lg vk-bant" data-bs-theme="dark" aria-label="Ana menü">
+            <div class="container">
+                <a class="navbar-brand vk-logo" asp-controller="Home" asp-action="Index">
+                    <partial name="_PatiIsareti" />
+                    VetKlinik
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#anaMenu"
+                        aria-controls="anaMenu" aria-expanded="false" aria-label="Menüyü aç">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+                <div class="collapse navbar-collapse" id="anaMenu">
+                    <ul class="navbar-nav me-auto">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link @(anaSayfada ? "active" : null)" aria-current="@(anaSayfada ? "page" : null)"
+                               asp-controller="Home" asp-action="Index">Ana sayfa</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
+                        @if (User.IsInRole(Roller.Admin))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @(yonetimde ? "active" : null)" aria-current="@(yonetimde ? "page" : null)"
+                                   asp-controller="Yonetim" asp-action="Index">Yönetim</a>
+                            </li>
+                        }
                     </ul>
+                    @* Tema düğmesi bir form: çerezi sunucu yazar, sonra aynı sayfaya dönülür *@
+                    <form asp-controller="Tema" asp-action="Degistir" method="post" class="me-lg-1">
+                        <input type="hidden" name="donusAdresi" value="@($"{Context.Request.Path}{Context.Request.QueryString}")" />
+                        <button type="submit" class="nav-link btn btn-link" title="@temaAciklamasi" aria-label="@temaAciklamasi">
+                            <i class="bi @(koyuTema ? "bi-sun" : "bi-moon-stars")" aria-hidden="true"></i>
+                            <span class="d-lg-none ms-1">@temaAciklamasi</span>
+                        </button>
+                    </form>
                     <partial name="_GirisDurumu" />
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @* Bir işlemden sonra yalnızca bir kez gösterilen bilgi mesajı (TempData) *@
-            @if (TempData["Mesaj"] is string mesaj)
-            {
-                <div class="alert alert-success">@mesaj</div>
-            }
-            @RenderBody()
-        </main>
-    </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - VeterinerKlinik - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <main id="icerik" class="flex-grow-1">
+        @await RenderSectionAsync("Bant", required: false)
+        <div class="container py-4">
+            @RenderBody()
+        </div>
+    </main>
+
+    <footer class="vk-altbilgi border-top">
+        <div class="container py-3 d-flex flex-wrap justify-content-between gap-2 small">
+            <span>Web Programlama dönem projesi, İlhan Dalçek, 1. Öğretim A Grubu</span>
+            <a class="link-secondary" href="https://github.com/ilhan-dalcek/veteriner-klinik" target="_blank" rel="noopener noreferrer">
+                <i class="bi bi-github me-1" aria-hidden="true"></i>GitHub
+            </a>
         </div>
     </footer>
+
+    <partial name="_Bildirim" />
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

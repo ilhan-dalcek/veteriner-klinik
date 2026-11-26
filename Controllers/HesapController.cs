@@ -85,6 +85,13 @@ public class HesapController : Controller
             {
                 return LocalRedirect(model.DonusAdresi);
             }
+
+            // Admin doğrudan yönetim paneline, diğerleri ana sayfaya gider
+            var kullanici = await _kullaniciYoneticisi.FindByEmailAsync(model.Eposta);
+            if (kullanici != null && await _kullaniciYoneticisi.IsInRoleAsync(kullanici, Roller.Admin))
+            {
+                return RedirectToAction("Index", "Yonetim");
+            }
             return RedirectToAction("Index", "Home");
         }
 

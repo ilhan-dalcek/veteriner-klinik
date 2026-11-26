@@ -1,4 +1,5 @@
-﻿// Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
-// for details on configuring this project to bundle and minify static web assets.
-
-// Write your JavaScript code.
+﻿// Sayfada bildirim (TempData mesajı) varsa gösterilir.
+// Bootstrap bildirimi birkaç saniye sonra kapatır; fare üzerindeyken bekletir.
+document.querySelectorAll('.toast').forEach(function (bildirim) {
+    bootstrap.Toast.getOrCreateInstance(bildirim).show();
+});

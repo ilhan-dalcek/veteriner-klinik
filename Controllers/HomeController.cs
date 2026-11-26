@@ -1,19 +1,31 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using VeterinerKlinik.Models;
+using VeterinerKlinik.Servisler;
 
 namespace VeterinerKlinik.Controllers;
 
+// Ziyaretçinin de görebildiği genel sayfalar
 public class HomeController : Controller
 {
-    public IActionResult Index()
+    private readonly IKlinikServisi _klinikServisi;
+
+    public HomeController(IKlinikServisi klinikServisi)
     {
-        return View();
+        _klinikServisi = klinikServisi;
     }
 
-    public IActionResult Privacy()
+    // Ana sayfa: tanıtım, randevu adımları ve klinik listesi
+    public async Task<IActionResult> Index()
     {
-        return View();
+        var klinikler = await _klinikServisi.KlinikleriListeleAsync();
+        return View(klinikler);
+    }
+
+    // 404 gibi durum kodlarında gösterilen sayfa (Program.cs'teki UseStatusCodePagesWithReExecute)
+    public IActionResult Durum(int kod)
+    {
+        return View(kod);
     }
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

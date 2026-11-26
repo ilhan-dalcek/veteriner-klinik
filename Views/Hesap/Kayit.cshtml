@@ -1,48 +1,48 @@
 ﻿@model KayitVM
 @{
-    ViewData["Title"] = "Üye Ol";
+    ViewData["Title"] = "Üye ol";
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-6 col-lg-5">
-        <h1 class="h3 mb-3">Üye Ol</h1>
+<div class="vk-panel vk-form-kart">
+    <h1 class="h3 mb-3">Üye ol</h1>
 
-        <form asp-action="Kayit" method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <form asp-action="Kayit" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
-            <div class="mb-3">
+        <div class="row g-3 mb-3">
+            <div class="col-sm-6">
                 <label asp-for="Ad" class="form-label"></label>
-                <input asp-for="Ad" class="form-control" />
+                <input asp-for="Ad" class="form-control" autocomplete="given-name" />
                 <span asp-validation-for="Ad" class="text-danger"></span>
             </div>
-            <div class="mb-3">
+            <div class="col-sm-6">
                 <label asp-for="Soyad" class="form-label"></label>
-                <input asp-for="Soyad" class="form-control" />
+                <input asp-for="Soyad" class="form-control" autocomplete="family-name" />
                 <span asp-validation-for="Soyad" class="text-danger"></span>
             </div>
-            <div class="mb-3">
-                <label asp-for="Eposta" class="form-label"></label>
-                <input asp-for="Eposta" class="form-control" autocomplete="username" />
-                <span asp-validation-for="Eposta" class="text-danger"></span>
-            </div>
-            <div class="mb-3">
-                <label asp-for="Sifre" class="form-label"></label>
-                <input asp-for="Sifre" class="form-control" autocomplete="new-password" />
-                <span asp-validation-for="Sifre" class="text-danger"></span>
-            </div>
-            <div class="mb-3">
-                <label asp-for="SifreTekrar" class="form-label"></label>
-                <input asp-for="SifreTekrar" class="form-control" autocomplete="new-password" />
-                <span asp-validation-for="SifreTekrar" class="text-danger"></span>
-            </div>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Eposta" class="form-label"></label>
+            <input asp-for="Eposta" class="form-control" autocomplete="username" />
+            <span asp-validation-for="Eposta" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Sifre" class="form-label"></label>
+            <input asp-for="Sifre" class="form-control" autocomplete="new-password" />
+            <span asp-validation-for="Sifre" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="SifreTekrar" class="form-label"></label>
+            <input asp-for="SifreTekrar" class="form-control" autocomplete="new-password" />
+            <span asp-validation-for="SifreTekrar" class="text-danger"></span>
+        </div>
 
-            <button type="submit" class="btn btn-primary w-100">Üye Ol</button>
-        </form>
+        <button type="submit" class="btn btn-primary w-100">Üye ol</button>
+    </form>
 
-        <p class="mt-3 text-center">
-            Zaten üye misiniz? <a asp-action="Giris">Giriş yapın</a>
-        </p>
-    </div>
+    <p class="mt-3 mb-0 text-center">
+        Zaten üye misiniz? <a asp-action="Giris">Giriş yapın</a>
+    </p>
 </div>
 
 @section Scripts {

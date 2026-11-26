@@ -1,0 +1,35 @@
+﻿@model PanelSayilari
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Yönetim paneli";
+}
+
+<h1 class="h3 mb-1">Yönetim paneli</h1>
+<p class="text-body-secondary mb-4">Hoş geldiniz, @(User.FindFirst("AdSoyad")?.Value).</p>
+
+<div class="row g-3">
+    <div class="col-6 col-xl-3">
+        <div class="vk-sayi">
+            <span class="vk-sayi-deger">@Model.Uye</span>
+            <span class="vk-sayi-ad"><i class="bi bi-people me-1" aria-hidden="true"></i>Üye</span>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="vk-sayi">
+            <span class="vk-sayi-deger">@Model.Klinik</span>
+            <span class="vk-sayi-ad"><i class="bi bi-hospital me-1" aria-hidden="true"></i>Klinik</span>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="vk-sayi">
+            <span class="vk-sayi-deger">@Model.Hekim</span>
+            <span class="vk-sayi-ad"><i class="bi bi-person-badge me-1" aria-hidden="true"></i>Hekim</span>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="vk-sayi">
+            <span class="vk-sayi-deger">@Model.Hayvan</span>
+            <span class="vk-sayi-ad"><partial name="_PatiIsareti" />Evcil hayvan</span>
+        </div>
+    </div>
+</div>

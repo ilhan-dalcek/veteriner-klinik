@@ -1,0 +1,38 @@
+﻿@{
+    Layout = "_Layout";
+    var panelde = ViewContext.RouteData.Values["controller"]?.ToString() == "Yonetim";
+}
+@* Yönetim sayfalarının ortak düzeni: solda yönetim menüsü, sağda sayfanın içeriği.
+   Geniş ekranda menü sabit durur, telefonda düğmeyle açılan bir panele dönüşür. *@
+<div class="row g-4">
+    <div class="col-lg-3">
+        <button class="btn btn-outline-primary d-lg-none" type="button" data-bs-toggle="offcanvas"
+                data-bs-target="#yonetimMenusu" aria-controls="yonetimMenusu">
+            <i class="bi bi-list me-1" aria-hidden="true"></i>Yönetim menüsü
+        </button>
+        <div class="offcanvas-lg offcanvas-start" tabindex="-1" id="yonetimMenusu" aria-labelledby="yonetimMenusuBaslik">
+            <div class="offcanvas-header">
+                <h2 class="offcanvas-title h5" id="yonetimMenusuBaslik">Yönetim</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#yonetimMenusu" aria-label="Kapat"></button>
+            </div>
+            <div class="offcanvas-body">
+                <nav class="vk-yan-menu vk-yan-kutu" aria-label="Yönetim menüsü">
+                    <a class="@(panelde ? "active" : null)" aria-current="@(panelde ? "page" : null)"
+                       asp-controller="Yonetim" asp-action="Index">
+                        <i class="bi bi-speedometer2" aria-hidden="true"></i>Panel
+                    </a>
+                    <a asp-controller="Home" asp-action="Index">
+                        <i class="bi bi-house" aria-hidden="true"></i>Siteye dön
+                    </a>
+                </nav>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-9">
+        @RenderBody()
+    </div>
+</div>
+
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}

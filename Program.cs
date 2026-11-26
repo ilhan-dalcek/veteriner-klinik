@@ -1,7 +1,11 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
+using VeterinerKlinik.AraKatmanlar;
 using VeterinerKlinik.Kimlik;
 using VeterinerKlinik.Models;
+using VeterinerKlinik.Servisler;
 using VeterinerKlinik.Veri;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -41,6 +45,10 @@ builder.Services.ConfigureApplicationCookie(secenekler =>
     secenekler.ReturnUrlParameter = "donusAdresi";
 });
 
+// Servisler: iş kuralları burada; controller'lar ve ileride API ile MCP aynı servisleri kullanır
+builder.Services.AddScoped<IKlinikServisi, KlinikServisi>();
+builder.Services.AddScoped<IPanelServisi, PanelServisi>();
+
 var app = builder.Build();
 
 // Açılışta bekleyen migration'lar uygulanır, ardından roller ve admin hesabı eklenir
@@ -60,6 +68,22 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+// Tarih ve sayılar her bilgisayarda Türkçe biçimde gösterilir (26.11.2026, 1.250,50)
+var trTR = new CultureInfo("tr-TR");
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(trTR),
+    SupportedCultures = [trTR],
+    SupportedUICultures = [trTR]
+});
+
+// Her istek yöntemi, adresi, sonucu ve süresiyle günlüğe yazılır
+app.UseMiddleware<IstekGunlugu>();
+
+// 404 gibi durum kodlarında Türkçe bir sayfa gösterilir
+app.UseStatusCodePagesWithReExecute("/Home/Durum", "?kod={0}");
+
 app.UseRouting();
 
 // Önce kim olduğu (giriş çerezi), sonra neye yetkisi olduğu kontrol edilir
