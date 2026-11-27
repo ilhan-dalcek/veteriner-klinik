@@ -214,15 +214,23 @@ h5, h6, .h5, .h6 {
     color: var(--vk-baglanti);
 }
 
-.vk-rozet-onay {
+/* Durum rozetleri: onaylandı, şu an açık gibi */
+.vk-rozet {
     display: inline-block;
-    margin-top: .5rem;
     padding: .2rem .75rem;
     border-radius: 50rem;
-    background: var(--vk-basari-zemin);
-    color: var(--vk-basari-metin);
     font-size: .8rem;
     font-weight: 800;
+}
+
+.vk-rozet-yesil {
+    background: var(--vk-basari-zemin);
+    color: var(--vk-basari-metin);
+}
+
+.vk-rozet-gri {
+    background: var(--vk-cizgi);
+    color: var(--vk-metin-ikincil);
 }
 
 .vk-randevu-karti figcaption {
@@ -253,12 +261,24 @@ h5, h6, .h5, .h6 {
     background: var(--vk-yuzey);
 }
 
+/* Klinik kartı; stretched-link sayesinde kartın tamamı tıklanır */
 .vk-klinik {
+    position: relative;
     height: 100%;
     padding: 1rem 1.1rem;
     border: 1px solid var(--vk-cizgi);
     border-radius: .75rem;
     background: var(--vk-zemin);
+}
+
+.vk-klinik:hover,
+.vk-klinik:focus-within {
+    border-color: var(--vk-baglanti);
+}
+
+.vk-klinik h3 a {
+    color: inherit;
+    text-decoration: none;
 }
 
 .vk-klinik .bi {
@@ -345,6 +365,103 @@ h5, h6, .h5, .h6 {
     height: 1em;
     margin-right: .25rem;
     vertical-align: -.125em;
+}
+
+/* Panel kartı bir sayfaya gidiyorsa kartın tamamı tıklanır */
+.vk-sayi-baglanti {
+    position: relative;
+}
+
+.vk-sayi-baglanti a {
+    text-decoration: none;
+}
+
+.vk-sayi-baglanti:hover,
+.vk-sayi-baglanti:focus-within {
+    background: var(--vk-cizgi);
+}
+
+/* Yönetim formları */
+.vk-form-genis {
+    max-width: 44rem;
+}
+
+.vk-kisa-alan {
+    max-width: 16rem;
+}
+
+/* Klinik formundaki gün satırları; kapalı günün saat kutuları soluk görünür */
+.vk-gun {
+    border-bottom: 1px solid var(--vk-cizgi);
+}
+
+.vk-gun-adi {
+    width: 6.5rem;
+    font-weight: 700;
+}
+
+.vk-gun:has(.form-check-input:not(:checked)) input[type="time"] {
+    opacity: .45;
+}
+
+/* Satırdaki hata yeri yalnızca hata varken yer kaplar */
+.vk-gun .field-validation-valid {
+    display: none;
+}
+
+/* Yönetim listeleri ve hizmet tabloları */
+.vk-tablo {
+    --bs-table-bg: transparent;
+}
+
+.vk-tablo thead th {
+    font-size: .85rem;
+    font-weight: 700;
+    color: var(--vk-metin-ikincil);
+}
+
+/* Ücretlerin rakamları alt alta hizalanır */
+.vk-tutar {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Klinik sayfası: adres ve telefon satırı, çalışma saatleri */
+.vk-klinik-bilgi {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem 1.25rem;
+    color: var(--vk-metin-ikincil);
+}
+
+.vk-klinik-bilgi .bi {
+    margin-right: .35rem;
+    color: var(--vk-baglanti);
+}
+
+.vk-saatler {
+    --bs-table-bg: transparent;
+}
+
+/* Gün adları normal yazılır; böylece yalnızca bugünün satırı kalın görünür */
+.vk-saatler th {
+    padding-left: .6rem;
+    font-weight: 400;
+}
+
+/* Bugünün satırı kalın yazılır, solunda bal rengi çizgi olur */
+.vk-saatler .vk-bugun > * {
+    font-weight: 800;
+}
+
+.vk-saatler .vk-bugun th {
+    box-shadow: inset 3px 0 0 var(--vk-bal);
+}
+
+.vk-bugun-yazi {
+    margin-left: .25rem;
+    font-size: .8rem;
+    font-weight: 700;
+    color: var(--vk-metin-ikincil);
 }
 
 /* Köşe bildirimi ve altbilgi */

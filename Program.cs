@@ -11,7 +11,14 @@ using VeterinerKlinik.Veri;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(secenekler =>
+{
+    // Sayı ya da saat alanına geçersiz değer yazıldığında çıkan hazır mesajlar Türkçeleştirilir
+    var mesajlar = secenekler.ModelBindingMessageProvider;
+    mesajlar.SetValueMustBeANumberAccessor(alan => $"{alan} bir sayı olmalı.");
+    mesajlar.SetAttemptedValueIsInvalidAccessor((deger, alan) => $"\"{deger}\" {alan} için geçerli bir değer değil.");
+    mesajlar.SetValueMustNotBeNullAccessor(_ => "Bu alan boş bırakılamaz.");
+});
 
 // Veritabanı bağlamı; bağlantı dizesi appsettings.json'daki VeriTabani'dan okunur
 builder.Services.AddDbContext<VeriTabani>(secenekler =>
@@ -47,6 +54,7 @@ builder.Services.ConfigureApplicationCookie(secenekler =>
 
 // Servisler: iş kuralları burada; controller'lar ve ileride API ile MCP aynı servisleri kullanır
 builder.Services.AddScoped<IKlinikServisi, KlinikServisi>();
+builder.Services.AddScoped<IHizmetServisi, HizmetServisi>();
 builder.Services.AddScoped<IPanelServisi, PanelServisi>();
 
 var app = builder.Build();

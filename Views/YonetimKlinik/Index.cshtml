@@ -1,0 +1,49 @@
+﻿@model List<KlinikOzeti>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Klinikler";
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h1 class="h3 mb-0">Klinikler</h1>
+    <a class="btn btn-primary" asp-action="Ekle"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Klinik ekle</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <p class="text-body-secondary">Henüz klinik eklenmedi. İlk kliniği Klinik ekle düğmesiyle ekleyebilirsiniz.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle vk-tablo">
+            <thead>
+                <tr>
+                    <th scope="col">Klinik</th>
+                    <th scope="col">Telefon</th>
+                    <th scope="col" class="text-end">Hizmet</th>
+                    <th scope="col"><span class="visually-hidden">İşlemler</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var klinik in Model)
+                {
+                    <tr>
+                        <td>
+                            <a class="fw-bold" asp-controller="Klinik" asp-action="Detay" asp-route-id="@klinik.Id">@klinik.Ad</a>
+                            <div class="small text-body-secondary">@klinik.Adres</div>
+                        </td>
+                        <td class="text-nowrap">@klinik.Telefon</td>
+                        <td class="text-end">
+                            <a asp-controller="YonetimHizmet" asp-action="Index" asp-route-klinikId="@klinik.Id">@klinik.HizmetSayisi<span class="visually-hidden"> hizmeti göster</span></a>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-primary" asp-action="Duzenle" asp-route-id="@klinik.Id">Düzenle</a>
+                            <a class="btn btn-sm btn-outline-danger" asp-action="Sil" asp-route-id="@klinik.Id">Sil</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

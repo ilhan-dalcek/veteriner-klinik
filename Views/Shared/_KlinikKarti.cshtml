@@ -1,0 +1,9 @@
+﻿@model Klinik
+@* Klinik kartı: ana sayfada ve klinik listesinde kullanılır, kartın tamamı klinik sayfasına gider *@
+<div class="vk-klinik">
+    <h3 class="h6 mb-2">
+        <a class="stretched-link" asp-controller="Klinik" asp-action="Detay" asp-route-id="@Model.Id">@Model.Ad</a>
+    </h3>
+    <p class="small mb-1"><i class="bi bi-geo-alt" aria-hidden="true"></i>@Model.Adres</p>
+    <p class="small mb-0"><i class="bi bi-telephone" aria-hidden="true"></i>@Model.Telefon</p>
+</div>

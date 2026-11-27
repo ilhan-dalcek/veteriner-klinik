@@ -1,0 +1,73 @@
+﻿@model KlinikFormVM
+@{
+    Layout = "_AdminLayout";
+    var yeni = Model.Id == 0;
+    ViewData["Title"] = yeni ? "Klinik ekle" : "Kliniği düzenle";
+}
+
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+
+@* Form, sayfanın açıldığı adrese gönderilir: Ekle ya da Duzenle/5 *@
+<form method="post" class="vk-panel vk-form-genis p-3 p-sm-4">
+    <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+
+    <div class="mb-3">
+        <label asp-for="Ad" class="form-label"></label>
+        <input asp-for="Ad" class="form-control" />
+        <span asp-validation-for="Ad" class="text-danger small"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Adres" class="form-label"></label>
+        <textarea asp-for="Adres" class="form-control" rows="2"></textarea>
+        <span asp-validation-for="Adres" class="text-danger small"></span>
+    </div>
+
+    <div class="mb-4">
+        <label asp-for="Telefon" class="form-label"></label>
+        <input asp-for="Telefon" class="form-control vk-kisa-alan" placeholder="0264 555 10 20" />
+        <span asp-validation-for="Telefon" class="text-danger small"></span>
+    </div>
+
+    <fieldset>
+        <legend class="h5 mb-1">Çalışma saatleri</legend>
+        <p class="small text-body-secondary mb-2">Klinik o gün kapalıysa Açık düğmesini kapatın.</p>
+
+        <div class="row g-2 d-none d-sm-flex small text-body-secondary" aria-hidden="true">
+            <div class="col-sm-5">Gün</div>
+            <div class="col-sm-3">Açılış</div>
+            <div class="col-sm-4">Kapanış</div>
+        </div>
+
+        @for (var i = 0; i < Model.Gunler.Count; i++)
+        {
+            var gunAdi = HaftaGunleri.Ad(Model.Gunler[i].Gun);
+            <div class="vk-gun row g-2 align-items-center py-2">
+                <input type="hidden" asp-for="Gunler[i].Gun" />
+                <div class="col-12 col-sm-5 d-flex align-items-center gap-3">
+                    <span class="vk-gun-adi">@gunAdi</span>
+                    <div class="form-check form-switch mb-0">
+                        <input class="form-check-input" type="checkbox" role="switch" asp-for="Gunler[i].Acik" />
+                        <label class="form-check-label" asp-for="Gunler[i].Acik"><span class="visually-hidden">@gunAdi </span>Açık</label>
+                    </div>
+                </div>
+                <div class="col-6 col-sm-3">
+                    <input class="form-control" asp-for="Gunler[i].AcilisSaati" asp-format="{0:HH:mm}" aria-label="@gunAdi açılış saati" />
+                </div>
+                <div class="col-6 col-sm-4">
+                    <input class="form-control" asp-for="Gunler[i].KapanisSaati" asp-format="{0:HH:mm}" aria-label="@gunAdi kapanış saati" />
+                </div>
+                <span asp-validation-for="Gunler[i].KapanisSaati" class="col-12 text-danger small"></span>
+            </div>
+        }
+    </fieldset>
+
+    <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-primary">Kaydet</button>
+        <a class="btn btn-outline-primary" asp-action="Index">İptal</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

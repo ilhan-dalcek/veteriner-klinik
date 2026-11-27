@@ -1,0 +1,66 @@
+﻿@model HizmetFormVM
+@{
+    Layout = "_AdminLayout";
+    var yeni = Model.Id == 0;
+    ViewData["Title"] = yeni ? "Hizmet ekle" : "Hizmeti düzenle";
+}
+
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+
+@* Form, sayfanın açıldığı adrese gönderilir: Ekle ya da Duzenle/5 *@
+<form method="post" class="vk-panel vk-form-genis p-3 p-sm-4">
+    <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+
+    @if (yeni)
+    {
+        <div class="mb-3">
+            <label asp-for="KlinikId" class="form-label"></label>
+            <select asp-for="KlinikId" class="form-select" asp-items="ViewBag.Klinikler">
+                <option value="">Klinik seçin</option>
+            </select>
+            <span asp-validation-for="KlinikId" class="text-danger small"></span>
+        </div>
+    }
+    else
+    {
+        @* Hizmetin kliniği sonradan değiştirilemez; yalnızca adı gösterilir *@
+        <input type="hidden" asp-for="KlinikId" />
+        <p class="mb-3"><span class="text-body-secondary">Klinik:</span> <strong>@ViewBag.KlinikAdi</strong></p>
+    }
+
+    <div class="mb-3">
+        <label asp-for="Ad" class="form-label"></label>
+        <input asp-for="Ad" class="form-control" placeholder="Genel muayene" />
+        <span asp-validation-for="Ad" class="text-danger small"></span>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6">
+            <label asp-for="SureDakika" class="form-label"></label>
+            <select asp-for="SureDakika" class="form-select">
+                @for (var dakika = 15; dakika <= 240; dakika += 15)
+                {
+                    <option value="@dakika">@dakika dakika</option>
+                }
+            </select>
+            <span asp-validation-for="SureDakika" class="text-danger small"></span>
+        </div>
+        <div class="col-sm-6">
+            <label asp-for="Ucret" class="form-label"></label>
+            <div class="input-group">
+                <input asp-for="Ucret" class="form-control" inputmode="decimal" placeholder="900,00" />
+                <span class="input-group-text">TL</span>
+            </div>
+            <span asp-validation-for="Ucret" class="text-danger small"></span>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Kaydet</button>
+        <a class="btn btn-outline-primary" asp-action="Index" asp-route-klinikId="@Model.KlinikId">İptal</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,69 @@
+﻿@model List<Hizmet>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Hizmetler";
+    var klinikler = (SelectList)ViewBag.Klinikler;
+    int? seciliKlinikId = ViewBag.SeciliKlinikId;
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h1 class="h3 mb-0">Hizmetler</h1>
+    @if (klinikler.Any())
+    {
+        <a class="btn btn-primary" asp-action="Ekle" asp-route-klinikId="@seciliKlinikId"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Hizmet ekle</a>
+    }
+</div>
+
+@if (!klinikler.Any())
+{
+    <p class="text-body-secondary">Hizmet eklemek için önce bir klinik ekleyin. <a asp-controller="YonetimKlinik" asp-action="Ekle">Klinik ekle</a></p>
+}
+else
+{
+    @* Filtre formu GET ile gönderilir; seçilen klinik adres çubuğunda ?klinikId=3 olarak görünür *@
+    <form asp-action="Index" method="get" class="d-flex flex-wrap align-items-end gap-2 mb-3">
+        <div>
+            <label for="klinikId" class="form-label small mb-1">Klinik</label>
+            <select id="klinikId" name="klinikId" class="form-select" asp-items="klinikler">
+                <option value="">Tüm klinikler</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-outline-primary">Göster</button>
+    </form>
+
+    @if (Model.Count == 0)
+    {
+        <p class="text-body-secondary">@(seciliKlinikId == null ? "Henüz hizmet eklenmedi." : "Bu klinikte henüz hizmet yok.")</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle vk-tablo">
+                <thead>
+                    <tr>
+                        <th scope="col">Klinik</th>
+                        <th scope="col">Hizmet</th>
+                        <th scope="col">Süre</th>
+                        <th scope="col" class="text-end">Ücret</th>
+                        <th scope="col"><span class="visually-hidden">İşlemler</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var hizmet in Model)
+                    {
+                        <tr>
+                            <td>@hizmet.Klinik?.Ad</td>
+                            <td>@hizmet.Ad</td>
+                            <td class="text-nowrap">@hizmet.SureDakika dk</td>
+                            <td class="text-end text-nowrap vk-tutar">@hizmet.Ucret.ToString("C")</td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-outline-primary" asp-action="Duzenle" asp-route-id="@hizmet.Id">Düzenle</a>
+                                <a class="btn btn-sm btn-outline-danger" asp-action="Sil" asp-route-id="@hizmet.Id">Sil</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}

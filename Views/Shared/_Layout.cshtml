@@ -6,7 +6,9 @@
     // Menüde bulunulan sayfanın bağlantısı vurgulanır
     var denetleyici = ViewContext.RouteData.Values["controller"]?.ToString();
     var anaSayfada = denetleyici == "Home" && ViewContext.RouteData.Values["action"]?.ToString() == "Index";
-    var yonetimde = denetleyici == "Yonetim";
+    var kliniklerde = denetleyici == "Klinik";
+    // YonetimKlinik ve YonetimHizmet de yönetim bölümüne sayılır
+    var yonetimde = denetleyici != null && denetleyici.StartsWith("Yonetim", StringComparison.Ordinal);
 }
 <!DOCTYPE html>
 <html lang="tr" data-bs-theme="@(koyuTema ? "dark" : "light")">
@@ -41,6 +43,10 @@
                         <li class="nav-item">
                             <a class="nav-link @(anaSayfada ? "active" : null)" aria-current="@(anaSayfada ? "page" : null)"
                                asp-controller="Home" asp-action="Index">Ana sayfa</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(kliniklerde ? "active" : null)" aria-current="@(kliniklerde ? "page" : null)"
+                               asp-controller="Klinik" asp-action="Index">Klinikler</a>
                         </li>
                         @if (User.IsInRole(Roller.Admin))
                         {

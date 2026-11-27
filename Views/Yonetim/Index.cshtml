@@ -15,9 +15,10 @@
         </div>
     </div>
     <div class="col-6 col-xl-3">
-        <div class="vk-sayi">
+        @* Kartın tamamı klinik listesine gider (stretched-link) *@
+        <div class="vk-sayi vk-sayi-baglanti">
             <span class="vk-sayi-deger">@Model.Klinik</span>
-            <span class="vk-sayi-ad"><i class="bi bi-hospital me-1" aria-hidden="true"></i>Klinik</span>
+            <a class="vk-sayi-ad stretched-link" asp-controller="YonetimKlinik" asp-action="Index"><i class="bi bi-hospital me-1" aria-hidden="true"></i>Klinik</a>
         </div>
     </div>
     <div class="col-6 col-xl-3">

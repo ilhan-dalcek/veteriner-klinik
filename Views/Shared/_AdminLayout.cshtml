@@ -1,6 +1,11 @@
 ﻿@{
     Layout = "_Layout";
-    var panelde = ViewContext.RouteData.Values["controller"]?.ToString() == "Yonetim";
+
+    // Menüde bulunulan bölümün bağlantısı vurgulanır
+    var denetleyici = ViewContext.RouteData.Values["controller"]?.ToString();
+    var panelde = denetleyici == "Yonetim";
+    var kliniklerde = denetleyici == "YonetimKlinik";
+    var hizmetlerde = denetleyici == "YonetimHizmet";
 }
 @* Yönetim sayfalarının ortak düzeni: solda yönetim menüsü, sağda sayfanın içeriği.
    Geniş ekranda menü sabit durur, telefonda düğmeyle açılan bir panele dönüşür. *@
@@ -20,6 +25,14 @@
                     <a class="@(panelde ? "active" : null)" aria-current="@(panelde ? "page" : null)"
                        asp-controller="Yonetim" asp-action="Index">
                         <i class="bi bi-speedometer2" aria-hidden="true"></i>Panel
+                    </a>
+                    <a class="@(kliniklerde ? "active" : null)" aria-current="@(kliniklerde ? "page" : null)"
+                       asp-controller="YonetimKlinik" asp-action="Index">
+                        <i class="bi bi-hospital" aria-hidden="true"></i>Klinikler
+                    </a>
+                    <a class="@(hizmetlerde ? "active" : null)" aria-current="@(hizmetlerde ? "page" : null)"
+                       asp-controller="YonetimHizmet" asp-action="Index">
+                        <i class="bi bi-clipboard2-pulse" aria-hidden="true"></i>Hizmetler
                     </a>
                     <a asp-controller="Home" asp-action="Index">
                         <i class="bi bi-house" aria-hidden="true"></i>Siteye dön

@@ -1,0 +1,105 @@
+﻿@model Klinik
+@{
+    ViewData["Title"] = Model.Ad;
+
+    // Klinik şu an açık mı: bugünün çalışma saatine ve şimdiki saate bakılır
+    var simdi = DateTime.Now;
+    var bugun = simdi.DayOfWeek;
+    var suAn = TimeOnly.FromDateTime(simdi);
+    var bugununSaati = Model.CalismaSaatleri.FirstOrDefault(saat => saat.Gun == bugun);
+}
+
+<nav aria-label="Konum">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a asp-action="Index">Klinikler</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.Ad</li>
+    </ol>
+</nav>
+
+<h1 class="h2 mb-2">@Model.Ad</h1>
+<p class="vk-klinik-bilgi mb-4">
+    <span><i class="bi bi-geo-alt" aria-hidden="true"></i>@Model.Adres</span>
+    <a href="tel:@Model.Telefon.Replace(" ", "")"><i class="bi bi-telephone" aria-hidden="true"></i>@Model.Telefon</a>
+</p>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <section class="vk-panel p-3 p-sm-4" aria-labelledby="saatlerBaslik">
+            <h2 id="saatlerBaslik" class="h5 mb-2">Çalışma saatleri</h2>
+
+            @if (bugununSaati == null)
+            {
+                <span class="vk-rozet vk-rozet-gri">Bugün kapalı</span>
+            }
+            else if (suAn.IsBetween(bugununSaati.AcilisSaati, bugununSaati.KapanisSaati))
+            {
+                <span class="vk-rozet vk-rozet-yesil">Şu an açık, kapanış @bugununSaati.KapanisSaati.ToString("HH.mm")</span>
+            }
+            else if (suAn < bugununSaati.AcilisSaati)
+            {
+                <span class="vk-rozet vk-rozet-gri">Şu an kapalı, açılış @bugununSaati.AcilisSaati.ToString("HH.mm")</span>
+            }
+            else
+            {
+                <span class="vk-rozet vk-rozet-gri">Şu an kapalı</span>
+            }
+
+            <table class="table table-sm vk-saatler mt-3 mb-0">
+                <caption class="visually-hidden">Haftalık çalışma saatleri</caption>
+                <tbody>
+                    @foreach (var gun in HaftaGunleri.Sirali)
+                    {
+                        var saat = Model.CalismaSaatleri.FirstOrDefault(kayit => kayit.Gun == gun);
+                        <tr class="@(gun == bugun ? "vk-bugun" : null)">
+                            <th scope="row">
+                                @HaftaGunleri.Ad(gun)
+                                @if (gun == bugun)
+                                {
+                                    <span class="vk-bugun-yazi">bugün</span>
+                                }
+                            </th>
+                            <td class="text-end @(saat == null ? "text-body-secondary" : null)">
+                                @(saat == null ? "Kapalı" : $"{saat.AcilisSaati:HH.mm}–{saat.KapanisSaati:HH.mm}")
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </section>
+    </div>
+
+    <div class="col-lg-7">
+        <section aria-labelledby="hizmetlerBaslik">
+            <h2 id="hizmetlerBaslik" class="h5 mb-3">Hizmetler</h2>
+
+            @if (Model.Hizmetler.Count == 0)
+            {
+                <p class="text-body-secondary">Bu klinikte henüz hizmet tanımlanmadı.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table vk-tablo">
+                        <thead>
+                            <tr>
+                                <th scope="col">Hizmet</th>
+                                <th scope="col">Süre</th>
+                                <th scope="col" class="text-end">Ücret</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var hizmet in Model.Hizmetler)
+                            {
+                                <tr>
+                                    <td>@hizmet.Ad</td>
+                                    <td class="text-nowrap">@hizmet.SureDakika dk</td>
+                                    <td class="text-end text-nowrap vk-tutar">@hizmet.Ucret.ToString("C")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    </div>
+</div>

@@ -1,0 +1,24 @@
+﻿@model List<Klinik>
+@{
+    ViewData["Title"] = "Klinikler";
+}
+
+<h1 class="h2 mb-1">Klinikler</h1>
+<p class="text-body-secondary mb-4">Çalışma saatlerini ve hizmetlerini görmek için bir klinik seçin.</p>
+
+@if (Model.Count == 0)
+{
+    <p class="text-body-secondary">Henüz klinik eklenmedi.</p>
+}
+else
+{
+    <h2 class="visually-hidden">Klinik listesi</h2>
+    <div class="row g-3">
+        @foreach (var klinik in Model)
+        {
+            <div class="col-md-6 col-lg-4">
+                <partial name="_KlinikKarti" model="klinik" />
+            </div>
+        }
+    </div>
+}
