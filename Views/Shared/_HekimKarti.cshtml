@@ -1,0 +1,15 @@
+﻿@model Veteriner
+@* Hekim kartı: klinik sayfasında listelenir; ziyaretçiye hekimin e-postası ve telefonu gösterilmez *@
+<div class="vk-hekim">
+    <h3 class="h6 mb-2">Vet. Hek. @Model.Ad @Model.Soyad</h3>
+    <div class="d-flex flex-wrap gap-1 mb-2">
+        @foreach (var uzmanlik in Model.UzmanlikAlanlari)
+        {
+            <span class="vk-rozet vk-rozet-mor">@uzmanlik.Ad</span>
+        }
+    </div>
+    @if (Model.Hizmetler.Count > 0)
+    {
+        <p class="small mb-0"><i class="bi bi-clipboard2-pulse" aria-hidden="true"></i>@string.Join(", ", Model.Hizmetler.Select(hizmet => hizmet.Ad))</p>
+    }
+</div>

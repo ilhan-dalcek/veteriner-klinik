@@ -144,6 +144,19 @@ h5, h6, .h5, .h6 {
     --bs-navbar-brand-hover-color: #fff;
 }
 
+/* Hesap menüsü şeridin koyu renginden değil, sayfanın temasından renk alır */
+.vk-bant .dropdown-menu {
+    --bs-dropdown-bg: var(--vk-zemin);
+    --bs-dropdown-color: var(--vk-metin);
+    --bs-dropdown-border-color: var(--vk-cizgi);
+    --bs-dropdown-divider-bg: var(--vk-cizgi);
+    --bs-dropdown-link-color: var(--vk-metin);
+    --bs-dropdown-link-hover-color: var(--vk-metin);
+    --bs-dropdown-link-hover-bg: var(--vk-yuzey);
+    --bs-dropdown-link-active-color: var(--vk-metin);
+    --bs-dropdown-link-active-bg: var(--vk-yuzey);
+}
+
 .vk-logo {
     display: flex;
     align-items: center;
@@ -233,6 +246,12 @@ h5, h6, .h5, .h6 {
     color: var(--vk-metin-ikincil);
 }
 
+/* Hekim kartındaki uzmanlık rozetleri */
+.vk-rozet-mor {
+    background: var(--vk-yuzey);
+    color: var(--vk-baglanti);
+}
+
 .vk-randevu-karti figcaption {
     margin-top: 1rem;
     padding-top: .75rem;
@@ -282,6 +301,20 @@ h5, h6, .h5, .h6 {
 }
 
 .vk-klinik .bi {
+    margin-right: .35rem;
+    color: var(--vk-baglanti);
+}
+
+/* Klinik sayfasındaki hekim kartı; bir sayfaya gitmediği için üstüne gelince renk değiştirmez */
+.vk-hekim {
+    height: 100%;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--vk-cizgi);
+    border-radius: .75rem;
+    background: var(--vk-zemin);
+}
+
+.vk-hekim .bi {
     margin-right: .35rem;
     color: var(--vk-baglanti);
 }
@@ -388,6 +421,13 @@ h5, h6, .h5, .h6 {
 
 .vk-kisa-alan {
     max-width: 16rem;
+}
+
+/* Hekim formundaki onay kutuları; genişlik yettikçe yan yana sütunlara dizilir */
+.vk-secim-listesi {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: .25rem 1rem;
 }
 
 /* Klinik formundaki gün satırları; kapalı günün saat kutuları soluk görünür */

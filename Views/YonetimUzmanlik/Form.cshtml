@@ -1,0 +1,28 @@
+﻿@model UzmanlikFormVM
+@{
+    Layout = "_AdminLayout";
+    var yeni = Model.Id == 0;
+    ViewData["Title"] = yeni ? "Uzmanlık ekle" : "Uzmanlığı düzenle";
+}
+
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+
+@* Form, sayfanın açıldığı adrese gönderilir: Ekle ya da Duzenle/5 *@
+<form method="post" class="vk-panel vk-form-genis p-3 p-sm-4">
+    <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+
+    <div class="mb-4">
+        <label asp-for="Ad" class="form-label"></label>
+        <input asp-for="Ad" class="form-control" placeholder="Küçük hayvan" />
+        <span asp-validation-for="Ad" class="text-danger small"></span>
+    </div>
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Kaydet</button>
+        <a class="btn btn-outline-primary" asp-action="Index">İptal</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

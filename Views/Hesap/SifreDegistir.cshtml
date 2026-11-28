@@ -1,0 +1,34 @@
+﻿@model SifreDegistirVM
+@{
+    ViewData["Title"] = "Şifremi değiştir";
+}
+
+<div class="vk-panel vk-form-kart">
+    <h1 class="h3 mb-3">Şifremi değiştir</h1>
+
+    <form asp-action="SifreDegistir" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="mb-3">
+            <label asp-for="MevcutSifre" class="form-label"></label>
+            <input asp-for="MevcutSifre" class="form-control" autocomplete="current-password" />
+            <span asp-validation-for="MevcutSifre" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="YeniSifre" class="form-label"></label>
+            <input asp-for="YeniSifre" class="form-control" autocomplete="new-password" />
+            <span asp-validation-for="YeniSifre" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="YeniSifreTekrar" class="form-label"></label>
+            <input asp-for="YeniSifreTekrar" class="form-control" autocomplete="new-password" />
+            <span asp-validation-for="YeniSifreTekrar" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">Şifreyi değiştir</button>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

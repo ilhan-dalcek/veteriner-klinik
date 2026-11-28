@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using VeterinerKlinik.Kimlik;
@@ -6,7 +7,7 @@ using VeterinerKlinik.ViewModels;
 
 namespace VeterinerKlinik.Controllers;
 
-// Üye olma, giriş ve çıkış işlemleri
+// Üye olma, giriş, çıkış ve şifre değiştirme işlemleri
 public class HesapController : Controller
 {
     private readonly UserManager<Kullanici> _kullaniciYoneticisi;
@@ -112,6 +113,51 @@ public class HesapController : Controller
     public async Task<IActionResult> Cikis()
     {
         await _girisYoneticisi.SignOutAsync();
+        return RedirectToAction("Index", "Home");
+    }
+
+    // Giriş yapmış herkes kendi şifresini değiştirebilir
+    [Authorize]
+    [HttpGet]
+    public IActionResult SifreDegistir()
+    {
+        return View();
+    }
+
+    [Authorize]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SifreDegistir(SifreDegistirVM model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        var kullanici = await _kullaniciYoneticisi.GetUserAsync(User);
+        if (kullanici == null)
+        {
+            // Hesap bu arada silinmişse oturum da kapatılır
+            await _girisYoneticisi.SignOutAsync();
+            return RedirectToAction(nameof(Giris));
+        }
+
+        var sonuc = await _kullaniciYoneticisi.ChangePasswordAsync(kullanici, model.MevcutSifre, model.YeniSifre);
+        if (!sonuc.Succeeded)
+        {
+            foreach (var hata in sonuc.Errors)
+            {
+                // Yanlış girilen mevcut şifrenin mesajı kendi kutusunun altında görünür
+                var alan = hata.Code == nameof(IdentityErrorDescriber.PasswordMismatch) ? nameof(model.MevcutSifre) : string.Empty;
+                ModelState.AddModelError(alan, hata.Description);
+            }
+            return View(model);
+        }
+
+        // Şifre değişince güvenlik damgası da değişir; çerez yenilenir ve kullanıcı oturumda kalır
+        await _girisYoneticisi.RefreshSignInAsync(kullanici);
+
+        TempData["Mesaj"] = "Şifreniz değiştirildi.";
         return RedirectToAction("Index", "Home");
     }
 

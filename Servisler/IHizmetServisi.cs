@@ -19,5 +19,8 @@ public interface IHizmetServisi
     // Hizmet silinemiyorsa nedenini, silinebiliyorsa null döndürür
     Task<string?> SilmeEngeliAsync(int id);
 
+    // Hizmeti veren hekim varsa silme onayında gösterilecek uyarı, yoksa null
+    Task<string?> SilmeUyarisiAsync(int id);
+
     Task<string?> HizmetSilAsync(int id);
 }

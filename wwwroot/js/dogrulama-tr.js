@@ -26,4 +26,14 @@
         var sayi = turkceSayi.test(deger) ? sayiyaCevir(deger) : NaN;
         return sayi >= Number(sinirlar[0]) && sayi <= Number(sinirlar[1]);
     };
+
+    // Onay kutusu grubunda en az bir seçim (hekimin uzmanlıkları gibi).
+    // Unobtrusive kütüphanesi "required" kuralını onay kutularında atladığı için ayrı bir kural adı kullanılır;
+    // kural jQuery Validation'ın required kuralına bağlanır, o da aynı adlı kutulardan biri işaretli mi diye bakar.
+    if ($.validator.unobtrusive) {
+        $.validator.unobtrusive.adapters.add('enazbir', function (secenekler) {
+            secenekler.rules.required = true;
+            secenekler.messages.required = secenekler.message;
+        });
+    }
 })(window.jQuery);

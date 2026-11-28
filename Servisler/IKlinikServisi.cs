@@ -9,10 +9,10 @@ public interface IKlinikServisi
     // Klinikleri ada göre sıralı getirir
     Task<List<Klinik>> KlinikleriListeleAsync();
 
-    // Yönetim listesi: her kliniğin hizmet sayısıyla
+    // Yönetim listesi: her kliniğin hizmet ve hekim sayısıyla
     Task<List<KlinikOzeti>> KlinikOzetleriniGetirAsync();
 
-    // Çalışma saatleri ve hizmetleriyle tek klinik; bulunamazsa null
+    // Çalışma saatleri, hizmetleri ve hekimleriyle tek klinik; bulunamazsa null
     Task<Klinik?> KlinikGetirAsync(int id);
 
     Task<string?> KlinikEkleAsync(Klinik klinik);

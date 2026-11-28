@@ -26,11 +26,11 @@ public class KlinikServisi : IKlinikServisi
 
     public async Task<List<KlinikOzeti>> KlinikOzetleriniGetirAsync()
     {
-        // Select ile yalnızca gereken sütunlar alınır; hizmetler yüklenmeden veritabanında sayılır
+        // Select ile yalnızca gereken sütunlar alınır; hizmetler ve hekimler yüklenmeden veritabanında sayılır
         return await _veriTabani.Klinikler
             .OrderBy(klinik => klinik.Ad)
             .Select(klinik => new KlinikOzeti(
-                klinik.Id, klinik.Ad, klinik.Adres, klinik.Telefon, klinik.Hizmetler.Count))
+                klinik.Id, klinik.Ad, klinik.Adres, klinik.Telefon, klinik.Hizmetler.Count, klinik.Veterinerler.Count))
             .ToListAsync();
     }
 
@@ -40,7 +40,12 @@ public class KlinikServisi : IKlinikServisi
             .AsNoTracking()
             .Include(klinik => klinik.CalismaSaatleri)
             .Include(klinik => klinik.Hizmetler.OrderBy(hizmet => hizmet.Ad))
-            // İki liste ayrı sorgularla gelir; saatler ile hizmetler tek sorguda çarpılmaz
+            // Hekimler uzmanlıkları ve verdikleri hizmetlerle gelir; sıralama yalnızca ilk Include'da yazılır
+            .Include(klinik => klinik.Veterinerler.OrderBy(hekim => hekim.Ad).ThenBy(hekim => hekim.Soyad))
+                .ThenInclude(hekim => hekim.UzmanlikAlanlari.OrderBy(uzmanlik => uzmanlik.Ad))
+            .Include(klinik => klinik.Veterinerler)
+                .ThenInclude(hekim => hekim.Hizmetler.OrderBy(hizmet => hizmet.Ad))
+            // Listeler ayrı sorgularla gelir; saatler, hizmetler ve hekimler tek sorguda çarpılmaz
             .AsSplitQuery()
             .FirstOrDefaultAsync(klinik => klinik.Id == id);
     }

@@ -114,7 +114,7 @@ public class YonetimHizmetController : Controller
         return RedirectToAction(nameof(Index), new { klinikId = hizmet.KlinikId });
     }
 
-    // Silme onay sayfası; hizmet silinemiyorsa nedeni ViewBag ile gösterilir
+    // Silme onay sayfası; hizmet silinemiyorsa nedeni, hekimler veriyorsa uyarı ViewBag ile gösterilir
     public async Task<IActionResult> Sil(int id)
     {
         var hizmet = await _hizmetServisi.HizmetGetirAsync(id);
@@ -124,6 +124,7 @@ public class YonetimHizmetController : Controller
         }
 
         ViewBag.SilmeEngeli = await _hizmetServisi.SilmeEngeliAsync(id);
+        ViewBag.SilmeUyarisi = await _hizmetServisi.SilmeUyarisiAsync(id);
         return View(hizmet);
     }
 

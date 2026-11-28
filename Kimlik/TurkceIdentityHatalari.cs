@@ -29,4 +29,11 @@ public class TurkceIdentityHatalari : IdentityErrorDescriber
         Code = nameof(PasswordTooShort),
         Description = $"Şifre en az {uzunluk} karakter olmalı."
     };
+
+    // Şifre değiştirirken mevcut şifre yanlış girildiğinde
+    public override IdentityError PasswordMismatch() => new()
+    {
+        Code = nameof(PasswordMismatch),
+        Description = "Mevcut şifre hatalı."
+    };
 }

@@ -103,3 +103,23 @@
         </section>
     </div>
 </div>
+
+<section class="mt-4" aria-labelledby="hekimlerBaslik">
+    <h2 id="hekimlerBaslik" class="h5 mb-3">Hekimler</h2>
+
+    @if (Model.Veterinerler.Count == 0)
+    {
+        <p class="text-body-secondary">Bu klinikte henüz hekim yok.</p>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
+            @foreach (var hekim in Model.Veterinerler)
+            {
+                <div class="col">
+                    <partial name="_HekimKarti" model="hekim" />
+                </div>
+            }
+        </div>
+    }
+</section>

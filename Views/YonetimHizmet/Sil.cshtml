@@ -3,6 +3,7 @@
     Layout = "_AdminLayout";
     ViewData["Title"] = "Hizmeti sil";
     var engel = ViewBag.SilmeEngeli as string;
+    var uyari = ViewBag.SilmeUyarisi as string;
 }
 
 <h1 class="h3 mb-3">Hizmeti sil</h1>
@@ -28,6 +29,13 @@
     }
     else
     {
+        @* Hizmeti veren hekim varsa silme engellenmez, yalnızca kaç hekimden kalkacağı söylenir *@
+        if (uyari != null)
+        {
+            <div class="alert alert-warning mt-3 mb-0" role="status">
+                <i class="bi bi-info-circle me-1" aria-hidden="true"></i>@uyari
+            </div>
+        }
         <p class="mt-3">Hizmet silinecek. Bu işlem geri alınamaz.</p>
         <form asp-action="Sil" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
             <button type="submit" class="btn btn-danger">Sil</button>

@@ -55,6 +55,8 @@ builder.Services.ConfigureApplicationCookie(secenekler =>
 // Servisler: iş kuralları burada; controller'lar ve ileride API ile MCP aynı servisleri kullanır
 builder.Services.AddScoped<IKlinikServisi, KlinikServisi>();
 builder.Services.AddScoped<IHizmetServisi, HizmetServisi>();
+builder.Services.AddScoped<IUzmanlikServisi, UzmanlikServisi>();
+builder.Services.AddScoped<IVeterinerServisi, VeterinerServisi>();
 builder.Services.AddScoped<IPanelServisi, PanelServisi>();
 
 var app = builder.Build();

@@ -1,0 +1,90 @@
+﻿@model List<VeterinerOzeti>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Hekimler";
+    var klinikler = (SelectList)ViewBag.Klinikler;
+    var uzmanliklar = (SelectList)ViewBag.Uzmanliklar;
+    int? seciliKlinikId = ViewBag.SeciliKlinikId;
+    bool suzuldu = ViewBag.Suzuldu;
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h1 class="h3 mb-0">Hekimler</h1>
+    @if (klinikler.Any())
+    {
+        @* Listede klinik seçiliyse ekleme formu doğrudan o klinikle açılır *@
+        <a class="btn btn-primary" asp-action="Ekle" asp-route-klinikId="@seciliKlinikId"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Hekim ekle</a>
+    }
+</div>
+
+@if (!klinikler.Any())
+{
+    <p class="text-body-secondary">Hekim eklemek için önce bir klinik ekleyin. <a asp-controller="YonetimKlinik" asp-action="Ekle">Klinik ekle</a></p>
+}
+else
+{
+    @* Süzgeç formu GET ile gönderilir; seçimler adres çubuğunda ?klinikId=1&uzmanlikId=2 olarak görünür *@
+    <form asp-action="Index" method="get" class="d-flex flex-wrap align-items-end gap-2 mb-3">
+        <div>
+            <label for="klinikId" class="form-label small mb-1">Klinik</label>
+            <select id="klinikId" name="klinikId" class="form-select" asp-items="klinikler">
+                <option value="">Tüm klinikler</option>
+            </select>
+        </div>
+        <div>
+            <label for="uzmanlikId" class="form-label small mb-1">Uzmanlık</label>
+            <select id="uzmanlikId" name="uzmanlikId" class="form-select" asp-items="uzmanliklar">
+                <option value="">Tüm uzmanlıklar</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-outline-primary">Göster</button>
+    </form>
+
+    @if (Model.Count == 0)
+    {
+        <p class="text-body-secondary">@(suzuldu ? "Seçilen süzgeçlere uyan hekim yok." : "Henüz hekim eklenmedi.")</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle vk-tablo">
+                <thead>
+                    <tr>
+                        <th scope="col">Hekim</th>
+                        <th scope="col">Klinik</th>
+                        <th scope="col">Uzmanlık</th>
+                        <th scope="col" class="text-end">Hizmet</th>
+                        <th scope="col"><span class="visually-hidden">İşlemler</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var hekim in Model)
+                    {
+                        <tr>
+                            <td>
+                                <span class="fw-bold">@hekim.Ad @hekim.Soyad</span>
+                                <div class="small text-body-secondary">@hekim.Eposta</div>
+                            </td>
+                            <td>@hekim.KlinikAdi</td>
+                            <td>@string.Join(", ", hekim.Uzmanliklar)</td>
+                            <td class="text-end text-nowrap">
+                                @if (hekim.HizmetSayisi == 0)
+                                {
+                                    <span class="small text-body-secondary">Hizmet seçilmedi</span>
+                                }
+                                else
+                                {
+                                    @hekim.HizmetSayisi
+                                }
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-outline-primary" asp-action="Duzenle" asp-route-id="@hekim.Id">Düzenle</a>
+                                <a class="btn btn-sm btn-outline-danger" asp-action="Sil" asp-route-id="@hekim.Id">Sil</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}

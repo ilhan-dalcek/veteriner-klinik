@@ -89,6 +89,19 @@ public class HizmetServisi : IHizmetServisi
         return null;
     }
 
+    public async Task<string?> SilmeUyarisiAsync(int id)
+    {
+        // Verdiği hizmetlerden biri bu hizmet olan hekimler sayılır
+        var hekimSayisi = await _veriTabani.Veterinerler
+            .CountAsync(hekim => hekim.Hizmetler.Any(hizmet => hizmet.Id == id));
+        if (hekimSayisi == 0)
+        {
+            return null;
+        }
+
+        return $"Bu hizmet {hekimSayisi} hekimden kaldırılacak.";
+    }
+
     public async Task<string?> HizmetSilAsync(int id)
     {
         var engel = await SilmeEngeliAsync(id);

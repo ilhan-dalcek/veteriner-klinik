@@ -22,6 +22,7 @@ else
                     <th scope="col">Klinik</th>
                     <th scope="col">Telefon</th>
                     <th scope="col" class="text-end">Hizmet</th>
+                    <th scope="col" class="text-end">Hekim</th>
                     <th scope="col"><span class="visually-hidden">İşlemler</span></th>
                 </tr>
             </thead>
@@ -36,6 +37,9 @@ else
                         <td class="text-nowrap">@klinik.Telefon</td>
                         <td class="text-end">
                             <a asp-controller="YonetimHizmet" asp-action="Index" asp-route-klinikId="@klinik.Id">@klinik.HizmetSayisi<span class="visually-hidden"> hizmeti göster</span></a>
+                        </td>
+                        <td class="text-end">
+                            <a asp-controller="YonetimVeteriner" asp-action="Index" asp-route-klinikId="@klinik.Id">@klinik.HekimSayisi<span class="visually-hidden"> hekimi göster</span></a>
                         </td>
                         <td class="text-end text-nowrap">
                             <a class="btn btn-sm btn-outline-primary" asp-action="Duzenle" asp-route-id="@klinik.Id">Düzenle</a>

@@ -1,0 +1,128 @@
+﻿@model VeterinerFormVM
+@{
+    Layout = "_AdminLayout";
+    var yeni = Model.Id == 0;
+    ViewData["Title"] = yeni ? "Hekim ekle" : "Hekimi düzenle";
+
+    // Seçenekler controller'da hazırlanır; klinik seçilmediyse KlinikAdi boştur
+    var klinikAdi = ViewBag.KlinikAdi as string;
+    var hizmetler = ViewBag.Hizmetler as List<Hizmet> ?? new List<Hizmet>();
+    var uzmanliklar = ViewBag.UzmanlikSecenekleri as List<UzmanlikOzeti> ?? new List<UzmanlikOzeti>();
+}
+
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+
+@if (yeni)
+{
+    @* 1. adım: klinik seçilir, sayfa o kliniğin hizmetleriyle yeniden açılır (GET, JavaScript yok) *@
+    <form asp-action="Ekle" method="get" class="vk-panel vk-form-genis p-3 p-sm-4 mb-3 d-flex flex-wrap align-items-end gap-2">
+        <div>
+            <label for="klinikId" class="form-label">Klinik</label>
+            <select id="klinikId" name="klinikId" class="form-select" asp-items="ViewBag.Klinikler">
+                <option value="">Klinik seçin</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-outline-primary">@(klinikAdi == null ? "Devam" : "Değiştir")</button>
+    </form>
+}
+
+@if (klinikAdi == null)
+{
+    <p class="text-body-secondary">Hizmetler kliniğe göre değiştiği için önce kliniği seçin.</p>
+}
+else if (uzmanliklar.Count == 0)
+{
+    <p class="text-body-secondary">Hekim kaydı için en az bir uzmanlık alanı gerekiyor. <a asp-controller="YonetimUzmanlik" asp-action="Ekle">Uzmanlık ekle</a></p>
+}
+else
+{
+    @* Form, sayfanın açıldığı adrese gönderilir: Ekle?klinikId=1 ya da Duzenle/5 *@
+    <form method="post" class="vk-panel vk-form-genis p-3 p-sm-4">
+        <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+
+        @* Hekimin kliniği sonradan değiştirilemez; düzenlemede servis bu alanı kullanmaz *@
+        <input type="hidden" asp-for="KlinikId" />
+        @if (!yeni)
+        {
+            <p class="mb-1"><span class="text-body-secondary">Klinik:</span> <strong>@klinikAdi</strong></p>
+            <p class="mb-3"><span class="text-body-secondary">E-posta:</span> <strong>@ViewBag.Eposta</strong></p>
+        }
+
+        <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+                <label asp-for="Ad" class="form-label"></label>
+                <input asp-for="Ad" class="form-control" />
+                <span asp-validation-for="Ad" class="text-danger small"></span>
+            </div>
+            <div class="col-sm-6">
+                <label asp-for="Soyad" class="form-label"></label>
+                <input asp-for="Soyad" class="form-control" />
+                <span asp-validation-for="Soyad" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Telefon" class="form-label"></label>
+            <input asp-for="Telefon" class="form-control vk-kisa-alan" placeholder="0532 555 10 20" />
+            <span asp-validation-for="Telefon" class="text-danger small"></span>
+        </div>
+
+        @* E-posta ve ilk şifre yalnızca eklemede sorulur *@
+        @if (Model is VeterinerEkleVM ekleModeli)
+        {
+            <partial name="_HesapAlanlari" model="ekleModeli" />
+        }
+
+        <fieldset class="mb-3">
+            <legend class="h6 mb-2">Uzmanlık alanları</legend>
+            @* "En az bir" kuralı (dogrulama-tr.js) ilk kutuya yazılır; tarayıcı aynı adlı kutuları birlikte sayar *@
+            <div class="vk-secim-listesi">
+                @for (var i = 0; i < uzmanliklar.Count; i++)
+                {
+                    var uzmanlik = uzmanliklar[i];
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="uzmanlik-@uzmanlik.Id"
+                               name="UzmanlikIdleri" value="@uzmanlik.Id"
+                               checked="@Model.UzmanlikIdleri.Contains(uzmanlik.Id)"
+                               data-val="@(i == 0 ? "true" : null)"
+                               data-val-enazbir="@(i == 0 ? VeterinerFormVM.UzmanlikMesaji : null)" />
+                        <label class="form-check-label" for="uzmanlik-@uzmanlik.Id">@uzmanlik.Ad</label>
+                    </div>
+                }
+            </div>
+            <span asp-validation-for="UzmanlikIdleri" class="text-danger small"></span>
+        </fieldset>
+
+        <fieldset class="mb-4">
+            <legend class="h6 mb-1">Verdiği hizmetler</legend>
+            @if (hizmetler.Count == 0)
+            {
+                <p class="small text-body-secondary mb-0">Bu klinikte henüz hizmet yok; hizmetler sonradan da seçilebilir.</p>
+            }
+            else
+            {
+                <p class="small text-body-secondary mb-2">İsteğe bağlı. Listede yalnızca bu kliniğin hizmetleri var.</p>
+                <div class="vk-secim-listesi">
+                    @foreach (var hizmet in hizmetler)
+                    {
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="hizmet-@hizmet.Id"
+                                   name="HizmetIdleri" value="@hizmet.Id"
+                                   checked="@Model.HizmetIdleri.Contains(hizmet.Id)" />
+                            <label class="form-check-label" for="hizmet-@hizmet.Id">@hizmet.Ad</label>
+                        </div>
+                    }
+                </div>
+            }
+        </fieldset>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a class="btn btn-outline-primary" asp-action="Index" asp-route-klinikId="@Model.KlinikId">İptal</a>
+        </div>
+    </form>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

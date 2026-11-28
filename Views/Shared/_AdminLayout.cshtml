@@ -6,6 +6,8 @@
     var panelde = denetleyici == "Yonetim";
     var kliniklerde = denetleyici == "YonetimKlinik";
     var hizmetlerde = denetleyici == "YonetimHizmet";
+    var hekimlerde = denetleyici == "YonetimVeteriner";
+    var uzmanliklarda = denetleyici == "YonetimUzmanlik";
 }
 @* Yönetim sayfalarının ortak düzeni: solda yönetim menüsü, sağda sayfanın içeriği.
    Geniş ekranda menü sabit durur, telefonda düğmeyle açılan bir panele dönüşür. *@
@@ -33,6 +35,14 @@
                     <a class="@(hizmetlerde ? "active" : null)" aria-current="@(hizmetlerde ? "page" : null)"
                        asp-controller="YonetimHizmet" asp-action="Index">
                         <i class="bi bi-clipboard2-pulse" aria-hidden="true"></i>Hizmetler
+                    </a>
+                    <a class="@(hekimlerde ? "active" : null)" aria-current="@(hekimlerde ? "page" : null)"
+                       asp-controller="YonetimVeteriner" asp-action="Index">
+                        <i class="bi bi-person-badge" aria-hidden="true"></i>Hekimler
+                    </a>
+                    <a class="@(uzmanliklarda ? "active" : null)" aria-current="@(uzmanliklarda ? "page" : null)"
+                       asp-controller="YonetimUzmanlik" asp-action="Index">
+                        <i class="bi bi-award" aria-hidden="true"></i>Uzmanlık alanları
                     </a>
                     <a asp-controller="Home" asp-action="Index">
                         <i class="bi bi-house" aria-hidden="true"></i>Siteye dön

@@ -1,0 +1,24 @@
+﻿@model VeterinerEkleVM
+@* Hekim eklenirken açılan giriş hesabının alanları; düzenleme formunda yer almaz *@
+<fieldset class="mb-3">
+    <legend class="h6 mb-2">Giriş hesabı</legend>
+    <div class="mb-3">
+        <label asp-for="Eposta" class="form-label"></label>
+        @* Tarayıcı, admin'in kendi kayıtlı e-postasını ve şifresini bu kutulara doldurmasın *@
+        <input asp-for="Eposta" class="form-control" autocomplete="off" />
+        <span asp-validation-for="Eposta" class="text-danger small"></span>
+    </div>
+    <div class="row g-3">
+        <div class="col-sm-6">
+            <label asp-for="Sifre" class="form-label"></label>
+            <input asp-for="Sifre" class="form-control" autocomplete="new-password" />
+            <span asp-validation-for="Sifre" class="text-danger small"></span>
+        </div>
+        <div class="col-sm-6">
+            <label asp-for="SifreTekrar" class="form-label"></label>
+            <input asp-for="SifreTekrar" class="form-control" autocomplete="new-password" />
+            <span asp-validation-for="SifreTekrar" class="text-danger small"></span>
+        </div>
+    </div>
+    <p class="form-text mb-0">Hekim ilk girişten sonra şifresini "Şifremi değiştir" sayfasından değiştirebilir.</p>
+</fieldset>
