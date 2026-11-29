@@ -45,6 +45,9 @@ public class KlinikServisi : IKlinikServisi
                 .ThenInclude(hekim => hekim.UzmanlikAlanlari.OrderBy(uzmanlik => uzmanlik.Ad))
             .Include(klinik => klinik.Veterinerler)
                 .ThenInclude(hekim => hekim.Hizmetler.OrderBy(hizmet => hizmet.Ad))
+            // Hekim kartındaki çalıştığı günler müsaitlik saatlerinden çıkarılır
+            .Include(klinik => klinik.Veterinerler)
+                .ThenInclude(hekim => hekim.MusaitlikSaatleri)
             // Listeler ayrı sorgularla gelir; saatler, hizmetler ve hekimler tek sorguda çarpılmaz
             .AsSplitQuery()
             .FirstOrDefaultAsync(klinik => klinik.Id == id);
@@ -76,6 +79,13 @@ public class KlinikServisi : IKlinikServisi
         if (await AdKullaniliyorMuAsync(guncel.Ad, guncel.Id))
         {
             return "Bu adla kayıtlı başka bir klinik var.";
+        }
+
+        // Yeni saatler bir hekimin müsaitlik aralığını dışarıda bırakıyorsa kayıt yapılmaz
+        var disaridaKalan = await DisaridaKalanAralikAsync(guncel);
+        if (disaridaKalan != null)
+        {
+            return disaridaKalan;
         }
 
         mevcut.Ad = guncel.Ad;
@@ -150,5 +160,28 @@ public class KlinikServisi : IKlinikServisi
     private Task<bool> AdKullaniliyorMuAsync(string ad, int haricTutulanId)
     {
         return _veriTabani.Klinikler.AnyAsync(klinik => klinik.Ad == ad && klinik.Id != haricTutulanId);
+    }
+
+    // Kliniğin hekimlerine ait aralıklar yeni çalışma saatlerine sığıyor mu; sığmayan ilk aralığın mesajı döner
+    private async Task<string?> DisaridaKalanAralikAsync(Klinik guncel)
+    {
+        var araliklar = await _veriTabani.MusaitlikSaatleri
+            .AsNoTracking()
+            .Include(aralik => aralik.Veteriner)
+            .Where(aralik => aralik.Veteriner!.KlinikId == guncel.Id)
+            .ToListAsync();
+
+        foreach (var aralik in araliklar)
+        {
+            // Kapatılan günün yeni saati yoktur; o güne girilmiş her aralık dışarıda kalır
+            var yeniSaat = guncel.CalismaSaatleri.FirstOrDefault(saat => saat.Gun == aralik.Gun);
+            if (yeniSaat == null || !yeniSaat.Kapsar(aralik.BaslangicSaati, aralik.BitisSaati))
+            {
+                return $"Vet. Hek. {aralik.Veteriner!.Ad} {aralik.Veteriner.Soyad}: {HaftaGunleri.KucukHarfliAd(aralik.Gun)} "
+                    + $"{aralik.BaslangicSaati:HH.mm}–{aralik.BitisSaati:HH.mm} aralığı yeni saatlerin dışında kalıyor. Önce bu aralığı silin.";
+            }
+        }
+
+        return null;
     }
 }

@@ -1,0 +1,31 @@
+﻿@model Veteriner
+@{
+    ViewData["Title"] = "Hekim paneli";
+    var musaitlik = (MusaitlikSayfasiVM)ViewBag.Musaitlik;
+}
+
+<h1 class="h3 mb-1">Hekim paneli</h1>
+<p class="text-body-secondary mb-4">Hoş geldiniz, Vet. Hek. @Model.Ad @Model.Soyad.</p>
+
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="vk-panel h-100 p-3">
+            <h2 class="h6 text-body-secondary mb-1">Kliniğim</h2>
+            <p class="mb-3">
+                <a class="fw-bold" asp-controller="Klinik" asp-action="Detay" asp-route-id="@Model.KlinikId">@Model.Klinik?.Ad</a>
+            </p>
+            @* Ziyaretçinin klinik sayfasında gördüğü kartın aynısı *@
+            <h2 class="h6 text-body-secondary mb-2">Klinik sayfasındaki kartınız</h2>
+            <partial name="_HekimKarti" model="Model" />
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <section aria-labelledby="musaitlikBaslik">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                <h2 id="musaitlikBaslik" class="h5 mb-0">Haftalık müsaitliğim</h2>
+                <a class="btn btn-sm btn-outline-primary" asp-action="Musaitlik"><i class="bi bi-pencil me-1" aria-hidden="true"></i>Düzenle</a>
+            </div>
+            <partial name="_MusaitlikTablosu" model="musaitlik" />
+        </section>
+    </div>
+</div>

@@ -17,7 +17,8 @@ public interface IKlinikServisi
 
     Task<string?> KlinikEkleAsync(Klinik klinik);
 
-    // Ad, adres, telefon ve çalışma saatlerini günceller
+    // Ad, adres, telefon ve çalışma saatlerini günceller.
+    // Yeni saatler bir hekimin müsaitlik aralığını dışarıda bırakıyorsa güncellemez ve nedenini söyler.
     Task<string?> KlinikGuncelleAsync(Klinik guncel);
 
     // Klinik silinemiyorsa nedenini, silinebiliyorsa null döndürür

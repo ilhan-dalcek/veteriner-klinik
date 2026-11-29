@@ -115,7 +115,8 @@ public class YonetimKlinikController : Controller
         var hata = await _klinikServisi.KlinikGuncelleAsync(FormdanKlinik(model));
         if (hata != null)
         {
-            ModelState.AddModelError(nameof(model.Ad), hata);
+            // Hata klinik adıyla ya da hekimlerin müsaitliğiyle ilgili olabilir; formun üstünde gösterilir
+            ModelState.AddModelError(string.Empty, hata);
             return View("Form", model);
         }
 

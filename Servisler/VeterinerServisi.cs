@@ -45,7 +45,11 @@ public class VeterinerServisi : IVeterinerServisi
                 hekim.Kullanici!.Email ?? string.Empty,
                 hekim.Klinik!.Ad,
                 hekim.UzmanlikAlanlari.OrderBy(uzmanlik => uzmanlik.Ad).Select(uzmanlik => uzmanlik.Ad).ToList(),
-                hekim.Hizmetler.Count))
+                hekim.Hizmetler.Count,
+                // Haftalık müsaitlik dakika olarak veritabanında toplanır; Hour ve Minute SQL'de DATEPART olur
+                hekim.MusaitlikSaatleri.Sum(aralik =>
+                    aralik.BitisSaati.Hour * 60 + aralik.BitisSaati.Minute
+                    - aralik.BaslangicSaati.Hour * 60 - aralik.BaslangicSaati.Minute)))
             .ToListAsync();
     }
 
@@ -59,6 +63,19 @@ public class VeterinerServisi : IVeterinerServisi
             .Include(hekim => hekim.Hizmetler.OrderBy(hizmet => hizmet.Ad))
             .AsSplitQuery()
             .FirstOrDefaultAsync(hekim => hekim.Id == id);
+    }
+
+    public async Task<Veteriner?> KullanicininHekiminiGetirAsync(string kullaniciId)
+    {
+        // Müsaitlik saatleri, paneldeki hekim kartında çalıştığı günleri göstermek için gelir
+        return await _veriTabani.Veterinerler
+            .AsNoTracking()
+            .Include(hekim => hekim.Klinik)
+            .Include(hekim => hekim.UzmanlikAlanlari.OrderBy(uzmanlik => uzmanlik.Ad))
+            .Include(hekim => hekim.Hizmetler.OrderBy(hizmet => hizmet.Ad))
+            .Include(hekim => hekim.MusaitlikSaatleri)
+            .AsSplitQuery()
+            .FirstOrDefaultAsync(hekim => hekim.KullaniciId == kullaniciId);
     }
 
     public async Task<string?> VeterinerEkleAsync(Veteriner hekim, string eposta, string sifre,

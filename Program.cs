@@ -17,6 +17,8 @@ builder.Services.AddControllersWithViews(secenekler =>
     var mesajlar = secenekler.ModelBindingMessageProvider;
     mesajlar.SetValueMustBeANumberAccessor(alan => $"{alan} bir sayı olmalı.");
     mesajlar.SetAttemptedValueIsInvalidAccessor((deger, alan) => $"\"{deger}\" {alan} için geçerli bir değer değil.");
+    // Listede olmayan bir seçenek gönderildiğinde (ör. tanımsız gün numarası) bu mesaj çıkar
+    mesajlar.SetValueIsInvalidAccessor(deger => $"\"{deger}\" geçerli bir değer değil.");
     mesajlar.SetValueMustNotBeNullAccessor(_ => "Bu alan boş bırakılamaz.");
 });
 
@@ -57,6 +59,7 @@ builder.Services.AddScoped<IKlinikServisi, KlinikServisi>();
 builder.Services.AddScoped<IHizmetServisi, HizmetServisi>();
 builder.Services.AddScoped<IUzmanlikServisi, UzmanlikServisi>();
 builder.Services.AddScoped<IVeterinerServisi, VeterinerServisi>();
+builder.Services.AddScoped<IMusaitlikServisi, MusaitlikServisi>();
 builder.Services.AddScoped<IPanelServisi, PanelServisi>();
 
 var app = builder.Build();

@@ -87,11 +87,18 @@ public class HesapController : Controller
                 return LocalRedirect(model.DonusAdresi);
             }
 
-            // Admin doğrudan yönetim paneline, diğerleri ana sayfaya gider
+            // Admin yönetim paneline, hekim kendi paneline, üye ana sayfaya gider
             var kullanici = await _kullaniciYoneticisi.FindByEmailAsync(model.Eposta);
-            if (kullanici != null && await _kullaniciYoneticisi.IsInRoleAsync(kullanici, Roller.Admin))
+            if (kullanici != null)
             {
-                return RedirectToAction("Index", "Yonetim");
+                if (await _kullaniciYoneticisi.IsInRoleAsync(kullanici, Roller.Admin))
+                {
+                    return RedirectToAction("Index", "Yonetim");
+                }
+                if (await _kullaniciYoneticisi.IsInRoleAsync(kullanici, Roller.Veteriner))
+                {
+                    return RedirectToAction("Index", "VeterinerPanel");
+                }
             }
             return RedirectToAction("Index", "Home");
         }

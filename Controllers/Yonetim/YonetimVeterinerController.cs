@@ -5,6 +5,7 @@ using VeterinerKlinik.Kimlik;
 using VeterinerKlinik.Models;
 using VeterinerKlinik.Servisler;
 using VeterinerKlinik.ViewModels;
+using VeterinerKlinik.Yardimcilar;
 
 namespace VeterinerKlinik.Controllers.Yonetim;
 
@@ -16,14 +17,16 @@ public class YonetimVeterinerController : Controller
     private readonly IKlinikServisi _klinikServisi;
     private readonly IHizmetServisi _hizmetServisi;
     private readonly IUzmanlikServisi _uzmanlikServisi;
+    private readonly IMusaitlikServisi _musaitlikServisi;
 
     public YonetimVeterinerController(IVeterinerServisi veterinerServisi, IKlinikServisi klinikServisi,
-        IHizmetServisi hizmetServisi, IUzmanlikServisi uzmanlikServisi)
+        IHizmetServisi hizmetServisi, IUzmanlikServisi uzmanlikServisi, IMusaitlikServisi musaitlikServisi)
     {
         _veterinerServisi = veterinerServisi;
         _klinikServisi = klinikServisi;
         _hizmetServisi = hizmetServisi;
         _uzmanlikServisi = uzmanlikServisi;
+        _musaitlikServisi = musaitlikServisi;
     }
 
     // Süzgeçler adres çubuğundan gelir (?klinikId=1&uzmanlikId=2); boş bırakılan süzgeç uygulanmaz
@@ -156,6 +159,61 @@ public class YonetimVeterinerController : Controller
 
         TempData["Mesaj"] = "Hekim ve giriş hesabı silindi.";
         return RedirectToAction(nameof(Index));
+    }
+
+    // Hekimin müsaitlik saatleri; hekim panelindeki sayfayla aynı görünüm kullanılır
+    public async Task<IActionResult> Musaitlik(int id)
+    {
+        return await MusaitlikSayfasiAsync(id, new MusaitlikFormVM());
+    }
+
+    // Formdaki alanların adı Form.Gun biçiminde geldiği için önek belirtilir
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> MusaitlikEkle(int id, [Bind(Prefix = nameof(MusaitlikSayfasiVM.Form))] MusaitlikFormVM form)
+    {
+        if (!ModelState.IsValid)
+        {
+            return await MusaitlikSayfasiAsync(id, form);
+        }
+
+        var aralik = form.AralikOlustur(id);
+        var hata = await _musaitlikServisi.AralikEkleAsync(aralik);
+        if (hata != null)
+        {
+            ModelState.AddModelError(string.Empty, hata);
+            return await MusaitlikSayfasiAsync(id, form);
+        }
+
+        TempData["Mesaj"] = $"{HaftaGunleri.Ad(aralik.Gun)} {aralik.BaslangicSaati:HH.mm}–{aralik.BitisSaati:HH.mm} eklendi.";
+        return RedirectToAction(nameof(Musaitlik), new { id });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> MusaitlikSil(int id, int aralikId)
+    {
+        var hata = await _musaitlikServisi.AralikSilAsync(id, aralikId);
+        if (hata != null)
+        {
+            ModelState.AddModelError(string.Empty, hata);
+            return await MusaitlikSayfasiAsync(id, new MusaitlikFormVM());
+        }
+
+        TempData["Mesaj"] = "Aralık silindi.";
+        return RedirectToAction(nameof(Musaitlik), new { id });
+    }
+
+    // Müsaitlik sayfası her açılışta yeniden hazırlanır; formlar hekimin numarasıyla gönderilir
+    private async Task<IActionResult> MusaitlikSayfasiAsync(int hekimId, MusaitlikFormVM form)
+    {
+        var tablo = await _musaitlikServisi.TabloyuGetirAsync(hekimId);
+        if (tablo == null)
+        {
+            return NotFound();
+        }
+
+        return View(nameof(Musaitlik), new MusaitlikSayfasiVM { Tablo = tablo, Form = form, RotaHekimId = hekimId });
     }
 
     // Formun seçenekleri ViewBag ile gönderilir: klinik listesi, seçili kliniğin adı ve hizmetleri, uzmanlıklar.

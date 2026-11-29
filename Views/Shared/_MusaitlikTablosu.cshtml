@@ -1,0 +1,96 @@
+﻿@model MusaitlikSayfasiVM
+@* Hekimin haftası: her gün kliniğin saati ve hekimin aralıkları. Hekim paneli ve yönetim aynı partial'ı kullanır. *@
+@{
+    // Gün listesinde yalnızca kliniğin açık olduğu günler bulunur
+    var acikGunler = Model.Tablo.Gunler.Where(gun => gun.KlinikSaati != null).Select(gun => gun.Gun).ToList();
+}
+
+@if (Model.Duzenlenebilir)
+{
+    <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+
+    @if (acikGunler.Count == 0)
+    {
+        <p class="text-body-secondary">Kliniğin çalışma saati girilmediği için müsaitlik eklenemiyor.</p>
+    }
+    else
+    {
+        @* Saatler 15'er dakikalık listeden seçilir; liste kliniğin en erken açılışından en geç kapanışına uzanır *@
+        <form asp-action="MusaitlikEkle" asp-route-id="@Model.RotaHekimId" method="post" class="vk-panel p-3 mb-3">
+            <div class="d-flex flex-wrap align-items-end gap-2">
+                <div>
+                    <label asp-for="Form.Gun" class="form-label small mb-1"></label>
+                    <select asp-for="Form.Gun" class="form-select">
+                        @foreach (var gun in acikGunler)
+                        {
+                            <option value="@gun">@HaftaGunleri.Ad(gun)</option>
+                        }
+                    </select>
+                </div>
+                <div>
+                    <label asp-for="Form.BaslangicSaati" class="form-label small mb-1"></label>
+                    <select asp-for="Form.BaslangicSaati" class="form-select">
+                        <option value="">Seçin</option>
+                        @foreach (var saat in Model.Tablo.SaatSecenekleri)
+                        {
+                            <option value="@saat.ToString("HH:mm")">@saat.ToString("HH.mm")</option>
+                        }
+                    </select>
+                </div>
+                <div>
+                    <label asp-for="Form.BitisSaati" class="form-label small mb-1"></label>
+                    <select asp-for="Form.BitisSaati" class="form-select">
+                        <option value="">Seçin</option>
+                        @foreach (var saat in Model.Tablo.SaatSecenekleri)
+                        {
+                            <option value="@saat.ToString("HH:mm")">@saat.ToString("HH.mm")</option>
+                        }
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Ekle</button>
+            </div>
+            @* Alan hataları kutuların altında alt alta çıkar; hata yokken yer kaplamaz *@
+            <div class="small text-danger">
+                <span asp-validation-for="Form.Gun" class="d-block"></span>
+                <span asp-validation-for="Form.BaslangicSaati" class="d-block"></span>
+                <span asp-validation-for="Form.BitisSaati" class="d-block"></span>
+            </div>
+        </form>
+    }
+}
+
+<div class="vk-musaitlik">
+    @foreach (var gun in Model.Tablo.Gunler)
+    {
+        var gunAdi = HaftaGunleri.Ad(gun.Gun);
+        <div class="vk-musaitlik-gun @(gun.KlinikSaati == null ? "vk-kapali" : null)">
+            <span class="fw-bold">@gunAdi</span>
+            <span class="small text-body-secondary">
+                @(gun.KlinikSaati == null ? "Klinik kapalı" : $"Klinik {gun.KlinikSaati.AcilisSaati:HH.mm}–{gun.KlinikSaati.KapanisSaati:HH.mm}")
+            </span>
+            <div class="vk-musaitlik-araliklar">
+                @if (gun.Araliklar.Count == 0 && gun.KlinikSaati != null)
+                {
+                    <span class="small text-body-secondary">Aralık yok</span>
+                }
+                @foreach (var aralik in gun.Araliklar)
+                {
+                    var etiket = $"{aralik.BaslangicSaati:HH.mm}–{aralik.BitisSaati:HH.mm}";
+                    <span class="vk-aralik">
+                        @etiket
+                        @if (Model.Duzenlenebilir)
+                        {
+                            @* Silme küçük bir POST formuyla yapılır; aralığın numarası gizli alanda gider *@
+                            <form asp-action="MusaitlikSil" asp-route-id="@Model.RotaHekimId" method="post" class="d-inline-flex">
+                                <input type="hidden" name="aralikId" value="@aralik.Id" />
+                                <button type="submit" class="vk-aralik-sil" title="Sil" aria-label="@gunAdi @etiket aralığını sil">
+                                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                                </button>
+                            </form>
+                        }
+                    </span>
+                }
+            </div>
+        </div>
+    }
+</div>

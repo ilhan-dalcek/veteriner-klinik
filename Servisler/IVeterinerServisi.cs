@@ -11,6 +11,9 @@ public interface IVeterinerServisi
     // Kliniği, hesabı, uzmanlıkları ve hizmetleriyle tek hekim; bulunamazsa null
     Task<Veteriner?> VeterinerGetirAsync(int id);
 
+    // Giriş yapan hesaba bağlı hekim (hekim paneli için); hesabın hekim kaydı yoksa null
+    Task<Veteriner?> KullanicininHekiminiGetirAsync(string kullaniciId);
+
     // Hekimin giriş hesabını açar, Veteriner rolünü verir ve hekim kaydını ekler
     Task<string?> VeterinerEkleAsync(Veteriner hekim, string eposta, string sifre,
         List<int> uzmanlikIdleri, List<int> hizmetIdleri);

@@ -21,4 +21,10 @@ public static class HaftaGunleri
 
     // Günün Türkçe adı: Monday için "Pazartesi"
     public static string Ad(DayOfWeek gun) => Turkce.DateTimeFormat.GetDayName(gun);
+
+    // Günün kısa adı: Monday için "Pzt"
+    public static string KisaAd(DayOfWeek gun) => Turkce.DateTimeFormat.GetAbbreviatedDayName(gun);
+
+    // Cümle içinde kullanılan küçük harfli ad: Monday için "pazartesi"
+    public static string KucukHarfliAd(DayOfWeek gun) => Ad(gun).ToLower(Turkce);
 }

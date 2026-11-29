@@ -9,6 +9,7 @@
     var kliniklerde = denetleyici == "Klinik";
     // YonetimKlinik ve YonetimHizmet de yönetim bölümüne sayılır
     var yonetimde = denetleyici != null && denetleyici.StartsWith("Yonetim", StringComparison.Ordinal);
+    var hekimPanelinde = denetleyici == "VeterinerPanel";
 }
 <!DOCTYPE html>
 <html lang="tr" data-bs-theme="@(koyuTema ? "dark" : "light")">
@@ -53,6 +54,13 @@
                             <li class="nav-item">
                                 <a class="nav-link @(yonetimde ? "active" : null)" aria-current="@(yonetimde ? "page" : null)"
                                    asp-controller="Yonetim" asp-action="Index">Yönetim</a>
+                            </li>
+                        }
+                        @if (User.IsInRole(Roller.Veteriner))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @(hekimPanelinde ? "active" : null)" aria-current="@(hekimPanelinde ? "page" : null)"
+                                   asp-controller="VeterinerPanel" asp-action="Index">Hekim paneli</a>
                             </li>
                         }
                     </ul>

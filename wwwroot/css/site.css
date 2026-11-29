@@ -319,6 +319,11 @@ h5, h6, .h5, .h6 {
     color: var(--vk-baglanti);
 }
 
+/* Hekim panelindeki kart önizlemesi panelin boyuna uzamaz, kendi içeriği kadar yer kaplar */
+.vk-panel .vk-hekim {
+    height: auto;
+}
+
 .vk-form-kart {
     max-width: 28rem;
     margin: 1rem auto;
@@ -511,4 +516,80 @@ h5, h6, .h5, .h6 {
 
 .vk-altbilgi {
     color: var(--vk-metin-ikincil);
+}
+
+/* Müsaitlik: gün satırları ve aralık çipleri; hekim paneli ve yönetim aynı görünümü kullanır */
+.vk-musaitlik {
+    padding: .25rem 1rem;
+    border: 1px solid var(--vk-cizgi);
+    border-radius: .75rem;
+    background: var(--vk-zemin);
+}
+
+.vk-musaitlik-gun {
+    display: grid;
+    grid-template-columns: 7rem 9rem 1fr;
+    align-items: center;
+    gap: .25rem .75rem;
+    padding: .6rem 0;
+    border-bottom: 1px solid var(--vk-cizgi);
+}
+
+.vk-musaitlik-gun:last-child {
+    border-bottom: 0;
+}
+
+/* Kliniğin kapalı olduğu gün soluk yazılır */
+.vk-musaitlik-gun.vk-kapali {
+    color: var(--vk-metin-ikincil);
+}
+
+.vk-aralik {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    margin: .15rem .35rem .15rem 0;
+    padding: .2rem .75rem;
+    border-radius: 50rem;
+    background: var(--vk-yuzey);
+    color: var(--vk-baglanti);
+    font-size: .85rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Silme düğmesi olan çipte sağ boşluk daralır, düğme çipin içinde durur */
+.vk-aralik:has(form) {
+    padding-right: .3rem;
+}
+
+.vk-aralik-sil {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.35rem;
+    height: 1.35rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--vk-cizgi);
+    color: inherit;
+    font-size: .65rem;
+}
+
+.vk-aralik-sil:hover,
+.vk-aralik-sil:focus-visible {
+    background: var(--vk-patlican);
+    color: #fff;
+}
+
+/* Telefonda gün adı ve kliniğin saati üstte, aralıklar altta durur */
+@media (max-width: 575.98px) {
+    .vk-musaitlik-gun {
+        grid-template-columns: 1fr auto;
+    }
+
+    .vk-musaitlik-araliklar {
+        grid-column: 1 / -1;
+    }
 }

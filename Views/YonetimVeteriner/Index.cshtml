@@ -54,6 +54,7 @@ else
                         <th scope="col">Klinik</th>
                         <th scope="col">Uzmanlık</th>
                         <th scope="col" class="text-end">Hizmet</th>
+                        <th scope="col" class="text-end">Haftalık müsaitlik</th>
                         <th scope="col"><span class="visually-hidden">İşlemler</span></th>
                     </tr>
                 </thead>
@@ -78,6 +79,18 @@ else
                                 }
                             </td>
                             <td class="text-end text-nowrap">
+                                @* Müsaitliği olmayan hekime randevu alınamaz; liste bunu gösterir *@
+                                @if (hekim.HaftalikDakika == 0)
+                                {
+                                    <span class="vk-rozet vk-rozet-gri">Müsaitlik girilmedi</span>
+                                }
+                                else
+                                {
+                                    @((hekim.HaftalikDakika / 60.0).ToString("0.##"))<text> saat</text>
+                                }
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-outline-primary" asp-action="Musaitlik" asp-route-id="@hekim.Id">Müsaitlik</a>
                                 <a class="btn btn-sm btn-outline-primary" asp-action="Duzenle" asp-route-id="@hekim.Id">Düzenle</a>
                                 <a class="btn btn-sm btn-outline-danger" asp-action="Sil" asp-route-id="@hekim.Id">Sil</a>
                             </td>
