@@ -62,6 +62,14 @@ builder.Services.AddScoped<IVeterinerServisi, VeterinerServisi>();
 builder.Services.AddScoped<IMusaitlikServisi, MusaitlikServisi>();
 builder.Services.AddScoped<IPanelServisi, PanelServisi>();
 
+// Session: favori hekimler sunucunun belleğinde durur; tarayıcıda yalnızca anahtarı taşıyan çerez olur
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(secenekler =>
+{
+    // 20 dakika istek gelmezse session'daki bilgiler silinir
+    secenekler.IdleTimeout = TimeSpan.FromMinutes(20);
+});
+
 var app = builder.Build();
 
 // Açılışta bekleyen migration'lar uygulanır, ardından roller ve admin hesabı eklenir
@@ -102,6 +110,9 @@ app.UseRouting();
 // Önce kim olduğu (giriş çerezi), sonra neye yetkisi olduğu kontrol edilir
 app.UseAuthentication();
 app.UseAuthorization();
+
+// Session'ı okuyan her şey (controller'lar, view'lar) bu satırdan sonra çalışır
+app.UseSession();
 
 app.MapStaticAssets();
 

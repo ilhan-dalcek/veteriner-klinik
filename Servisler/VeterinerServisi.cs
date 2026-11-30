@@ -78,6 +78,23 @@ public class VeterinerServisi : IVeterinerServisi
             .FirstOrDefaultAsync(hekim => hekim.KullaniciId == kullaniciId);
     }
 
+    public async Task<List<Veteriner>> FavoriHekimleriGetirAsync(List<int> idler)
+    {
+        // Contains SQL'de IN olur; müsaitlik saatleri kartta çalıştığı günleri göstermek için gelir
+        return await _veriTabani.Veterinerler
+            .AsNoTracking()
+            .Where(hekim => idler.Contains(hekim.Id))
+            .Include(hekim => hekim.Klinik)
+            .Include(hekim => hekim.UzmanlikAlanlari.OrderBy(uzmanlik => uzmanlik.Ad))
+            .Include(hekim => hekim.Hizmetler.OrderBy(hizmet => hizmet.Ad))
+            .Include(hekim => hekim.MusaitlikSaatleri)
+            .AsSplitQuery()
+            .OrderBy(hekim => hekim.Klinik!.Ad)
+            .ThenBy(hekim => hekim.Ad)
+            .ThenBy(hekim => hekim.Soyad)
+            .ToListAsync();
+    }
+
     public async Task<string?> VeterinerEkleAsync(Veteriner hekim, string eposta, string sifre,
         List<int> uzmanlikIdleri, List<int> hizmetIdleri)
     {

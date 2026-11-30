@@ -307,6 +307,7 @@ h5, h6, .h5, .h6 {
 
 /* Klinik sayfasındaki hekim kartı; bir sayfaya gitmediği için üstüne gelince renk değiştirmez */
 .vk-hekim {
+    position: relative;
     height: 100%;
     padding: 1rem 1.1rem;
     border: 1px solid var(--vk-cizgi);
@@ -322,6 +323,52 @@ h5, h6, .h5, .h6 {
 /* Hekim panelindeki kart önizlemesi panelin boyuna uzamaz, kendi içeriği kadar yer kaplar */
 .vk-panel .vk-hekim {
     height: auto;
+}
+
+/* Üyenin gördüğü favori kalbi kartın sağ üst köşesinde durur; ad kalbin altına girmesin diye sağda boşluk bırakılır */
+.vk-hekim-favorili h3 {
+    padding-right: 2.25rem;
+}
+
+.vk-favori-form {
+    position: absolute;
+    top: .6rem;
+    right: .6rem;
+}
+
+.vk-favori {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--vk-baglanti);
+    font-size: 1.1rem;
+}
+
+.vk-favori:hover {
+    background: var(--vk-yuzey);
+}
+
+.vk-favori:focus-visible {
+    outline: 2px solid var(--vk-baglanti);
+    outline-offset: 2px;
+}
+
+/* Favorideki hekimin kalbi bal zeminli olur */
+.vk-favori-secili,
+.vk-favori-secili:hover {
+    background: var(--vk-bal);
+    color: #3A1248;
+}
+
+.vk-favori .bi {
+    margin-right: 0;
+    color: inherit;
 }
 
 .vk-form-kart {

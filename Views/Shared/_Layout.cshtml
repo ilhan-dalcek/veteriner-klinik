@@ -10,6 +10,7 @@
     // YonetimKlinik ve YonetimHizmet de yönetim bölümüne sayılır
     var yonetimde = denetleyici != null && denetleyici.StartsWith("Yonetim", StringComparison.Ordinal);
     var hekimPanelinde = denetleyici == "VeterinerPanel";
+    var favorilerde = denetleyici == "Favori";
 }
 <!DOCTYPE html>
 <html lang="tr" data-bs-theme="@(koyuTema ? "dark" : "light")">
@@ -61,6 +62,13 @@
                             <li class="nav-item">
                                 <a class="nav-link @(hekimPanelinde ? "active" : null)" aria-current="@(hekimPanelinde ? "page" : null)"
                                    asp-controller="VeterinerPanel" asp-action="Index">Hekim paneli</a>
+                            </li>
+                        }
+                        @if (User.IsInRole(Roller.Uye))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @(favorilerde ? "active" : null)" aria-current="@(favorilerde ? "page" : null)"
+                                   asp-controller="Favori" asp-action="Index">Favori hekimlerim</a>
                             </li>
                         }
                     </ul>

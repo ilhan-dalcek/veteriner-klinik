@@ -1,13 +1,35 @@
 ﻿@model Veteriner
-@* Hekim kartı: klinik sayfasında listelenir; ziyaretçiye hekimin e-postası ve telefonu gösterilmez *@
+@using VeterinerKlinik.Controllers
+@* Hekim kartı: klinik sayfasında ve favorilerde listelenir; ziyaretçiye hekimin e-postası ve telefonu gösterilmez *@
 @{
     // Hekimin müsait olduğu günler pazartesiden başlayarak kısa adlarıyla yazılır
     var calistigiGunler = HaftaGunleri.Sirali
         .Where(gun => Model.MusaitlikSaatleri.Any(aralik => aralik.Gun == gun))
         .Select(HaftaGunleri.KisaAd)
         .ToList();
+
+    // Kalp düğmesi yalnızca üyeye görünür; hekimin favoride olup olmadığı session'daki listeden okunur
+    var uyeMi = User.IsInRole(Roller.Uye);
+    var favoride = false;
+    if (uyeMi)
+    {
+        var favoriler = Context.Session.NesneOku<List<int>>(FavoriController.FavoriAnahtari);
+        favoride = favoriler != null && favoriler.Contains(Model.Id);
+    }
+    var favoriIslemi = favoride ? "Cikar" : "Ekle";
+    var favoriAciklamasi = favoride ? "Favorilerden çıkar" : "Favorilere ekle";
 }
-<div class="vk-hekim">
+<div class="vk-hekim @(uyeMi ? "vk-hekim-favorili" : null)" id="hekim-@Model.Id">
+    @if (uyeMi)
+    {
+        @* İşlemden sonra aynı sayfaya, bu kartın hizasına dönülür *@
+        <form asp-controller="Favori" asp-action="@favoriIslemi" asp-route-id="@Model.Id" method="post" class="vk-favori-form">
+            <input type="hidden" name="donusAdresi" value="@($"{Context.Request.Path}{Context.Request.QueryString}#hekim-{Model.Id}")" />
+            <button type="submit" class="vk-favori @(favoride ? "vk-favori-secili" : null)" title="@favoriAciklamasi" aria-label="@favoriAciklamasi">
+                <i class="bi @(favoride ? "bi-heart-fill" : "bi-heart")" aria-hidden="true"></i>
+            </button>
+        </form>
+    }
     <h3 class="h6 mb-2">Vet. Hek. @Model.Ad @Model.Soyad</h3>
     <div class="d-flex flex-wrap gap-1 mb-2">
         @foreach (var uzmanlik in Model.UzmanlikAlanlari)

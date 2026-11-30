@@ -55,6 +55,8 @@ public class HesapController : Controller
 
         await _kullaniciYoneticisi.AddToRoleAsync(kullanici, Roller.Uye);
         await _girisYoneticisi.SignInAsync(kullanici, isPersistent: false);
+        // Çıkış yapılmadan hesap değiştirilirse önceki hesabın favorileri taşınmasın
+        HttpContext.Session.Clear();
 
         TempData["Mesaj"] = $"Hoş geldiniz {kullanici.Ad}, üyeliğiniz oluşturuldu.";
         return RedirectToAction("Index", "Home");
@@ -81,6 +83,9 @@ public class HesapController : Controller
 
         if (sonuc.Succeeded)
         {
+            // Çıkış yapılmadan hesap değiştirilirse önceki hesabın favorileri taşınmasın
+            HttpContext.Session.Clear();
+
             // Yalnızca site içindeki bir adrese dönülür, başka siteye yönlendirme yapılmaz
             if (Url.IsLocalUrl(model.DonusAdresi))
             {
@@ -120,6 +125,8 @@ public class HesapController : Controller
     public async Task<IActionResult> Cikis()
     {
         await _girisYoneticisi.SignOutAsync();
+        // Aynı tarayıcıyı sonra kullanan kişi önceki üyenin favorilerini görmesin
+        HttpContext.Session.Clear();
         return RedirectToAction("Index", "Home");
     }
 

@@ -1,0 +1,38 @@
+﻿@model List<Veteriner>
+@{
+    ViewData["Title"] = "Favori hekimlerim";
+
+    // Hekimler kliniklerine göre gruplanır; servis listeyi klinik adına göre sıralı getirir
+    var klinikGruplari = Model.GroupBy(hekim => hekim.KlinikId).ToList();
+}
+
+<h1 class="h2 mb-1">Favori hekimlerim</h1>
+<p class="text-body-secondary mb-4">Favoriler bu tarayıcıdaki oturumunuzda saklanır, çıkış yapınca silinir.</p>
+
+@if (Model.Count == 0)
+{
+    <div class="vk-panel p-4">
+        <p class="mb-3">Henüz favori hekiminiz yok. Klinik sayfalarındaki hekim kartlarında kalbe basarak ekleyebilirsiniz.</p>
+        <a class="btn btn-primary" asp-controller="Klinik" asp-action="Index">Klinikleri gör</a>
+    </div>
+}
+else
+{
+    foreach (var grup in klinikGruplari)
+    {
+        var klinik = grup.First().Klinik!;
+        <section class="mb-4" aria-labelledby="klinik-@klinik.Id">
+            <h2 id="klinik-@klinik.Id" class="h5 mb-3">
+                <a asp-controller="Klinik" asp-action="Detay" asp-route-id="@klinik.Id">@klinik.Ad</a>
+            </h2>
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
+                @foreach (var hekim in grup)
+                {
+                    <div class="col">
+                        <partial name="_HekimKarti" model="hekim" />
+                    </div>
+                }
+            </div>
+        </section>
+    }
+}
