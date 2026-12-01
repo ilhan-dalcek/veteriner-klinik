@@ -1,0 +1,41 @@
+﻿@model EvcilHayvan
+@{
+    ViewData["Title"] = Model.Ad;
+}
+
+<nav aria-label="Konum">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a asp-action="Index">Hayvanlarım</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.Ad</li>
+    </ol>
+</nav>
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h1 class="h2 mb-0">@Model.Ad</h1>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-primary" asp-action="Duzenle" asp-route-id="@Model.Id">Düzenle</a>
+        <a class="btn btn-outline-danger" asp-action="Sil" asp-route-id="@Model.Id">Sil</a>
+    </div>
+</div>
+
+<section class="vk-panel vk-form-genis p-3 p-sm-4" aria-label="Hayvanın bilgileri">
+    <dl class="row mb-0">
+        <dt class="col-sm-4">Tür</dt>
+        <dd class="col-sm-8">@Html.DisplayFor(model => model.Tur)</dd>
+        <dt class="col-sm-4">Irk</dt>
+        <dd class="col-sm-8">
+            @if (Model.Irk == null)
+            {
+                <span class="text-body-secondary">Belirtilmedi</span>
+            }
+            else
+            {
+                @Model.Irk
+            }
+        </dd>
+        <dt class="col-sm-4">Doğum tarihi</dt>
+        <dd class="col-sm-8">@Model.DogumTarihi.ToString("d MMMM yyyy") <span class="text-body-secondary">(@YasHesabi.Metin(Model.DogumTarihi))</span></dd>
+        <dt class="col-sm-4">Kilo</dt>
+        <dd class="col-sm-8 mb-0">@Model.Kilo.ToString("0.##") kg</dd>
+    </dl>
+</section>

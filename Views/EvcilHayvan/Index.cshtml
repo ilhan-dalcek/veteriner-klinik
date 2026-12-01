@@ -1,0 +1,63 @@
+﻿@model List<EvcilHayvan>
+@{
+    ViewData["Title"] = "Hayvanlarım";
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h1 class="h2 mb-0">Hayvanlarım</h1>
+    @if (Model.Count > 0)
+    {
+        <a class="btn btn-primary" asp-action="Ekle"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Hayvan ekle</a>
+    }
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="vk-panel p-4">
+        <p class="mb-3">Henüz hayvan eklemediniz. Randevu alabilmek için önce hayvanınızı ekleyin.</p>
+        <a class="btn btn-primary" asp-action="Ekle">Hayvan ekle</a>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle vk-tablo">
+            <thead>
+                <tr>
+                    <th scope="col">Ad</th>
+                    <th scope="col">Tür</th>
+                    <th scope="col">Irk</th>
+                    <th scope="col">Yaş</th>
+                    <th scope="col" class="text-end">Kilo</th>
+                    <th scope="col"><span class="visually-hidden">İşlemler</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var hayvan in Model)
+                {
+                    <tr>
+                        <td><a class="fw-bold" asp-action="Detay" asp-route-id="@hayvan.Id">@hayvan.Ad</a></td>
+                        @* DisplayFor enum'un Display adını yazar: Kopek için "Köpek" *@
+                        <td>@Html.DisplayFor(modelItem => hayvan.Tur)</td>
+                        <td>
+                            @if (hayvan.Irk == null)
+                            {
+                                <span class="text-body-secondary">—</span>
+                            }
+                            else
+                            {
+                                @hayvan.Irk
+                            }
+                        </td>
+                        <td class="text-nowrap">@YasHesabi.Metin(hayvan.DogumTarihi)</td>
+                        <td class="text-end text-nowrap vk-tutar">@hayvan.Kilo.ToString("0.##") kg</td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-primary" asp-action="Duzenle" asp-route-id="@hayvan.Id">Düzenle</a>
+                            <a class="btn btn-sm btn-outline-danger" asp-action="Sil" asp-route-id="@hayvan.Id">Sil</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

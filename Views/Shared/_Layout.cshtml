@@ -11,6 +11,7 @@
     var yonetimde = denetleyici != null && denetleyici.StartsWith("Yonetim", StringComparison.Ordinal);
     var hekimPanelinde = denetleyici == "VeterinerPanel";
     var favorilerde = denetleyici == "Favori";
+    var hayvanlarda = denetleyici == "EvcilHayvan";
 }
 <!DOCTYPE html>
 <html lang="tr" data-bs-theme="@(koyuTema ? "dark" : "light")">
@@ -66,6 +67,10 @@
                         }
                         @if (User.IsInRole(Roller.Uye))
                         {
+                            <li class="nav-item">
+                                <a class="nav-link @(hayvanlarda ? "active" : null)" aria-current="@(hayvanlarda ? "page" : null)"
+                                   asp-controller="EvcilHayvan" asp-action="Index">Hayvanlarım</a>
+                            </li>
                             <li class="nav-item">
                                 <a class="nav-link @(favorilerde ? "active" : null)" aria-current="@(favorilerde ? "page" : null)"
                                    asp-controller="Favori" asp-action="Index">Favori hekimlerim</a>

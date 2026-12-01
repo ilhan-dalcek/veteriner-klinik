@@ -512,6 +512,12 @@ h5, h6, .h5, .h6 {
     color: var(--vk-metin-ikincil);
 }
 
+/* Başlıktaki görünmez "İşlemler" yazısı (visually-hidden) kaydırma kutusunun dışına taşıp
+   dar ekranda bütün sayfayı yana kaydırmasın diye kutu konum referansı yapılır */
+.table-responsive {
+    position: relative;
+}
+
 /* Ücretlerin rakamları alt alta hizalanır */
 .vk-tutar {
     font-variant-numeric: tabular-nums;
