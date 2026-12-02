@@ -47,12 +47,19 @@ public class EvcilHayvanServisi : IEvcilHayvanServisi
             return false;
         }
 
-        // Sahibi ve fotoğrafı formdan gelmez, kayıttaki hâliyle kalır
+        // Sahibi formdan gelmez, kayıttaki hâliyle kalır
         mevcut.Ad = guncel.Ad;
         mevcut.Tur = guncel.Tur;
         mevcut.Irk = guncel.Irk;
         mevcut.DogumTarihi = guncel.DogumTarihi;
         mevcut.Kilo = guncel.Kilo;
+
+        // Yeni fotoğraf yüklendiyse adı değişir; boşsa mevcut fotoğraf kalır
+        if (guncel.FotografAdi != null)
+        {
+            mevcut.FotografAdi = guncel.FotografAdi;
+        }
+
         await _veriTabani.SaveChangesAsync();
         return true;
     }

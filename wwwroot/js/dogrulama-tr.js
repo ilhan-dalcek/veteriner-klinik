@@ -41,6 +41,18 @@
         return deger <= bugun;
     });
 
+    // [IzinliResim] kuralı: dosya kutusunda seçilen dosyanın adına ve boyutuna bakılır.
+    // Sınırlar sunucudakiyle aynı: .jpg, .jpeg ya da .png, en fazla 2 MB.
+    $.validator.addMethod('izinliresim', function (deger, alan) {
+        if (this.optional(alan) || !alan.files || alan.files.length === 0) {
+            return true;
+        }
+
+        var dosya = alan.files[0];
+        var uzantiUygun = /\.(jpg|jpeg|png)$/.test(dosya.name.toLowerCase());
+        return uzantiUygun && dosya.size > 0 && dosya.size <= 2 * 1024 * 1024;
+    });
+
     // Onay kutusu grubunda en az bir seçim (hekimin uzmanlıkları gibi).
     // Unobtrusive kütüphanesi "required" kuralını onay kutularında atladığı için ayrı bir kural adı kullanılır;
     // kural jQuery Validation'ın required kuralına bağlanır, o da aynı adlı kutulardan biri işaretli mi diye bakar.
@@ -52,5 +64,8 @@
 
         // data-val-gelecektarih gören kutuya yukarıdaki gelecektarih kuralı bağlanır
         $.validator.unobtrusive.adapters.addBool('gelecektarih');
+
+        // data-val-izinliresim gören dosya kutusuna izinliresim kuralı bağlanır
+        $.validator.unobtrusive.adapters.addBool('izinliresim');
     }
 })(window.jQuery);

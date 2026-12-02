@@ -14,7 +14,7 @@ public interface IEvcilHayvanServisi
 
     Task HayvanEkleAsync(EvcilHayvan hayvan);
 
-    // Ad, tür, ırk, doğum tarihi ve kiloyu günceller; hayvan bu üyenin değilse false döner
+    // Ad, tür, ırk, doğum tarihi, kilo ve yeni yüklendiyse fotoğraf adını günceller; hayvan bu üyenin değilse false döner
     Task<bool> HayvanGuncelleAsync(EvcilHayvan guncel, string sahipId);
 
     // Hayvan silinemiyorsa nedenini, silinebiliyorsa null döndürür

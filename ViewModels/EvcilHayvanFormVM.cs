@@ -35,4 +35,9 @@ public class EvcilHayvanFormVM
     [Required(ErrorMessage = "Kilo zorunludur.")]
     [Range(0.01, 200.0, ErrorMessage = "Kilo 0,01 ile 200 kg arasında olmalı.")]
     public decimal? Kilo { get; set; }
+
+    // İsteğe bağlı; seçilmezse null gelir. Düzenlemede boş bırakılırsa mevcut fotoğraf kalır
+    [Display(Name = "Fotoğraf")]
+    [IzinliResim]
+    public IFormFile? Fotograf { get; set; }
 }

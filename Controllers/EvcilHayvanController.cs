@@ -14,11 +14,14 @@ namespace VeterinerKlinik.Controllers;
 public class EvcilHayvanController : Controller
 {
     private readonly IEvcilHayvanServisi _hayvanServisi;
+    private readonly IFotografServisi _fotografServisi;
     private readonly UserManager<Kullanici> _kullaniciYoneticisi;
 
-    public EvcilHayvanController(IEvcilHayvanServisi hayvanServisi, UserManager<Kullanici> kullaniciYoneticisi)
+    public EvcilHayvanController(IEvcilHayvanServisi hayvanServisi, IFotografServisi fotografServisi,
+        UserManager<Kullanici> kullaniciYoneticisi)
     {
         _hayvanServisi = hayvanServisi;
+        _fotografServisi = fotografServisi;
         _kullaniciYoneticisi = kullaniciYoneticisi;
     }
 
@@ -40,6 +43,28 @@ public class EvcilHayvanController : Controller
         return View(hayvan);
     }
 
+    // Fotoğraf wwwroot dışında durduğu için bu action ile gönderilir; yalnızca hayvanın sahibi görebilir
+    public async Task<IActionResult> Fotograf(int id)
+    {
+        var hayvan = await _hayvanServisi.HayvanGetirAsync(id, SahipId());
+        if (hayvan == null || hayvan.FotografAdi == null)
+        {
+            return NotFound();
+        }
+
+        var yol = _fotografServisi.YolGetir(hayvan.FotografAdi);
+        if (yol == null)
+        {
+            return NotFound();
+        }
+
+        // Tarayıcı dosyanın içeriğine bakıp onu resimden başka bir şey (ör. HTML) sanmasın
+        Response.Headers["X-Content-Type-Options"] = "nosniff";
+        // Fotoğraf yalnızca sahibine ait; tarayıcı her açılışta değişip değişmediğini sunucuya sorar
+        Response.Headers.CacheControl = "private, no-cache";
+        return PhysicalFile(yol, _fotografServisi.IcerikTuru(hayvan.FotografAdi));
+    }
+
     public IActionResult Ekle()
     {
         return View("Form", new EvcilHayvanFormVM());
@@ -59,6 +84,13 @@ public class EvcilHayvanController : Controller
 
         var hayvan = FormdanHayvan(model);
         hayvan.SahipId = SahipId();
+
+        // Dosya, form doğrulamadan geçtikten sonra kaydedilir
+        if (model.Fotograf != null)
+        {
+            hayvan.FotografAdi = await _fotografServisi.KaydetAsync(model.Fotograf);
+        }
+
         await _hayvanServisi.HayvanEkleAsync(hayvan);
 
         TempData["Mesaj"] = $"{hayvan.Ad} eklendi.";
@@ -73,6 +105,8 @@ public class EvcilHayvanController : Controller
             return NotFound();
         }
 
+        // Formda mevcut fotoğrafın küçük hâli gösterilir
+        ViewBag.FotografVar = hayvan.FotografAdi != null;
         return View("Form", new EvcilHayvanFormVM
         {
             Id = hayvan.Id,
@@ -93,20 +127,36 @@ public class EvcilHayvanController : Controller
         var sahipId = SahipId();
 
         // Form hatalı olsa bile başkasının hayvanı için form gösterilmez
-        if (await _hayvanServisi.HayvanGetirAsync(id, sahipId) == null)
+        var mevcut = await _hayvanServisi.HayvanGetirAsync(id, sahipId);
+        if (mevcut == null)
         {
             return NotFound();
         }
 
         if (!ModelState.IsValid)
         {
+            ViewBag.FotografVar = mevcut.FotografAdi != null;
             return View("Form", model);
         }
 
-        var guncellendi = await _hayvanServisi.HayvanGuncelleAsync(FormdanHayvan(model), sahipId);
+        var guncel = FormdanHayvan(model);
+        if (model.Fotograf != null)
+        {
+            guncel.FotografAdi = await _fotografServisi.KaydetAsync(model.Fotograf);
+        }
+
+        var guncellendi = await _hayvanServisi.HayvanGuncelleAsync(guncel, sahipId);
         if (!guncellendi)
         {
+            // Hayvan bu arada silinmişse az önce kaydedilen dosya da silinir
+            _fotografServisi.Sil(guncel.FotografAdi);
             return NotFound();
+        }
+
+        // Yeni fotoğraf kaydedildiyse eskisinin dosyası artık kullanılmaz
+        if (guncel.FotografAdi != null)
+        {
+            _fotografServisi.Sil(mevcut.FotografAdi);
         }
 
         TempData["Mesaj"] = $"{model.Ad.Trim()} güncellendi.";
@@ -144,6 +194,9 @@ public class EvcilHayvanController : Controller
             // Onay sayfası açıkken hayvana randevu alınmış olabilir; sayfa nedeniyle yeniden açılır
             return RedirectToAction(nameof(Sil), new { id });
         }
+
+        // Kayıt silindikten sonra fotoğraf dosyası da silinir
+        _fotografServisi.Sil(hayvan.FotografAdi);
 
         TempData["Mesaj"] = $"{hayvan.Ad} silindi.";
         return RedirectToAction(nameof(Index));

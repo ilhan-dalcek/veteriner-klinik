@@ -523,6 +523,35 @@ h5, h6, .h5, .h6 {
     font-variant-numeric: tabular-nums;
 }
 
+/* Hayvanın fotoğrafı; kare kutuya sığdırılır, taşan kısmı kırpılır. Fotoğraf yoksa aynı kutuda pati görünür */
+.vk-hayvan-foto {
+    width: 9rem;
+    height: 9rem;
+    flex: none;
+    border-radius: 1rem;
+    object-fit: cover;
+}
+
+.vk-hayvan-foto-bos {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--vk-zemin);
+}
+
+.vk-hayvan-foto-bos .vk-pati {
+    width: 3.5rem;
+    height: 3.5rem;
+    fill: var(--vk-cizgi);
+}
+
+/* Düzenleme formundaki mevcut fotoğraf */
+.vk-hayvan-foto-kucuk {
+    width: 4rem;
+    height: 4rem;
+    border-radius: .75rem;
+}
+
 /* Klinik sayfası: adres ve telefon satırı, çalışma saatleri */
 .vk-klinik-bilgi {
     display: flex;

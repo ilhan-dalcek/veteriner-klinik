@@ -2,12 +2,14 @@
 @{
     var yeni = Model.Id == 0;
     ViewData["Title"] = yeni ? "Hayvan ekle" : "Hayvanı düzenle";
+    var fotografVar = ViewBag.FotografVar == true;
 }
 
 <h1 class="h3 mb-3">@ViewData["Title"]</h1>
 
-@* Form, sayfanın açıldığı adrese gönderilir: Ekle ya da Duzenle/5 *@
-<form method="post" class="vk-panel vk-form-genis p-3 p-sm-4">
+@* Form, sayfanın açıldığı adrese gönderilir: Ekle ya da Duzenle/5.
+   Dosya gönderebilmek için enctype="multipart/form-data" gerekir; yoksa yalnızca dosyanın adı gider. *@
+<form method="post" enctype="multipart/form-data" class="vk-panel vk-form-genis p-3 p-sm-4">
     <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
 
     <div class="row g-3 mb-3">
@@ -32,7 +34,7 @@
         <span asp-validation-for="Irk" class="text-danger small"></span>
     </div>
 
-    <div class="row g-3 mb-4">
+    <div class="row g-3 mb-3">
         <div class="col-sm-6">
             <label asp-for="DogumTarihi" class="form-label"></label>
             <input asp-for="DogumTarihi" class="form-control" />
@@ -46,6 +48,20 @@
             </div>
             <span asp-validation-for="Kilo" class="text-danger small"></span>
         </div>
+    </div>
+
+    <div class="mb-4">
+        <label asp-for="Fotograf" class="form-label"></label> <span class="text-body-secondary small">(isteğe bağlı, .jpg ya da .png, en fazla 2 MB)</span>
+        @if (fotografVar)
+        {
+            <div class="d-flex align-items-center gap-3 mb-2">
+                <img src="@Url.Action("Fotograf", new { id = Model.Id })" alt="Mevcut fotoğraf" class="vk-hayvan-foto vk-hayvan-foto-kucuk" />
+                <span class="small text-body-secondary">Yeni fotoğraf seçerseniz eskisinin yerine geçer.</span>
+            </div>
+        }
+        @* accept, dosya seçme penceresinde yalnızca bu türleri gösterir; asıl kontrol [IzinliResim] *@
+        <input asp-for="Fotograf" class="form-control" accept=".jpg,.jpeg,.png" />
+        <span asp-validation-for="Fotograf" class="text-danger small"></span>
     </div>
 
     <div class="d-flex gap-2">

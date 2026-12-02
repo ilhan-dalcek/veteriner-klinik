@@ -18,8 +18,19 @@
     </div>
 </div>
 
-<section class="vk-panel vk-form-genis p-3 p-sm-4" aria-label="Hayvanın bilgileri">
-    <dl class="row mb-0">
+<section class="vk-panel vk-form-genis p-3 p-sm-4 d-flex flex-column flex-sm-row gap-3 gap-sm-4" aria-label="Hayvanın bilgileri">
+    @if (Model.FotografAdi == null)
+    {
+        <div class="vk-hayvan-foto vk-hayvan-foto-bos" role="img" aria-label="Fotoğraf yüklenmedi">
+            <partial name="_PatiIsareti" />
+        </div>
+    }
+    else
+    {
+        @* Fotoğraf wwwroot dışında durduğu için adresi dosyanın kendisi değil, sahipliği kontrol eden action *@
+        <img src="@Url.Action("Fotograf", new { id = Model.Id })" alt="@Model.Ad" class="vk-hayvan-foto" />
+    }
+    <dl class="row mb-0 flex-grow-1">
         <dt class="col-sm-4">Tür</dt>
         <dd class="col-sm-8">@Html.DisplayFor(model => model.Tur)</dd>
         <dt class="col-sm-4">Irk</dt>
