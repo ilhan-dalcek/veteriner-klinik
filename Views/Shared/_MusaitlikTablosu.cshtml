@@ -76,7 +76,7 @@
                 @foreach (var aralik in gun.Araliklar)
                 {
                     var etiket = $"{aralik.BaslangicSaati:HH.mm}–{aralik.BitisSaati:HH.mm}";
-                    <span class="vk-aralik">
+                    <span class="vk-aralik @(Model.Duzenlenebilir ? "vk-aralik-silinebilir" : null)">
                         @etiket
                         @if (Model.Duzenlenebilir)
                         {

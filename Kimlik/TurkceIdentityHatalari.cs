@@ -5,35 +5,50 @@ namespace VeterinerKlinik.Kimlik;
 // Identity hata mesajlarının Türkçesi; yalnızca bizim akışta çıkabilecek mesajlar ezilir
 public class TurkceIdentityHatalari : IdentityErrorDescriber
 {
-    public override IdentityError DefaultError() => new()
+    public override IdentityError DefaultError()
     {
-        Code = nameof(DefaultError),
-        Description = "Beklenmeyen bir hata oluştu."
-    };
+        return new IdentityError
+        {
+            Code = nameof(DefaultError),
+            Description = "Beklenmeyen bir hata oluştu."
+        };
+    }
 
     // Kullanıcı adı olarak e-posta kullanıldığı için mesajlar e-postadan söz eder
-    public override IdentityError DuplicateUserName(string kullaniciAdi) => new()
+    public override IdentityError DuplicateUserName(string kullaniciAdi)
     {
-        Code = nameof(DuplicateUserName),
-        Description = $"{kullaniciAdi} adresiyle kayıtlı bir hesap zaten var."
-    };
+        return new IdentityError
+        {
+            Code = nameof(DuplicateUserName),
+            Description = $"{kullaniciAdi} adresiyle kayıtlı bir hesap zaten var."
+        };
+    }
 
-    public override IdentityError InvalidUserName(string? kullaniciAdi) => new()
+    public override IdentityError InvalidUserName(string? kullaniciAdi)
     {
-        Code = nameof(InvalidUserName),
-        Description = "E-posta adresi yalnızca İngilizce harf, rakam ve - . _ @ + karakterlerini içerebilir."
-    };
+        return new IdentityError
+        {
+            Code = nameof(InvalidUserName),
+            Description = "E-posta adresi yalnızca İngilizce harf, rakam ve - . _ @ + karakterlerini içerebilir."
+        };
+    }
 
-    public override IdentityError PasswordTooShort(int uzunluk) => new()
+    public override IdentityError PasswordTooShort(int uzunluk)
     {
-        Code = nameof(PasswordTooShort),
-        Description = $"Şifre en az {uzunluk} karakter olmalı."
-    };
+        return new IdentityError
+        {
+            Code = nameof(PasswordTooShort),
+            Description = $"Şifre en az {uzunluk} karakter olmalı."
+        };
+    }
 
     // Şifre değiştirirken mevcut şifre yanlış girildiğinde
-    public override IdentityError PasswordMismatch() => new()
+    public override IdentityError PasswordMismatch()
     {
-        Code = nameof(PasswordMismatch),
-        Description = "Mevcut şifre hatalı."
-    };
+        return new IdentityError
+        {
+            Code = nameof(PasswordMismatch),
+            Description = "Mevcut şifre hatalı."
+        };
+    }
 }

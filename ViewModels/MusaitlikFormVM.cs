@@ -28,24 +28,24 @@ public class MusaitlikFormVM : IValidatableObject
 
         if (BitisSaati <= BaslangicSaati)
         {
-            yield return new ValidationResult("Bitiş saati başlangıçtan sonra olmalı.", [nameof(BitisSaati)]);
+            yield return new ValidationResult("Bitiş saati başlangıçtan sonra olmalı.", new[] { nameof(BitisSaati) });
         }
 
         if (BaslangicSaati.Value.Minute % 15 != 0 || BitisSaati.Value.Minute % 15 != 0)
         {
-            yield return new ValidationResult("Saatler 15 dakikanın katı olmalı.", [nameof(BitisSaati)]);
+            yield return new ValidationResult("Saatler 15 dakikanın katı olmalı.", new[] { nameof(BitisSaati) });
         }
     }
 
-    // Formdan verilen hekime ait yeni aralık oluşturulur; doğrulama geçtiyse boş değer kalmaz
+    // Formdan verilen hekime ait yeni aralık oluşturulur; doğrulamadan sonra çağrıldığı için alanlar boş değildir
     public MusaitlikSaati AralikOlustur(int hekimId)
     {
         return new MusaitlikSaati
         {
             VeterinerId = hekimId,
-            Gun = Gun ?? default,
-            BaslangicSaati = BaslangicSaati ?? default,
-            BitisSaati = BitisSaati ?? default
+            Gun = Gun.GetValueOrDefault(),
+            BaslangicSaati = BaslangicSaati.GetValueOrDefault(),
+            BitisSaati = BitisSaati.GetValueOrDefault()
         };
     }
 }

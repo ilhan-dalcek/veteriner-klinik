@@ -6,8 +6,8 @@ namespace VeterinerKlinik.Yardimcilar;
 public static class HaftaGunleri
 {
     // DayOfWeek pazardan başlar (Sunday = 0); hafta pazartesi başladığı için sıra elle verilir
-    public static readonly DayOfWeek[] Sirali =
-    [
+    public static readonly DayOfWeek[] Sirali = new[]
+    {
         DayOfWeek.Monday,
         DayOfWeek.Tuesday,
         DayOfWeek.Wednesday,
@@ -15,7 +15,7 @@ public static class HaftaGunleri
         DayOfWeek.Friday,
         DayOfWeek.Saturday,
         DayOfWeek.Sunday
-    ];
+    };
 
     private static readonly CultureInfo Turkce = CultureInfo.GetCultureInfo("tr-TR");
 

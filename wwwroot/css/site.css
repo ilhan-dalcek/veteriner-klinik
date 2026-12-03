@@ -640,8 +640,8 @@ h5, h6, .h5, .h6 {
     font-variant-numeric: tabular-nums;
 }
 
-/* Silme düğmesi olan çipte sağ boşluk daralır, düğme çipin içinde durur */
-.vk-aralik:has(form) {
+/* Silme düğmesi olan çipte sağ boşluk daralır, düğme çipin içinde durur; sınıf Razor'da eklenir */
+.vk-aralik-silinebilir {
     padding-right: .3rem;
 }
 

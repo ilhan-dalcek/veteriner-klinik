@@ -5,7 +5,7 @@
     // Hekimin müsait olduğu günler pazartesiden başlayarak kısa adlarıyla yazılır
     var calistigiGunler = HaftaGunleri.Sirali
         .Where(gun => Model.MusaitlikSaatleri.Any(aralik => aralik.Gun == gun))
-        .Select(HaftaGunleri.KisaAd)
+        .Select(gun => HaftaGunleri.KisaAd(gun))
         .ToList();
 
     // Kalp düğmesi yalnızca üyeye görünür; hekimin favoride olup olmadığı session'daki listeden okunur

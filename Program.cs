@@ -19,12 +19,14 @@ builder.Services.AddControllersWithViews(secenekler =>
     mesajlar.SetAttemptedValueIsInvalidAccessor((deger, alan) => $"\"{deger}\" {alan} için geçerli bir değer değil.");
     // Listede olmayan bir seçenek gönderildiğinde (ör. tanımsız gün numarası) bu mesaj çıkar
     mesajlar.SetValueIsInvalidAccessor(deger => $"\"{deger}\" geçerli bir değer değil.");
-    mesajlar.SetValueMustNotBeNullAccessor(_ => "Bu alan boş bırakılamaz.");
+    mesajlar.SetValueMustNotBeNullAccessor(deger => "Bu alan boş bırakılamaz.");
 });
 
 // Veritabanı bağlamı; bağlantı dizesi appsettings.json'daki VeriTabani'dan okunur
 builder.Services.AddDbContext<VeriTabani>(secenekler =>
-    secenekler.UseSqlServer(builder.Configuration.GetConnectionString("VeriTabani")));
+    secenekler.UseSqlServer(builder.Configuration.GetConnectionString("VeriTabani"),
+        // Birden çok liste tek sorguyla gelir (EF'nin varsayılanı); açıkça yazıldığı için uyarı çıkmaz
+        sqlSecenekleri => sqlSecenekleri.UseQuerySplittingBehavior(QuerySplittingBehavior.SingleQuery)));
 
 // Identity: kullanıcılar ve roller VeriTabani'ndaki AspNet tablolarında tutulur
 builder.Services.AddIdentity<Kullanici, IdentityRole>(secenekler =>
@@ -97,8 +99,8 @@ var trTR = new CultureInfo("tr-TR");
 app.UseRequestLocalization(new RequestLocalizationOptions
 {
     DefaultRequestCulture = new RequestCulture(trTR),
-    SupportedCultures = [trTR],
-    SupportedUICultures = [trTR]
+    SupportedCultures = new[] { trTR },
+    SupportedUICultures = new[] { trTR }
 });
 
 // Her istek yöntemi, adresi, sonucu ve süresiyle günlüğe yazılır

@@ -33,7 +33,7 @@ public class HizmetFormVM : IValidatableObject
     {
         if (SureDakika.HasValue && SureDakika.Value % 15 != 0)
         {
-            yield return new ValidationResult("Süre 15 dakikanın katı olmalı.", [nameof(SureDakika)]);
+            yield return new ValidationResult("Süre 15 dakikanın katı olmalı.", new[] { nameof(SureDakika) });
         }
     }
 }

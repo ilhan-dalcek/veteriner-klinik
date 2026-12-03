@@ -45,11 +45,7 @@ public class VeterinerServisi : IVeterinerServisi
                 hekim.Kullanici!.Email ?? string.Empty,
                 hekim.Klinik!.Ad,
                 hekim.UzmanlikAlanlari.OrderBy(uzmanlik => uzmanlik.Ad).Select(uzmanlik => uzmanlik.Ad).ToList(),
-                hekim.Hizmetler.Count,
-                // Haftalık müsaitlik dakika olarak veritabanında toplanır; Hour ve Minute SQL'de DATEPART olur
-                hekim.MusaitlikSaatleri.Sum(aralik =>
-                    aralik.BitisSaati.Hour * 60 + aralik.BitisSaati.Minute
-                    - aralik.BaslangicSaati.Hour * 60 - aralik.BaslangicSaati.Minute)))
+                hekim.Hizmetler.Count))
             .ToListAsync();
     }
 
@@ -61,7 +57,6 @@ public class VeterinerServisi : IVeterinerServisi
             .Include(hekim => hekim.Kullanici)
             .Include(hekim => hekim.UzmanlikAlanlari.OrderBy(uzmanlik => uzmanlik.Ad))
             .Include(hekim => hekim.Hizmetler.OrderBy(hizmet => hizmet.Ad))
-            .AsSplitQuery()
             .FirstOrDefaultAsync(hekim => hekim.Id == id);
     }
 
@@ -74,7 +69,6 @@ public class VeterinerServisi : IVeterinerServisi
             .Include(hekim => hekim.UzmanlikAlanlari.OrderBy(uzmanlik => uzmanlik.Ad))
             .Include(hekim => hekim.Hizmetler.OrderBy(hizmet => hizmet.Ad))
             .Include(hekim => hekim.MusaitlikSaatleri)
-            .AsSplitQuery()
             .FirstOrDefaultAsync(hekim => hekim.KullaniciId == kullaniciId);
     }
 
@@ -88,7 +82,6 @@ public class VeterinerServisi : IVeterinerServisi
             .Include(hekim => hekim.UzmanlikAlanlari.OrderBy(uzmanlik => uzmanlik.Ad))
             .Include(hekim => hekim.Hizmetler.OrderBy(hizmet => hizmet.Ad))
             .Include(hekim => hekim.MusaitlikSaatleri)
-            .AsSplitQuery()
             .OrderBy(hekim => hekim.Klinik!.Ad)
             .ThenBy(hekim => hekim.Ad)
             .ThenBy(hekim => hekim.Soyad)
@@ -110,7 +103,7 @@ public class VeterinerServisi : IVeterinerServisi
         }
 
         // Hesap, rol ve hekim kaydı tek işlemde yazılır; CommitAsync'e ulaşılmazsa hepsi geri alınır
-        await using var islem = await _veriTabani.Database.BeginTransactionAsync();
+        using var islem = await _veriTabani.Database.BeginTransactionAsync();
 
         // Kullanıcı adı olarak e-posta kullanılır; ad soyad menüde görünsün diye hesaba da yazılır
         var kullanici = new Kullanici
@@ -145,7 +138,6 @@ public class VeterinerServisi : IVeterinerServisi
             .Include(hekim => hekim.Kullanici)
             .Include(hekim => hekim.UzmanlikAlanlari)
             .Include(hekim => hekim.Hizmetler)
-            .AsSplitQuery()
             .FirstOrDefaultAsync(hekim => hekim.Id == guncel.Id);
         if (mevcut == null)
         {
@@ -201,7 +193,7 @@ public class VeterinerServisi : IVeterinerServisi
             return null;
         }
 
-        await using var islem = await _veriTabani.Database.BeginTransactionAsync();
+        using var islem = await _veriTabani.Database.BeginTransactionAsync();
 
         // Hesap hekim kaydına bağlı (Restrict) olduğu için önce hekim kaydı silinir.
         // Müsaitlik saatleri ile uzmanlık ve hizmet bağlantıları veritabanında birlikte gider (Cascade).

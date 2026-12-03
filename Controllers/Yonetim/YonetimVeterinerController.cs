@@ -167,10 +167,10 @@ public class YonetimVeterinerController : Controller
         return await MusaitlikSayfasiAsync(id, new MusaitlikFormVM());
     }
 
-    // Formdaki alanların adı Form.Gun biçiminde geldiği için önek belirtilir
+    // Formdaki alanlar Form.Gun adıyla gelir; parametrenin adı da form olduğu için model bağlama bu öneki kendisi kullanır
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> MusaitlikEkle(int id, [Bind(Prefix = nameof(MusaitlikSayfasiVM.Form))] MusaitlikFormVM form)
+    public async Task<IActionResult> MusaitlikEkle(int id, MusaitlikFormVM form)
     {
         if (!ModelState.IsValid)
         {
@@ -213,7 +213,7 @@ public class YonetimVeterinerController : Controller
             return NotFound();
         }
 
-        return View(nameof(Musaitlik), new MusaitlikSayfasiVM { Tablo = tablo, Form = form, RotaHekimId = hekimId });
+        return View(nameof(Musaitlik), new MusaitlikSayfasiVM(tablo) { Form = form, RotaHekimId = hekimId });
     }
 
     // Formun seçenekleri ViewBag ile gönderilir: klinik listesi, seçili kliniğin adı ve hizmetleri, uzmanlıklar.

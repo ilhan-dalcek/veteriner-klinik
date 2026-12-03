@@ -29,11 +29,11 @@ public class CalismaGunuVM : IValidatableObject
 
         if (AcilisSaati == null || KapanisSaati == null)
         {
-            yield return new ValidationResult("Açık günde açılış ve kapanış saati girilmeli.", [nameof(KapanisSaati)]);
+            yield return new ValidationResult("Açık günde açılış ve kapanış saati girilmeli.", new[] { nameof(KapanisSaati) });
         }
         else if (KapanisSaati <= AcilisSaati)
         {
-            yield return new ValidationResult("Kapanış saati açılıştan sonra olmalı.", [nameof(KapanisSaati)]);
+            yield return new ValidationResult("Kapanış saati açılıştan sonra olmalı.", new[] { nameof(KapanisSaati) });
         }
     }
 }

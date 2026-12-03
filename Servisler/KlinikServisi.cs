@@ -48,8 +48,6 @@ public class KlinikServisi : IKlinikServisi
             // Hekim kartındaki çalıştığı günler müsaitlik saatlerinden çıkarılır
             .Include(klinik => klinik.Veterinerler)
                 .ThenInclude(hekim => hekim.MusaitlikSaatleri)
-            // Listeler ayrı sorgularla gelir; saatler, hizmetler ve hekimler tek sorguda çarpılmaz
-            .AsSplitQuery()
             .FirstOrDefaultAsync(klinik => klinik.Id == id);
     }
 

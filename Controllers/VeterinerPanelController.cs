@@ -43,7 +43,7 @@ public class VeterinerPanelController : Controller
             return NotFound();
         }
 
-        ViewBag.Musaitlik = new MusaitlikSayfasiVM { Tablo = tablo, Duzenlenebilir = false };
+        ViewBag.Musaitlik = new MusaitlikSayfasiVM(tablo) { Duzenlenebilir = false };
         return View(hekim);
     }
 
@@ -58,10 +58,10 @@ public class VeterinerPanelController : Controller
         return await SayfayiGosterAsync(hekim.Id, new MusaitlikFormVM());
     }
 
-    // Formdaki alanların adı Form.Gun biçiminde geldiği için önek belirtilir
+    // Formdaki alanlar Form.Gun adıyla gelir; parametrenin adı da form olduğu için model bağlama bu öneki kendisi kullanır
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> MusaitlikEkle([Bind(Prefix = nameof(MusaitlikSayfasiVM.Form))] MusaitlikFormVM form)
+    public async Task<IActionResult> MusaitlikEkle(MusaitlikFormVM form)
     {
         var hekim = await HekimiBulAsync();
         if (hekim == null)
@@ -137,6 +137,6 @@ public class VeterinerPanelController : Controller
             return NotFound();
         }
 
-        return View(nameof(Musaitlik), new MusaitlikSayfasiVM { Tablo = tablo, Form = form });
+        return View(nameof(Musaitlik), new MusaitlikSayfasiVM(tablo) { Form = form });
     }
 }

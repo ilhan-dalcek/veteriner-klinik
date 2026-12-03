@@ -8,6 +8,9 @@
     var klinikAdi = ViewBag.KlinikAdi as string;
     var hizmetler = ViewBag.Hizmetler as List<Hizmet> ?? new List<Hizmet>();
     var uzmanliklar = ViewBag.UzmanlikSecenekleri as List<UzmanlikOzeti> ?? new List<UzmanlikOzeti>();
+
+    // Eklemede model VeterinerEkleVM'dir; düzenlemede bu değişken boş kalır
+    var ekleModeli = Model as VeterinerEkleVM;
 }
 
 <h1 class="h3 mb-3">@ViewData["Title"]</h1>
@@ -68,7 +71,7 @@ else
         </div>
 
         @* E-posta ve ilk şifre yalnızca eklemede sorulur *@
-        @if (Model is VeterinerEkleVM ekleModeli)
+        @if (ekleModeli != null)
         {
             <partial name="_HesapAlanlari" model="ekleModeli" />
         }

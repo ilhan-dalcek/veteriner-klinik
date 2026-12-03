@@ -121,12 +121,10 @@ public class MusaitlikServisi : IMusaitlikServisi
             .Include(hekim => hekim.Klinik!)
                 .ThenInclude(klinik => klinik.CalismaSaatleri)
             .Include(hekim => hekim.MusaitlikSaatleri)
-            .AsSplitQuery()
             .FirstOrDefaultAsync(hekim => hekim.Id == hekimId);
     }
 
     // Formdaki saat listesi: kliniğin en erken açılışından en geç kapanışına 15'er dakika.
-    // Dakikası 15'in katı olmayan açılış, tam sayı bölmesiyle bir sonraki çeyreğe yuvarlanır (08.50 ise 09.00).
     private static List<TimeOnly> SaatSecenekleri(ICollection<CalismaSaati> calismaSaatleri)
     {
         var secenekler = new List<TimeOnly>();
@@ -137,7 +135,14 @@ public class MusaitlikServisi : IMusaitlikServisi
 
         var ilkDakika = calismaSaatleri.Min(saat => GunIcindekiDakika(saat.AcilisSaati));
         var sonDakika = calismaSaatleri.Max(saat => GunIcindekiDakika(saat.KapanisSaati));
-        for (var dakika = (ilkDakika + 14) / 15 * 15; dakika <= sonDakika; dakika += 15)
+
+        // Açılış çeyreğe denk gelmiyorsa bir sonraki çeyreğe ilerlenir (08.50 ise 09.00)
+        if (ilkDakika % 15 != 0)
+        {
+            ilkDakika = ilkDakika + (15 - ilkDakika % 15);
+        }
+
+        for (var dakika = ilkDakika; dakika <= sonDakika; dakika += 15)
         {
             secenekler.Add(new TimeOnly(dakika / 60, dakika % 60));
         }
