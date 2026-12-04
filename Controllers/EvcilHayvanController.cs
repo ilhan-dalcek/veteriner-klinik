@@ -34,7 +34,7 @@ public class EvcilHayvanController : Controller
 
     public async Task<IActionResult> Detay(int id)
     {
-        var hayvan = await _hayvanServisi.HayvanGetirAsync(id, SahipId());
+        var hayvan = await _hayvanServisi.HayvanDetayGetirAsync(id, SahipId());
         if (hayvan == null)
         {
             return NotFound();

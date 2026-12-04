@@ -32,6 +32,17 @@ public class EvcilHayvanServisi : IEvcilHayvanServisi
             .FirstOrDefaultAsync(hayvan => hayvan.Id == id && hayvan.SahipId == sahipId);
     }
 
+    public async Task<EvcilHayvan?> HayvanDetayGetirAsync(int id, string sahipId)
+    {
+        // Aşılar yapıldığı tarihe göre yeniden eskiye sıralı gelir; aynı gün yapılanlar ada göre dizilir
+        return await _veriTabani.EvcilHayvanlar
+            .AsNoTracking()
+            .Include(hayvan => hayvan.AsiKayitlari
+                .OrderByDescending(asi => asi.YapildigiTarih)
+                .ThenBy(asi => asi.AsiAdi))
+            .FirstOrDefaultAsync(hayvan => hayvan.Id == id && hayvan.SahipId == sahipId);
+    }
+
     public async Task HayvanEkleAsync(EvcilHayvan hayvan)
     {
         _veriTabani.EvcilHayvanlar.Add(hayvan);

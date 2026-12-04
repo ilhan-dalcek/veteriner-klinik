@@ -50,3 +50,62 @@
         <dd class="col-sm-8 mb-0">@Model.Kilo.ToString("0.##") kg</dd>
     </dl>
 </section>
+
+<section class="vk-panel vk-form-genis p-3 p-sm-4 mt-3" aria-labelledby="asi-baslik">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <h2 id="asi-baslik" class="h5 mb-0">Aşı kayıtları</h2>
+        <a class="btn btn-sm btn-primary" asp-controller="Asi" asp-action="Ekle" asp-route-hayvanId="@Model.Id"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Aşı ekle</a>
+    </div>
+
+    @if (Model.AsiKayitlari.Count == 0)
+    {
+        <p class="text-body-secondary mb-0">Henüz aşı kaydı yok.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle vk-tablo mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Aşı</th>
+                        <th scope="col">Yapıldığı tarih</th>
+                        <th scope="col">Sonraki doz</th>
+                        <th scope="col">Kaynak</th>
+                        <th scope="col"><span class="visually-hidden">İşlemler</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var asi in Model.AsiKayitlari)
+                    {
+                        <tr>
+                            <td>@asi.AsiAdi</td>
+                            <td class="text-nowrap">@asi.YapildigiTarih.ToString("d MMMM yyyy")</td>
+                            <td class="text-nowrap">
+                                @if (asi.SonrakiDozTarihi == null)
+                                {
+                                    <span class="text-body-secondary">—</span>
+                                }
+                                else
+                                {
+                                    @asi.SonrakiDozTarihi.Value.ToString("d MMMM yyyy")
+                                }
+                            </td>
+                            @* DisplayFor enum'un Display adını yazar: SahipBeyani için "Sahip beyanı" *@
+                            <td class="text-nowrap">@Html.DisplayFor(modelItem => asi.Kaynak)</td>
+                            <td class="text-end text-nowrap">
+                                @* Üye yalnızca kendi girdiği kaydı değiştirir; kliniğin girdiği kayıtta düğme yoktur *@
+                                @if (asi.Kaynak == AsiKaynagi.SahipBeyani)
+                                {
+                                    <a class="btn btn-sm btn-outline-primary" asp-controller="Asi" asp-action="Duzenle" asp-route-id="@asi.Id">Düzenle</a>
+                                    <form asp-controller="Asi" asp-action="Sil" asp-route-id="@asi.Id" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

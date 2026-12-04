@@ -12,6 +12,9 @@ public interface IEvcilHayvanServisi
     // Hayvan yoksa ya da bu üyenin değilse null
     Task<EvcilHayvan?> HayvanGetirAsync(int id, string sahipId);
 
+    // Detay sayfası için hayvan, aşı kayıtlarıyla birlikte; yoksa ya da bu üyenin değilse null
+    Task<EvcilHayvan?> HayvanDetayGetirAsync(int id, string sahipId);
+
     Task HayvanEkleAsync(EvcilHayvan hayvan);
 
     // Ad, tür, ırk, doğum tarihi, kilo ve yeni yüklendiyse fotoğraf adını günceller; hayvan bu üyenin değilse false döner
