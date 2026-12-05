@@ -14,9 +14,10 @@
                     {
                         <a class="btn btn-bal btn-lg" asp-controller="Yonetim" asp-action="Index">Yönetim paneli</a>
                     }
-                    else if (User.Identity?.IsAuthenticated != true)
+                    else if (!User.IsInRole(Roller.Veteriner))
                     {
-                        <a class="btn btn-bal btn-lg" asp-controller="Hesap" asp-action="Kayit">Üye ol</a>
+                        @* Ziyaretçi önce giriş sayfasına gider, girişten sonra randevu formuna döner *@
+                        <a class="btn btn-bal btn-lg" asp-controller="Randevu" asp-action="Al">Randevu al</a>
                     }
                 </div>
                 <div class="col-lg-5">

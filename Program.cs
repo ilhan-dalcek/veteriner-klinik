@@ -66,6 +66,7 @@ builder.Services.AddScoped<IPanelServisi, PanelServisi>();
 builder.Services.AddScoped<IEvcilHayvanServisi, EvcilHayvanServisi>();
 builder.Services.AddScoped<IFotografServisi, FotografServisi>();
 builder.Services.AddScoped<IAsiServisi, AsiServisi>();
+builder.Services.AddScoped<IRandevuServisi, RandevuServisi>();
 
 // Session: favori hekimler sunucunun belleğinde durur; tarayıcıda yalnızca anahtarı taşıyan çerez olur
 builder.Services.AddDistributedMemoryCache();

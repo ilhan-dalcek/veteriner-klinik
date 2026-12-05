@@ -1,0 +1,99 @@
+﻿@model RandevuAlVM
+@{
+    ViewData["Title"] = "Randevu al";
+
+    // Seçenekler controller'da hazırlanır; hizmet seçilmediyse Hizmet boştur
+    var hizmet = ViewBag.Hizmet as Hizmet;
+    var saatler = ViewBag.Saatler as List<TimeOnly> ?? new List<TimeOnly>();
+    var hayvanlar = ViewBag.Hayvanlar as List<EvcilHayvan> ?? new List<EvcilHayvan>();
+}
+
+<h1 class="h3 mb-3">Randevu al</h1>
+
+@* 1. adım: hizmet seçilir, sayfa o hizmeti veren hekimlerle yeniden açılır (GET, JavaScript yok) *@
+<form asp-action="Al" method="get" class="vk-panel vk-form-genis p-3 p-sm-4 mb-3 d-flex flex-wrap align-items-end gap-2">
+    <div>
+        <label for="hizmetId" class="form-label">Hizmet</label>
+        <select id="hizmetId" name="hizmetId" class="form-select" asp-items="ViewBag.Hizmetler">
+            <option value="">Hizmet seçin</option>
+        </select>
+    </div>
+    <button type="submit" class="btn btn-outline-primary">@(hizmet == null ? "Devam" : "Değiştir")</button>
+</form>
+
+@if (hizmet == null)
+{
+    <p class="text-body-secondary">Hekimler hizmete göre değiştiği için önce hizmeti seçin.</p>
+}
+else if (hizmet.Veterinerler.Count == 0)
+{
+    <p class="text-body-secondary">Bu hizmeti veren hekim henüz yok.</p>
+}
+else if (hayvanlar.Count == 0)
+{
+    <p class="text-body-secondary">Randevu almak için önce hayvanınızı ekleyin. <a asp-controller="EvcilHayvan" asp-action="Ekle">Hayvan ekle</a></p>
+}
+else
+{
+    @* Form, sayfanın açıldığı adrese gönderilir: Al?hizmetId=3 *@
+    <form method="post" class="vk-panel vk-form-genis p-3 p-sm-4">
+        <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+        <input type="hidden" asp-for="HizmetId" />
+
+        <p class="mb-3">
+            <strong>@hizmet.Ad</strong> · @hizmet.Klinik?.Ad · @hizmet.SureDakika dk · @hizmet.Ucret.ToString("C")
+        </p>
+
+        <div class="mb-3">
+            <label asp-for="VeterinerId" class="form-label"></label>
+            <select asp-for="VeterinerId" class="form-select">
+                <option value="">Hekim seçin</option>
+                @foreach (var hekim in hizmet.Veterinerler)
+                {
+                    <option value="@hekim.Id">@hekim.Ad @hekim.Soyad</option>
+                }
+            </select>
+            <span asp-validation-for="VeterinerId" class="text-danger small"></span>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+                <label asp-for="Tarih" class="form-label"></label>
+                <input asp-for="Tarih" class="form-control" />
+                <span asp-validation-for="Tarih" class="text-danger small"></span>
+            </div>
+            <div class="col-sm-6">
+                <label asp-for="Saat" class="form-label"></label>
+                <select asp-for="Saat" class="form-select">
+                    <option value="">Saat seçin</option>
+                    @foreach (var saat in saatler)
+                    {
+                        <option value="@saat.ToString("HH:mm")">@saat.ToString("HH.mm")</option>
+                    }
+                </select>
+                <span asp-validation-for="Saat" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <label asp-for="EvcilHayvanId" class="form-label"></label>
+            <select asp-for="EvcilHayvanId" class="form-select">
+                <option value="">Hayvan seçin</option>
+                @foreach (var hayvan in hayvanlar)
+                {
+                    <option value="@hayvan.Id">@hayvan.Ad</option>
+                }
+            </select>
+            <span asp-validation-for="EvcilHayvanId" class="text-danger small"></span>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Randevu al</button>
+            <a class="btn btn-outline-primary" asp-controller="Home" asp-action="Index">İptal</a>
+        </div>
+    </form>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
