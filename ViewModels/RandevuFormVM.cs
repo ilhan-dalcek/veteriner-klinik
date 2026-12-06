@@ -3,9 +3,12 @@ using VeterinerKlinik.Models;
 
 namespace VeterinerKlinik.ViewModels;
 
-// Randevu alma formu: hizmet önceki adımda seçilir; hekim, tarih, saat ve hayvan bu formda seçilir
-public class RandevuAlVM
+// Randevu alma ve düzenleme formu: hizmet önceki adımda seçilir, düzenlemede değişmez; hekim, tarih, saat ve hayvan bu formda seçilir
+public class RandevuFormVM
 {
+    // 0 ise yeni randevu alınır, değilse bu numaralı randevu değiştirilir
+    public int Id { get; set; }
+
     public int? HizmetId { get; set; }
 
     [Display(Name = "Hekim")]
@@ -30,6 +33,7 @@ public class RandevuAlVM
     {
         return new Randevu
         {
+            Id = Id,
             HizmetId = HizmetId.GetValueOrDefault(),
             VeterinerId = VeterinerId.GetValueOrDefault(),
             EvcilHayvanId = EvcilHayvanId.GetValueOrDefault(),

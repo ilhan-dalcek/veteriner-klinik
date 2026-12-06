@@ -1,0 +1,72 @@
+﻿@model List<Randevu>
+@{
+    ViewData["Title"] = "Randevularım";
+    var simdi = DateTime.Now;
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h1 class="h2 mb-0">Randevularım</h1>
+    @if (Model.Count > 0)
+    {
+        <a class="btn btn-primary" asp-action="Al"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Randevu al</a>
+    }
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="vk-panel p-4">
+        <p class="mb-3">Henüz randevunuz yok.</p>
+        <a class="btn btn-primary" asp-action="Al">Randevu al</a>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle vk-tablo">
+            <thead>
+                <tr>
+                    <th scope="col">Tarih</th>
+                    <th scope="col">Hayvan</th>
+                    <th scope="col">Hizmet</th>
+                    <th scope="col">Hekim</th>
+                    <th scope="col" class="text-end">Ücret</th>
+                    <th scope="col">Durum</th>
+                    <th scope="col"><span class="visually-hidden">İşlemler</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var randevu in Model)
+                {
+                    // Saati geçmiş randevu değiştirilemez ve iptal edilemez; servis bunu ayrıca denetler
+                    var saatiGelmedi = randevu.BaslangicZamani > simdi;
+                    <tr>
+                        <td class="text-nowrap">
+                            @randevu.BaslangicZamani.ToString("d MMMM yyyy dddd")
+                            <div class="small text-body-secondary">@randevu.BaslangicZamani.ToString("HH.mm")–@randevu.BitisZamani.ToString("HH.mm")</div>
+                        </td>
+                        <td>@randevu.EvcilHayvan?.Ad</td>
+                        <td>
+                            @randevu.Hizmet?.Ad
+                            <div class="small text-body-secondary">@randevu.Hizmet?.Klinik?.Ad</div>
+                        </td>
+                        <td class="text-nowrap">@randevu.Veteriner?.Ad @randevu.Veteriner?.Soyad</td>
+                        <td class="text-end text-nowrap vk-tutar">@randevu.Ucret.ToString("C")</td>
+                        <td><durum-rozeti durum="@randevu.Durum" /></td>
+                        <td class="text-end text-nowrap">
+                            @if (randevu.Durum == RandevuDurumu.Bekliyor && saatiGelmedi)
+                            {
+                                <a class="btn btn-sm btn-outline-primary" asp-action="Duzenle" asp-route-id="@randevu.Id">Düzenle</a>
+                            }
+                            @if ((randevu.Durum == RandevuDurumu.Bekliyor || randevu.Durum == RandevuDurumu.Onaylandi) && saatiGelmedi)
+                            {
+                                <form asp-action="IptalEt" asp-route-id="@randevu.Id" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">İptal et</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

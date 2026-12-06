@@ -12,6 +12,7 @@
     var hekimPanelinde = denetleyici == "VeterinerPanel";
     var favorilerde = denetleyici == "Favori";
     var hayvanlarda = denetleyici == "EvcilHayvan";
+    var randevularda = denetleyici == "Randevu";
 }
 <!DOCTYPE html>
 <html lang="tr" data-bs-theme="@(koyuTema ? "dark" : "light")">
@@ -70,6 +71,10 @@
                             <li class="nav-item">
                                 <a class="nav-link @(hayvanlarda ? "active" : null)" aria-current="@(hayvanlarda ? "page" : null)"
                                    asp-controller="EvcilHayvan" asp-action="Index">Hayvanlarım</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(randevularda ? "active" : null)" aria-current="@(randevularda ? "page" : null)"
+                                   asp-controller="Randevu" asp-action="Index">Randevularım</a>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link @(favorilerde ? "active" : null)" aria-current="@(favorilerde ? "page" : null)"

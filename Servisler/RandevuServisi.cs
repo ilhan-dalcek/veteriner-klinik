@@ -27,13 +27,91 @@ public class RandevuServisi : IRandevuServisi
 
     public async Task<string?> RandevuOlusturAsync(Randevu randevu, string sahipId)
     {
+        var hata = await KurallariDeneAsync(randevu, sahipId);
+        if (hata != null)
+        {
+            return hata;
+        }
+
+        randevu.Durum = RandevuDurumu.Bekliyor;
+        randevu.OlusturmaZamani = DateTime.Now;
+        _veriTabani.Randevular.Add(randevu);
+        await _veriTabani.SaveChangesAsync();
+        return null;
+    }
+
+    public async Task<List<Randevu>> RandevulariListeleAsync(string sahipId)
+    {
+        return await UyeninRandevulari(sahipId)
+            .AsNoTracking()
+            .Include(randevu => randevu.EvcilHayvan)
+            .Include(randevu => randevu.Veteriner)
+            .Include(randevu => randevu.Hizmet!)
+                .ThenInclude(hizmet => hizmet.Klinik)
+            .OrderByDescending(randevu => randevu.BaslangicZamani)
+            .ToListAsync();
+    }
+
+    public async Task<Randevu?> BekleyenRandevuGetirAsync(int id, string sahipId)
+    {
+        return await BekleyenRandevular(sahipId)
+            .AsNoTracking()
+            .FirstOrDefaultAsync(randevu => randevu.Id == id);
+    }
+
+    public async Task<string?> RandevuGuncelleAsync(Randevu guncel, string sahipId)
+    {
+        var mevcut = await BekleyenRandevular(sahipId).FirstOrDefaultAsync(randevu => randevu.Id == guncel.Id);
+        if (mevcut == null)
+        {
+            return "Randevu bulunamadı ya da artık değiştirilemez.";
+        }
+
+        // Hizmet değişmez; randevu henüz kesinleşmediği için süre ve ücret hizmetten yeniden okunur
+        guncel.HizmetId = mevcut.HizmetId;
+        var hata = await KurallariDeneAsync(guncel, sahipId);
+        if (hata != null)
+        {
+            return hata;
+        }
+
+        mevcut.VeterinerId = guncel.VeterinerId;
+        mevcut.EvcilHayvanId = guncel.EvcilHayvanId;
+        mevcut.BaslangicZamani = guncel.BaslangicZamani;
+        mevcut.SureDakika = guncel.SureDakika;
+        mevcut.Ucret = guncel.Ucret;
+        await _veriTabani.SaveChangesAsync();
+        return null;
+    }
+
+    public async Task<bool> RandevuIptalEtAsync(int id, string sahipId)
+    {
+        var simdi = DateTime.Now;
+        var randevu = await UyeninRandevulari(sahipId)
+            .FirstOrDefaultAsync(kayit => kayit.Id == id
+                && (kayit.Durum == RandevuDurumu.Bekliyor || kayit.Durum == RandevuDurumu.Onaylandi)
+                && kayit.BaslangicZamani > simdi);
+        if (randevu == null)
+        {
+            return false;
+        }
+
+        // Kayıt silinmez; İptal edildi durumu hekimin saatini boşaltır
+        randevu.Durum = RandevuDurumu.IptalEdildi;
+        await _veriTabani.SaveChangesAsync();
+        return true;
+    }
+
+    // Randevu alırken de değiştirirken de aynı kurallar sırayla denenir. Tutmayan kuralın nedeni döner, hepsi tutarsa null.
+    private async Task<string?> KurallariDeneAsync(Randevu randevu, string sahipId)
+    {
         var hizmet = await _veriTabani.Hizmetler.FindAsync(randevu.HizmetId);
         if (hizmet == null)
         {
             return "Seçilen hizmet bulunamadı.";
         }
 
-        // Süre ve ücret, randevunun alındığı andaki hizmetten kopyalanır
+        // Süre ve ücret o anki hizmetten kopyalanır; hizmet sonradan değişse de randevudaki değer kalır
         randevu.SureDakika = hizmet.SureDakika;
         randevu.Ucret = hizmet.Ucret;
 
@@ -78,12 +156,13 @@ public class RandevuServisi : IRandevuServisi
         }
 
         // Hekimin o günkü, saati dolduran randevuları; Reddedildi ve İptal edildi saati boşaltır.
+        // Değiştirilen randevu kendisiyle çakışmış sayılmaz; yeni randevunun numarası 0 olduğu için ona etkisi yok.
         // Bitiş zamanının veritabanında sütunu olmadığı için çakışma bellekte kontrol edilir.
         var gununBasi = randevu.BaslangicZamani.Date;
         var ertesiGun = gununBasi.AddDays(1);
         var gununRandevulari = await _veriTabani.Randevular
             .AsNoTracking()
-            .Where(eski => eski.VeterinerId == hekim.Id
+            .Where(eski => eski.VeterinerId == hekim.Id && eski.Id != randevu.Id
                 && eski.BaslangicZamani >= gununBasi && eski.BaslangicZamani < ertesiGun
                 && (eski.Durum == RandevuDurumu.Bekliyor || eski.Durum == RandevuDurumu.Onaylandi
                     || eski.Durum == RandevuDurumu.Tamamlandi))
@@ -104,10 +183,20 @@ public class RandevuServisi : IRandevuServisi
             return "Seçilen hayvan bulunamadı.";
         }
 
-        randevu.Durum = RandevuDurumu.Bekliyor;
-        randevu.OlusturmaZamani = DateTime.Now;
-        _veriTabani.Randevular.Add(randevu);
-        await _veriTabani.SaveChangesAsync();
         return null;
+    }
+
+    // Randevu, hayvanın sahibi üzerinden üyeye bağlanır; numarayı değiştiren üye başkasının randevusuna ulaşamaz
+    private IQueryable<Randevu> UyeninRandevulari(string sahipId)
+    {
+        return _veriTabani.Randevular.Where(randevu => randevu.EvcilHayvan!.SahipId == sahipId);
+    }
+
+    // Üyenin değiştirebileceği randevular: Bekliyor durumunda ve saati gelmemiş
+    private IQueryable<Randevu> BekleyenRandevular(string sahipId)
+    {
+        var simdi = DateTime.Now;
+        return UyeninRandevulari(sahipId)
+            .Where(randevu => randevu.Durum == RandevuDurumu.Bekliyor && randevu.BaslangicZamani > simdi);
     }
 }

@@ -10,7 +10,8 @@ using VeterinerKlinik.Yardimcilar;
 
 namespace VeterinerKlinik.Controllers;
 
-// Üyenin randevu alma sayfası; yalnızca Üye rolü girer. Kurallar RandevuServisi'ndedir.
+// Üyenin randevuları: alma, listeleme, Bekliyor randevuyu değiştirme ve iptal etme; yalnızca Üye rolü girer.
+// Kurallar RandevuServisi'ndedir; başkasının randevusu 404 döner.
 [Authorize(Roles = Roller.Uye)]
 public class RandevuController : Controller
 {
@@ -28,21 +29,31 @@ public class RandevuController : Controller
         _kullaniciYoneticisi = kullaniciYoneticisi;
     }
 
+    // Randevularım
+    public async Task<IActionResult> Index()
+    {
+        var randevular = await _randevuServisi.RandevulariListeleAsync(SahipId());
+        return View(randevular);
+    }
+
     // Hizmet adresten gelir: Randevu/Al?hizmetId=3
     public async Task<IActionResult> Al(int? hizmetId)
     {
         await FormuHazirlaAsync(hizmetId);
-        return View(new RandevuAlVM { HizmetId = hizmetId });
+        return View("Form", new RandevuFormVM { HizmetId = hizmetId });
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Al(RandevuAlVM model)
+    public async Task<IActionResult> Al(RandevuFormVM model)
     {
+        // Yeni randevunun numarasını veritabanı verir; formdan gelen değer kullanılmaz
+        model.Id = 0;
+
         if (!ModelState.IsValid)
         {
             await FormuHazirlaAsync(model.HizmetId);
-            return View(model);
+            return View("Form", model);
         }
 
         // Kuralların hepsi serviste; tutmayan kuralın nedeni formun üstüne yazılır
@@ -52,11 +63,83 @@ public class RandevuController : Controller
         {
             ModelState.AddModelError(string.Empty, hata);
             await FormuHazirlaAsync(model.HizmetId);
-            return View(model);
+            return View("Form", model);
         }
 
         TempData["Mesaj"] = $"Randevunuz alındı: {randevu.BaslangicZamani:d MMMM dddd HH.mm}. Hekim onaylayınca kesinleşir.";
-        return RedirectToAction("Index", "Home");
+        return RedirectToAction("Index");
+    }
+
+    public async Task<IActionResult> Duzenle(int id)
+    {
+        var randevu = await _randevuServisi.BekleyenRandevuGetirAsync(id, SahipId());
+        if (randevu == null)
+        {
+            return NotFound();
+        }
+
+        await FormuHazirlaAsync(randevu.HizmetId);
+        return View("Form", new RandevuFormVM
+        {
+            Id = randevu.Id,
+            HizmetId = randevu.HizmetId,
+            VeterinerId = randevu.VeterinerId,
+            Tarih = DateOnly.FromDateTime(randevu.BaslangicZamani),
+            Saat = TimeOnly.FromDateTime(randevu.BaslangicZamani),
+            EvcilHayvanId = randevu.EvcilHayvanId
+        });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Duzenle(int id, RandevuFormVM model)
+    {
+        // Değiştirilen randevunun numarası adresten gelir (Duzenle/12)
+        model.Id = id;
+        var sahipId = SahipId();
+
+        // Başkasının randevusu ya da artık bekleyen olmayan randevu için form gösterilmez
+        var mevcut = await _randevuServisi.BekleyenRandevuGetirAsync(id, sahipId);
+        if (mevcut == null)
+        {
+            return NotFound();
+        }
+
+        // Hizmet değişmez; formdan gelen değer yerine kayıttaki kullanılır
+        model.HizmetId = mevcut.HizmetId;
+
+        if (!ModelState.IsValid)
+        {
+            await FormuHazirlaAsync(model.HizmetId);
+            return View("Form", model);
+        }
+
+        var randevu = model.RandevuOlustur();
+        var hata = await _randevuServisi.RandevuGuncelleAsync(randevu, sahipId);
+        if (hata != null)
+        {
+            ModelState.AddModelError(string.Empty, hata);
+            await FormuHazirlaAsync(model.HizmetId);
+            return View("Form", model);
+        }
+
+        TempData["Mesaj"] = $"Randevunuz değiştirildi: {randevu.BaslangicZamani:d MMMM dddd HH.mm}. Hekim onaylayınca kesinleşir.";
+        return RedirectToAction("Index");
+    }
+
+    // Randevularım'daki düğmeyle gönderilir; ayrı bir onay sayfası yoktur
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> IptalEt(int id)
+    {
+        var iptalEdildi = await _randevuServisi.RandevuIptalEtAsync(id, SahipId());
+        if (!iptalEdildi)
+        {
+            return NotFound();
+        }
+
+        TempData["Mesaj"] = "Randevunuz iptal edildi.";
+        return RedirectToAction("Index");
     }
 
     // Hizmet listesi her zaman hazırlanır. Hizmet seçildiyse saat listesi, hekimler ve üyenin hayvanları da gelir.

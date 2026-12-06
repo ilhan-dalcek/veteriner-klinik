@@ -1,6 +1,7 @@
-﻿@model RandevuAlVM
+﻿@model RandevuFormVM
 @{
-    ViewData["Title"] = "Randevu al";
+    var yeni = Model.Id == 0;
+    ViewData["Title"] = yeni ? "Randevu al" : "Randevuyu düzenle";
 
     // Seçenekler controller'da hazırlanır; hizmet seçilmediyse Hizmet boştur
     var hizmet = ViewBag.Hizmet as Hizmet;
@@ -8,18 +9,22 @@
     var hayvanlar = ViewBag.Hayvanlar as List<EvcilHayvan> ?? new List<EvcilHayvan>();
 }
 
-<h1 class="h3 mb-3">Randevu al</h1>
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
 
-@* 1. adım: hizmet seçilir, sayfa o hizmeti veren hekimlerle yeniden açılır (GET, JavaScript yok) *@
-<form asp-action="Al" method="get" class="vk-panel vk-form-genis p-3 p-sm-4 mb-3 d-flex flex-wrap align-items-end gap-2">
-    <div>
-        <label for="hizmetId" class="form-label">Hizmet</label>
-        <select id="hizmetId" name="hizmetId" class="form-select" asp-items="ViewBag.Hizmetler">
-            <option value="">Hizmet seçin</option>
-        </select>
-    </div>
-    <button type="submit" class="btn btn-outline-primary">@(hizmet == null ? "Devam" : "Değiştir")</button>
-</form>
+@* 1. adım: hizmet seçilir, sayfa o hizmeti veren hekimlerle yeniden açılır (GET, JavaScript yok).
+   Düzenlemede hizmet değişmediği için bu adım görünmez. *@
+@if (yeni)
+{
+    <form asp-action="Al" method="get" class="vk-panel vk-form-genis p-3 p-sm-4 mb-3 d-flex flex-wrap align-items-end gap-2">
+        <div>
+            <label for="hizmetId" class="form-label">Hizmet</label>
+            <select id="hizmetId" name="hizmetId" class="form-select" asp-items="ViewBag.Hizmetler">
+                <option value="">Hizmet seçin</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-outline-primary">@(hizmet == null ? "Devam" : "Değiştir")</button>
+    </form>
+}
 
 @if (hizmet == null)
 {
@@ -35,10 +40,13 @@ else if (hayvanlar.Count == 0)
 }
 else
 {
-    @* Form, sayfanın açıldığı adrese gönderilir: Al?hizmetId=3 *@
+    @* Form, sayfanın açıldığı adrese gönderilir: Al?hizmetId=3 ya da Duzenle/12 *@
     <form method="post" class="vk-panel vk-form-genis p-3 p-sm-4">
         <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
-        <input type="hidden" asp-for="HizmetId" />
+        @if (yeni)
+        {
+            <input type="hidden" asp-for="HizmetId" />
+        }
 
         <p class="mb-3">
             <strong>@hizmet.Ad</strong> · @hizmet.Klinik?.Ad · @hizmet.SureDakika dk · @hizmet.Ucret.ToString("C")
@@ -88,8 +96,9 @@ else
         </div>
 
         <div class="d-flex gap-2">
-            <button type="submit" class="btn btn-primary">Randevu al</button>
-            <a class="btn btn-outline-primary" asp-controller="Home" asp-action="Index">İptal</a>
+            <button type="submit" class="btn btn-primary">@(yeni ? "Randevu al" : "Kaydet")</button>
+            @* "İptal et" randevuyu iptal etmek demek; bu bağlantı yalnızca formdan çıkar *@
+            <a class="btn btn-outline-primary" asp-action="Index">Vazgeç</a>
         </div>
     </form>
 }

@@ -246,7 +246,18 @@ h5, h6, .h5, .h6 {
     color: var(--vk-metin-ikincil);
 }
 
-/* Hekim kartındaki uzmanlık rozetleri */
+/* Bekliyor ve Reddedildi rozetleri; renkler Bootstrap'in değişkenlerinden gelir, koyu temada kendiliğinden koyulaşır */
+.vk-rozet-sari {
+    background: var(--bs-warning-bg-subtle);
+    color: var(--bs-warning-text-emphasis);
+}
+
+.vk-rozet-kirmizi {
+    background: var(--bs-danger-bg-subtle);
+    color: var(--bs-danger-text-emphasis);
+}
+
+/* Hekim kartındaki uzmanlık rozetleri ve Tamamlandı durumu */
 .vk-rozet-mor {
     background: var(--vk-yuzey);
     color: var(--vk-baglanti);
