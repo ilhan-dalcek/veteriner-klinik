@@ -102,6 +102,115 @@ public class RandevuServisi : IRandevuServisi
         return true;
     }
 
+    public async Task<List<Randevu>> HekiminRandevulariniListeleAsync(int hekimId, RandevuSuzgeci suzgec)
+    {
+        var sorgu = AyrintiliRandevular().Where(randevu => randevu.VeterinerId == hekimId);
+
+        // Onay bekleyenlerde ve bugünkülerde en yakın saat, bütün randevularda en yeni tarih üstte durur
+        switch (suzgec)
+        {
+            case RandevuSuzgeci.Bekleyen:
+                sorgu = sorgu
+                    .Where(randevu => randevu.Durum == RandevuDurumu.Bekliyor)
+                    .OrderBy(randevu => randevu.BaslangicZamani);
+                break;
+            case RandevuSuzgeci.Bugun:
+                sorgu = sorgu
+                    .Where(randevu => randevu.BaslangicZamani.Date == DateTime.Today)
+                    .OrderBy(randevu => randevu.BaslangicZamani);
+                break;
+            default:
+                sorgu = sorgu.OrderByDescending(randevu => randevu.BaslangicZamani);
+                break;
+        }
+
+        return await sorgu.ToListAsync();
+    }
+
+    public async Task<int> OnayBekleyenSayisiAsync(string kullaniciId)
+    {
+        return await _veriTabani.Randevular.CountAsync(randevu =>
+            randevu.Veteriner!.KullaniciId == kullaniciId && randevu.Durum == RandevuDurumu.Bekliyor);
+    }
+
+    public async Task<List<Randevu>> TumRandevulariListeleAsync()
+    {
+        return await AyrintiliRandevular()
+            .OrderByDescending(randevu => randevu.BaslangicZamani)
+            .ToListAsync();
+    }
+
+    public async Task<Randevu?> RandevuGetirAsync(int id)
+    {
+        return await AyrintiliRandevular().FirstOrDefaultAsync(randevu => randevu.Id == id);
+    }
+
+    public async Task<bool> RandevuOnaylaAsync(int id, int? hekimId)
+    {
+        return await YanitlaAsync(id, hekimId, RandevuDurumu.Onaylandi);
+    }
+
+    public async Task<bool> RandevuReddetAsync(int id, int? hekimId)
+    {
+        return await YanitlaAsync(id, hekimId, RandevuDurumu.Reddedildi);
+    }
+
+    public async Task<string?> SilmeEngeliAsync(int id)
+    {
+        if (await _veriTabani.Muayeneler.AnyAsync(muayene => muayene.RandevuId == id))
+        {
+            return "Bu randevunun muayene notu var; muayene notu olan randevu silinemez.";
+        }
+
+        return null;
+    }
+
+    public async Task<string?> RandevuSilAsync(int id)
+    {
+        var engel = await SilmeEngeliAsync(id);
+        if (engel != null)
+        {
+            return engel;
+        }
+
+        var randevu = await _veriTabani.Randevular.FindAsync(id);
+        if (randevu != null)
+        {
+            _veriTabani.Randevular.Remove(randevu);
+            await _veriTabani.SaveChangesAsync();
+        }
+
+        return null;
+    }
+
+    // Hekimin numarası sorguya yazılır; başka bir hekimin randevusu hiç yokmuş gibi bulunamaz. Admin için numara null gelir.
+    private async Task<bool> YanitlaAsync(int id, int? hekimId, RandevuDurumu yanit)
+    {
+        var randevu = await _veriTabani.Randevular.FirstOrDefaultAsync(kayit => kayit.Id == id
+            && kayit.Durum == RandevuDurumu.Bekliyor
+            && (hekimId == null || kayit.VeterinerId == hekimId));
+        if (randevu == null)
+        {
+            return false;
+        }
+
+        randevu.Durum = yanit;
+        await _veriTabani.SaveChangesAsync();
+        return true;
+    }
+
+    // Hekimin ve adminin listelerinde gösterilen kayıtlarla birlikte randevular
+    private IQueryable<Randevu> AyrintiliRandevular()
+    {
+        return _veriTabani.Randevular
+            .AsNoTracking()
+            .Include(randevu => randevu.EvcilHayvan!)
+                .ThenInclude(hayvan => hayvan.Sahip)
+            .Include(randevu => randevu.Veteriner)
+            .Include(randevu => randevu.Hizmet!)
+                .ThenInclude(hizmet => hizmet.Klinik);
+    }
+
     // Randevu alırken de değiştirirken de aynı kurallar sırayla denenir. Tutmayan kuralın nedeni döner, hepsi tutarsa null.
     private async Task<string?> KurallariDeneAsync(Randevu randevu, string sahipId)
     {

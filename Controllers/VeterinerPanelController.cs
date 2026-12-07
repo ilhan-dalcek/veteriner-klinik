@@ -16,14 +16,16 @@ public class VeterinerPanelController : Controller
 {
     private readonly IVeterinerServisi _veterinerServisi;
     private readonly IMusaitlikServisi _musaitlikServisi;
+    private readonly IRandevuServisi _randevuServisi;
     private readonly UserManager<Kullanici> _kullaniciYoneticisi;
     private readonly SignInManager<Kullanici> _girisYoneticisi;
 
     public VeterinerPanelController(IVeterinerServisi veterinerServisi, IMusaitlikServisi musaitlikServisi,
-        UserManager<Kullanici> kullaniciYoneticisi, SignInManager<Kullanici> girisYoneticisi)
+        IRandevuServisi randevuServisi, UserManager<Kullanici> kullaniciYoneticisi, SignInManager<Kullanici> girisYoneticisi)
     {
         _veterinerServisi = veterinerServisi;
         _musaitlikServisi = musaitlikServisi;
+        _randevuServisi = randevuServisi;
         _kullaniciYoneticisi = kullaniciYoneticisi;
         _girisYoneticisi = girisYoneticisi;
     }
@@ -106,6 +108,61 @@ public class VeterinerPanelController : Controller
 
         TempData["Mesaj"] = "Aralık silindi.";
         return RedirectToAction(nameof(Musaitlik));
+    }
+
+    // Hekimin randevuları; hangi listenin gösterileceği adresten gelir: VeterinerPanel/Randevular?suzgec=Bugun
+    public async Task<IActionResult> Randevular(RandevuSuzgeci suzgec)
+    {
+        var hekim = await HekimiBulAsync();
+        if (hekim == null)
+        {
+            return await OturumuKapatAsync();
+        }
+
+        ViewBag.Suzgec = suzgec;
+        var randevular = await _randevuServisi.HekiminRandevulariniListeleAsync(hekim.Id, suzgec);
+        return View(randevular);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Onayla(int id)
+    {
+        var hekim = await HekimiBulAsync();
+        if (hekim == null)
+        {
+            return await OturumuKapatAsync();
+        }
+
+        // Servis randevuyu hekimin numarasıyla arar; başka bir hekimin randevu numarası gönderilirse 404 döner
+        var onaylandi = await _randevuServisi.RandevuOnaylaAsync(id, hekim.Id);
+        if (!onaylandi)
+        {
+            return NotFound();
+        }
+
+        TempData["Mesaj"] = "Randevu onaylandı.";
+        return RedirectToAction(nameof(Randevular));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Reddet(int id)
+    {
+        var hekim = await HekimiBulAsync();
+        if (hekim == null)
+        {
+            return await OturumuKapatAsync();
+        }
+
+        var reddedildi = await _randevuServisi.RandevuReddetAsync(id, hekim.Id);
+        if (!reddedildi)
+        {
+            return NotFound();
+        }
+
+        TempData["Mesaj"] = "Randevu reddedildi.";
+        return RedirectToAction(nameof(Randevular));
     }
 
     // Giriş yapan hesabın hekim kaydı; hekim bu arada silinmişse null döner

@@ -3,7 +3,7 @@ using VeterinerKlinik.Models;
 namespace VeterinerKlinik.Servisler;
 
 // Randevu işlemleri; web formu, API ve MCP aynı metodu çağırır.
-// Oluşturma ya da değiştirme işlemi yapamazsa nedenini döndürür, yaparsa null döner.
+// Oluşturma, değiştirme ya da silme işlemi yapamazsa nedenini döndürür, yaparsa null döner.
 public interface IRandevuServisi
 {
     // Randevu formu için hizmet: kliniği, kliniğin çalışma saatleri ve hizmeti veren hekimlerle; bulunamazsa null
@@ -24,4 +24,26 @@ public interface IRandevuServisi
 
     // Bekliyor ya da Onaylandı durumundaki, saati gelmemiş randevu İptal edildi olur; böyle bir randevu yoksa false
     Task<bool> RandevuIptalEtAsync(int id, string sahipId);
+
+    // Hekimin kendi randevuları: onay bekleyenler, bugünküler ya da hepsi
+    Task<List<Randevu>> HekiminRandevulariniListeleAsync(int hekimId, RandevuSuzgeci suzgec);
+
+    // Menüdeki rozet için, giriş yapan hekimin onay bekleyen randevularının sayısı
+    Task<int> OnayBekleyenSayisiAsync(string kullaniciId);
+
+    // Yönetim için bütün hekimlerin randevuları; en yeni tarihli en üstte
+    Task<List<Randevu>> TumRandevulariListeleAsync();
+
+    // Hayvanı, sahibi, hekimi ve hizmetiyle tek randevu (yönetimdeki silme sayfası için); bulunamazsa null
+    Task<Randevu?> RandevuGetirAsync(int id);
+
+    // Bekliyor durumundaki randevu Onaylandı ya da Reddedildi olur; böyle bir randevu yoksa false döner.
+    // Hekim kendi numarasını verir ve yalnızca kendi randevusunu yanıtlar; admin null verir, hepsini yanıtlayabilir.
+    Task<bool> RandevuOnaylaAsync(int id, int? hekimId);
+    Task<bool> RandevuReddetAsync(int id, int? hekimId);
+
+    // Randevu silinemiyorsa nedenini, silinebiliyorsa null döndürür
+    Task<string?> SilmeEngeliAsync(int id);
+
+    Task<string?> RandevuSilAsync(int id);
 }

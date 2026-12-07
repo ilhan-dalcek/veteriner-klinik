@@ -1,0 +1,12 @@
+﻿@model Randevu
+@* Bekliyor durumundaki randevunun düğmeleri. Controller adı yazılmadığı için formlar bulunulan sayfanın controller'ına gider:
+   hekim panelinde VeterinerPanel/Onayla, yönetimde YonetimRandevu/Onayla. *@
+@if (Model.Durum == RandevuDurumu.Bekliyor)
+{
+    <form asp-action="Onayla" asp-route-id="@Model.Id" method="post" class="d-inline">
+        <button type="submit" class="btn btn-sm btn-primary">Onayla</button>
+    </form>
+    <form asp-action="Reddet" asp-route-id="@Model.Id" method="post" class="d-inline">
+        <button type="submit" class="btn btn-sm btn-outline-danger">Reddet</button>
+    </form>
+}

@@ -5,11 +5,14 @@
 
     // Menüde bulunulan sayfanın bağlantısı vurgulanır
     var denetleyici = ViewContext.RouteData.Values["controller"]?.ToString();
-    var anaSayfada = denetleyici == "Home" && ViewContext.RouteData.Values["action"]?.ToString() == "Index";
+    var islem = ViewContext.RouteData.Values["action"]?.ToString();
+    var anaSayfada = denetleyici == "Home" && islem == "Index";
     var kliniklerde = denetleyici == "Klinik";
     // YonetimKlinik ve YonetimHizmet de yönetim bölümüne sayılır
     var yonetimde = denetleyici != null && denetleyici.StartsWith("Yonetim", StringComparison.Ordinal);
-    var hekimPanelinde = denetleyici == "VeterinerPanel";
+    // Hekimin Randevularım sayfası da hekim panelindedir ama menüde kendi bağlantısı vardır
+    var hekimRandevularinda = denetleyici == "VeterinerPanel" && islem == "Randevular";
+    var hekimPanelinde = denetleyici == "VeterinerPanel" && !hekimRandevularinda;
     var favorilerde = denetleyici == "Favori";
     var hayvanlarda = denetleyici == "EvcilHayvan";
     var randevularda = denetleyici == "Randevu";
@@ -64,6 +67,10 @@
                             <li class="nav-item">
                                 <a class="nav-link @(hekimPanelinde ? "active" : null)" aria-current="@(hekimPanelinde ? "page" : null)"
                                    asp-controller="VeterinerPanel" asp-action="Index">Hekim paneli</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(hekimRandevularinda ? "active" : null)" aria-current="@(hekimRandevularinda ? "page" : null)"
+                                   asp-controller="VeterinerPanel" asp-action="Randevular">Randevularım <vc:onay-bekleyen /></a>
                             </li>
                         }
                         @if (User.IsInRole(Roller.Uye))

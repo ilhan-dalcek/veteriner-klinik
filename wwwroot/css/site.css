@@ -234,6 +234,7 @@ h5, h6, .h5, .h6 {
     border-radius: 50rem;
     font-size: .8rem;
     font-weight: 800;
+    white-space: nowrap;
 }
 
 .vk-rozet-yesil {
@@ -261,6 +262,12 @@ h5, h6, .h5, .h6 {
 .vk-rozet-mor {
     background: var(--vk-yuzey);
     color: var(--vk-baglanti);
+}
+
+/* Hekim menüsündeki onay bekleyen sayısı */
+.vk-rozet-bal {
+    background: var(--vk-bal);
+    color: #3A1248;
 }
 
 .vk-randevu-karti figcaption {

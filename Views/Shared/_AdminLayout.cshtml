@@ -8,6 +8,7 @@
     var hizmetlerde = denetleyici == "YonetimHizmet";
     var hekimlerde = denetleyici == "YonetimVeteriner";
     var uzmanliklarda = denetleyici == "YonetimUzmanlik";
+    var randevularda = denetleyici == "YonetimRandevu";
 }
 @* Yönetim sayfalarının ortak düzeni: solda yönetim menüsü, sağda sayfanın içeriği.
    Geniş ekranda menü sabit durur, telefonda düğmeyle açılan bir panele dönüşür. *@
@@ -43,6 +44,10 @@
                     <a class="@(uzmanliklarda ? "active" : null)" aria-current="@(uzmanliklarda ? "page" : null)"
                        asp-controller="YonetimUzmanlik" asp-action="Index">
                         <i class="bi bi-award" aria-hidden="true"></i>Uzmanlık alanları
+                    </a>
+                    <a class="@(randevularda ? "active" : null)" aria-current="@(randevularda ? "page" : null)"
+                       asp-controller="YonetimRandevu" asp-action="Index">
+                        <i class="bi bi-calendar-check" aria-hidden="true"></i>Randevular
                     </a>
                     <a asp-controller="Home" asp-action="Index">
                         <i class="bi bi-house" aria-hidden="true"></i>Siteye dön

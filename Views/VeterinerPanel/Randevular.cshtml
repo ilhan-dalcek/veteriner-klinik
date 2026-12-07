@@ -1,0 +1,60 @@
+﻿@model List<Randevu>
+@{
+    ViewData["Title"] = "Randevularım";
+
+    // Seçili listenin düğmesi vurgulanır
+    var suzgec = (RandevuSuzgeci)ViewBag.Suzgec;
+    var bekleyenlerde = suzgec == RandevuSuzgeci.Bekleyen;
+    var bugunde = suzgec == RandevuSuzgeci.Bugun;
+    var tumunde = suzgec == RandevuSuzgeci.Tumu;
+}
+
+<h1 class="h3 mb-3">Randevularım</h1>
+
+<div class="btn-group mb-3" role="group" aria-label="Randevu listeleri">
+    <a class="btn btn-outline-primary @(bekleyenlerde ? "active" : null)" aria-current="@(bekleyenlerde ? "page" : null)"
+       asp-action="Randevular" asp-route-suzgec="@RandevuSuzgeci.Bekleyen">Onay bekleyenler</a>
+    <a class="btn btn-outline-primary @(bugunde ? "active" : null)" aria-current="@(bugunde ? "page" : null)"
+       asp-action="Randevular" asp-route-suzgec="@RandevuSuzgeci.Bugun">Bugün</a>
+    <a class="btn btn-outline-primary @(tumunde ? "active" : null)" aria-current="@(tumunde ? "page" : null)"
+       asp-action="Randevular" asp-route-suzgec="@RandevuSuzgeci.Tumu">Tümü</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <p class="text-body-secondary">Bu listede randevu yok.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle vk-tablo">
+            <thead>
+                <tr>
+                    <th scope="col">Tarih</th>
+                    <th scope="col">Hayvan</th>
+                    <th scope="col">Hizmet</th>
+                    <th scope="col">Durum</th>
+                    <th scope="col"><span class="visually-hidden">İşlemler</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var randevu in Model)
+                {
+                    <tr>
+                        <td class="text-nowrap">
+                            @randevu.BaslangicZamani.ToString("d MMMM yyyy dddd")
+                            <div class="small text-body-secondary">@randevu.BaslangicZamani.ToString("HH.mm")–@randevu.BitisZamani.ToString("HH.mm")</div>
+                        </td>
+                        <td>
+                            @randevu.EvcilHayvan?.Ad
+                            <div class="small text-body-secondary">@randevu.EvcilHayvan?.Sahip?.Ad @randevu.EvcilHayvan?.Sahip?.Soyad</div>
+                        </td>
+                        <td>@randevu.Hizmet?.Ad</td>
+                        <td><durum-rozeti durum="@randevu.Durum" /></td>
+                        <td class="text-end text-nowrap"><partial name="_OnayDugmeleri" model="randevu" /></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
