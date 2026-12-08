@@ -1,0 +1,25 @@
+﻿@model AsiFormVM
+@{
+    ViewData["Title"] = "Aşı ekle";
+    // Randevu controller'dan ViewBag ile gelir; aşı bu randevudaki hayvana eklenir
+    var randevu = (Randevu)ViewBag.Randevu;
+}
+
+<h1 class="h3 mb-1">Aşı ekle</h1>
+<p class="text-body-secondary mb-3">@randevu.EvcilHayvan?.Ad, @randevu.Hizmet?.Ad, @randevu.BaslangicZamani.ToString("d MMMM yyyy dddd HH.mm")</p>
+
+@* Form, sayfanın açıldığı adrese gönderilir: AsiEkle/12 *@
+<form method="post" class="vk-panel vk-form-genis p-3 p-sm-4">
+    <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+
+    <partial name="_AsiAlanlari" model="Model" />
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Kaydet</button>
+        <a class="btn btn-outline-primary" asp-action="Randevular" asp-route-suzgec="@RandevuSuzgeci.Tumu">Vazgeç</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

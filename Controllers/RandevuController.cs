@@ -37,6 +37,7 @@ public class RandevuController : Controller
     }
 
     // Hizmet adresten gelir: Randevu/Al?hizmetId=3
+    [HttpGet]
     public async Task<IActionResult> Al(int? hizmetId)
     {
         await FormuHazirlaAsync(hizmetId);
@@ -70,6 +71,7 @@ public class RandevuController : Controller
         return RedirectToAction("Index");
     }
 
+    [HttpGet]
     public async Task<IActionResult> Duzenle(int id)
     {
         var randevu = await _randevuServisi.BekleyenRandevuGetirAsync(id, SahipId());

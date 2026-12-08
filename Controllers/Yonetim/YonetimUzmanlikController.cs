@@ -24,6 +24,7 @@ public class YonetimUzmanlikController : Controller
         return View(uzmanliklar);
     }
 
+    [HttpGet]
     public IActionResult Ekle()
     {
         return View("Form", new UzmanlikFormVM());
@@ -52,6 +53,7 @@ public class YonetimUzmanlikController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    [HttpGet]
     public async Task<IActionResult> Duzenle(int id)
     {
         var uzmanlik = await _uzmanlikServisi.UzmanlikGetirAsync(id);
@@ -70,6 +72,12 @@ public class YonetimUzmanlikController : Controller
         // Düzenlenen uzmanlığın numarası adresten gelir (Duzenle/5)
         model.Id = id;
 
+        var uzmanlik = await _uzmanlikServisi.UzmanlikGetirAsync(id);
+        if (uzmanlik == null)
+        {
+            return NotFound();
+        }
+
         if (!ModelState.IsValid)
         {
             return View("Form", model);
@@ -87,6 +95,7 @@ public class YonetimUzmanlikController : Controller
     }
 
     // Silme onay sayfası; uzmanlık hekimlerde kullanılıyorsa kaç hekimden kalkacağı yazılır
+    [HttpGet]
     public async Task<IActionResult> Sil(int id)
     {
         var uzmanlik = await _uzmanlikServisi.UzmanlikGetirAsync(id);
@@ -103,7 +112,11 @@ public class YonetimUzmanlikController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SilOnayla(int id)
     {
-        await _uzmanlikServisi.UzmanlikSilAsync(id);
+        var silindi = await _uzmanlikServisi.UzmanlikSilAsync(id);
+        if (!silindi)
+        {
+            return NotFound();
+        }
 
         TempData["Mesaj"] = "Uzmanlık alanı silindi.";
         return RedirectToAction(nameof(Index));

@@ -20,7 +20,8 @@ public class KlinikFormVM
 
     [Display(Name = "Telefon")]
     [Required(ErrorMessage = "Telefon zorunludur.")]
-    [Phone(ErrorMessage = "Geçerli bir telefon numarası girin.")]
+    [DataType(DataType.PhoneNumber)]
+    [RegularExpression(@"^0\d{3} ?\d{3} ?\d{2} ?\d{2}$", ErrorMessage = "Telefonu 0264 555 10 20 biçiminde yazın.")]
     [StringLength(20, ErrorMessage = "Telefon en fazla 20 karakter olabilir.")]
     public string Telefon { get; set; } = string.Empty;
 

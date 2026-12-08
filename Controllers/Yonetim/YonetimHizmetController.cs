@@ -32,6 +32,7 @@ public class YonetimHizmetController : Controller
     }
 
     // Listede bir klinik seçiliyse yeni hizmet o klinikle başlar
+    [HttpGet]
     public async Task<IActionResult> Ekle(int? klinikId)
     {
         await KlinikListesiniHazirlaAsync(klinikId);
@@ -63,6 +64,7 @@ public class YonetimHizmetController : Controller
         return RedirectToAction(nameof(Index), new { klinikId = model.KlinikId });
     }
 
+    [HttpGet]
     public async Task<IActionResult> Duzenle(int id)
     {
         var hizmet = await _hizmetServisi.HizmetGetirAsync(id);
@@ -115,6 +117,7 @@ public class YonetimHizmetController : Controller
     }
 
     // Silme onay sayfası; hizmet silinemiyorsa nedeni, hekimler veriyorsa uyarı ViewBag ile gösterilir
+    [HttpGet]
     public async Task<IActionResult> Sil(int id)
     {
         var hizmet = await _hizmetServisi.HizmetGetirAsync(id);
@@ -135,7 +138,7 @@ public class YonetimHizmetController : Controller
         var engel = await _hizmetServisi.HizmetSilAsync(id);
         if (engel != null)
         {
-            // Onay sayfası açıkken hizmetle randevu alınmış olabilir; sayfa nedeniyle yeniden açılır
+            // Onay sayfası açıkken hizmetle randevu alınmış olabilir; sayfa nedeniyle yeniden açılır, hizmet silinmişse 404 döner
             return RedirectToAction(nameof(Sil), new { id });
         }
 

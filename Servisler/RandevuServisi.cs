@@ -155,6 +155,23 @@ public class RandevuServisi : IRandevuServisi
         return await YanitlaAsync(id, hekimId, RandevuDurumu.Reddedildi);
     }
 
+    public async Task<bool> RandevuTamamlaAsync(int id, int hekimId)
+    {
+        var simdi = DateTime.Now;
+        var randevu = await _veriTabani.Randevular.FirstOrDefaultAsync(kayit => kayit.Id == id
+            && kayit.VeterinerId == hekimId
+            && kayit.Durum == RandevuDurumu.Onaylandi
+            && kayit.BaslangicZamani <= simdi);
+        if (randevu == null)
+        {
+            return false;
+        }
+
+        randevu.Durum = RandevuDurumu.Tamamlandi;
+        await _veriTabani.SaveChangesAsync();
+        return true;
+    }
+
     public async Task<string?> SilmeEngeliAsync(int id)
     {
         if (await _veriTabani.Muayeneler.AnyAsync(muayene => muayene.RandevuId == id))
@@ -174,12 +191,13 @@ public class RandevuServisi : IRandevuServisi
         }
 
         var randevu = await _veriTabani.Randevular.FindAsync(id);
-        if (randevu != null)
+        if (randevu == null)
         {
-            _veriTabani.Randevular.Remove(randevu);
-            await _veriTabani.SaveChangesAsync();
+            return "Randevu bulunamadı.";
         }
 
+        _veriTabani.Randevular.Remove(randevu);
+        await _veriTabani.SaveChangesAsync();
         return null;
     }
 

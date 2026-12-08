@@ -7,6 +7,7 @@
     var bekleyenlerde = suzgec == RandevuSuzgeci.Bekleyen;
     var bugunde = suzgec == RandevuSuzgeci.Bugun;
     var tumunde = suzgec == RandevuSuzgeci.Tumu;
+    var simdi = DateTime.Now;
 }
 
 <h1 class="h3 mb-3">Randevularım</h1>
@@ -51,7 +52,21 @@ else
                         </td>
                         <td>@randevu.Hizmet?.Ad</td>
                         <td><durum-rozeti durum="@randevu.Durum" /></td>
-                        <td class="text-end text-nowrap"><partial name="_OnayDugmeleri" model="randevu" /></td>
+                        <td class="text-end text-nowrap">
+                            <partial name="_OnayDugmeleri" model="randevu" />
+                            @* Onaylanan randevu, saati gelince tamamlanır; servis bunu ayrıca denetler *@
+                            @if (randevu.Durum == RandevuDurumu.Onaylandi && randevu.BaslangicZamani <= simdi)
+                            {
+                                <form asp-action="Tamamla" asp-route-id="@randevu.Id" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-primary">Tamamla</button>
+                                </form>
+                            }
+                            @if (randevu.Durum == RandevuDurumu.Tamamlandi)
+                            {
+                                <a class="btn btn-sm btn-outline-primary" asp-action="MuayeneNotu" asp-route-id="@randevu.Id">Muayene notu</a>
+                                <a class="btn btn-sm btn-outline-primary" asp-action="AsiEkle" asp-route-id="@randevu.Id">Aşı ekle</a>
+                            }
+                        </td>
                     </tr>
                 }
             </tbody>

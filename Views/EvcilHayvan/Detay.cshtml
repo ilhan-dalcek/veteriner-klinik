@@ -1,6 +1,8 @@
 ﻿@model EvcilHayvan
 @{
     ViewData["Title"] = Model.Ad;
+    // Muayene notu girilmiş randevular
+    var muayeneler = ViewBag.Muayeneler as List<Randevu> ?? new List<Randevu>();
 }
 
 <nav aria-label="Konum">
@@ -107,5 +109,32 @@
                 </tbody>
             </table>
         </div>
+    }
+</section>
+
+<section class="vk-panel vk-form-genis p-3 p-sm-4 mt-3" aria-labelledby="muayene-baslik">
+    <h2 id="muayene-baslik" class="h5 mb-0">Muayene geçmişi</h2>
+
+    @if (muayeneler.Count == 0)
+    {
+        <p class="text-body-secondary mt-3 mb-0">Henüz muayene notu yok.</p>
+    }
+    else
+    {
+        foreach (var randevu in muayeneler)
+        {
+            <div class="border-top mt-3 pt-3">
+                <h3 class="h6 mb-1">@randevu.BaslangicZamani.ToString("d MMMM yyyy")</h3>
+                <p class="small text-body-secondary mb-2">@randevu.Hizmet?.Ad, Vet. Hek. @randevu.Veteriner?.Ad @randevu.Veteriner?.Soyad</p>
+                <dl class="row mb-0">
+                    <dt class="col-sm-3">Şikâyet</dt>
+                    <dd class="col-sm-9">@randevu.Muayene?.Sikayet</dd>
+                    <dt class="col-sm-3">Tanı</dt>
+                    <dd class="col-sm-9">@randevu.Muayene?.Tani</dd>
+                    <dt class="col-sm-3">Tedavi</dt>
+                    <dd class="col-sm-9 mb-0">@randevu.Muayene?.Tedavi</dd>
+                </dl>
+            </div>
+        }
     }
 </section>

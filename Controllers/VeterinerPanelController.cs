@@ -17,15 +17,20 @@ public class VeterinerPanelController : Controller
     private readonly IVeterinerServisi _veterinerServisi;
     private readonly IMusaitlikServisi _musaitlikServisi;
     private readonly IRandevuServisi _randevuServisi;
+    private readonly IMuayeneServisi _muayeneServisi;
+    private readonly IAsiServisi _asiServisi;
     private readonly UserManager<Kullanici> _kullaniciYoneticisi;
     private readonly SignInManager<Kullanici> _girisYoneticisi;
 
     public VeterinerPanelController(IVeterinerServisi veterinerServisi, IMusaitlikServisi musaitlikServisi,
-        IRandevuServisi randevuServisi, UserManager<Kullanici> kullaniciYoneticisi, SignInManager<Kullanici> girisYoneticisi)
+        IRandevuServisi randevuServisi, IMuayeneServisi muayeneServisi, IAsiServisi asiServisi,
+        UserManager<Kullanici> kullaniciYoneticisi, SignInManager<Kullanici> girisYoneticisi)
     {
         _veterinerServisi = veterinerServisi;
         _musaitlikServisi = musaitlikServisi;
         _randevuServisi = randevuServisi;
+        _muayeneServisi = muayeneServisi;
+        _asiServisi = asiServisi;
         _kullaniciYoneticisi = kullaniciYoneticisi;
         _girisYoneticisi = girisYoneticisi;
     }
@@ -163,6 +168,140 @@ public class VeterinerPanelController : Controller
 
         TempData["Mesaj"] = "Randevu reddedildi.";
         return RedirectToAction(nameof(Randevular));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Tamamla(int id)
+    {
+        var hekim = await HekimiBulAsync();
+        if (hekim == null)
+        {
+            return await OturumuKapatAsync();
+        }
+
+        var tamamlandi = await _randevuServisi.RandevuTamamlaAsync(id, hekim.Id);
+        if (!tamamlandi)
+        {
+            return NotFound();
+        }
+
+        // Ardından muayene notu sayfası açılır; not daha sonra listeden de girilebilir
+        TempData["Mesaj"] = "Randevu tamamlandı.";
+        return RedirectToAction(nameof(MuayeneNotu), new { id });
+    }
+
+    // Tamamlanan randevunun muayene notu; not daha önce girildiyse form dolu gelir
+    [HttpGet]
+    public async Task<IActionResult> MuayeneNotu(int id)
+    {
+        var hekim = await HekimiBulAsync();
+        if (hekim == null)
+        {
+            return await OturumuKapatAsync();
+        }
+
+        var randevu = await _muayeneServisi.TamamlananRandevuGetirAsync(id, hekim.Id);
+        if (randevu == null)
+        {
+            return NotFound();
+        }
+
+        var model = new MuayeneFormVM();
+        if (randevu.Muayene != null)
+        {
+            model.Sikayet = randevu.Muayene.Sikayet;
+            model.Tani = randevu.Muayene.Tani;
+            model.Tedavi = randevu.Muayene.Tedavi;
+        }
+
+        ViewBag.Randevu = randevu;
+        return View(model);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> MuayeneNotu(int id, MuayeneFormVM model)
+    {
+        var hekim = await HekimiBulAsync();
+        if (hekim == null)
+        {
+            return await OturumuKapatAsync();
+        }
+
+        // Form hatalı olsa bile başka hekimin randevusu için form gösterilmez
+        var randevu = await _muayeneServisi.TamamlananRandevuGetirAsync(id, hekim.Id);
+        if (randevu == null)
+        {
+            return NotFound();
+        }
+
+        if (!ModelState.IsValid)
+        {
+            ViewBag.Randevu = randevu;
+            return View(model);
+        }
+
+        var kaydedildi = await _muayeneServisi.NotKaydetAsync(model.KayitOlustur(randevu.Id), hekim.Id);
+        if (!kaydedildi)
+        {
+            return NotFound();
+        }
+
+        TempData["Mesaj"] = "Muayene notu kaydedildi.";
+        return RedirectToAction(nameof(Randevular), new { suzgec = RandevuSuzgeci.Tumu });
+    }
+
+    // Tamamlanan randevudaki hayvana aşı eklenir; adresteki numara randevunundur
+    [HttpGet]
+    public async Task<IActionResult> AsiEkle(int id)
+    {
+        var hekim = await HekimiBulAsync();
+        if (hekim == null)
+        {
+            return await OturumuKapatAsync();
+        }
+
+        var randevu = await _muayeneServisi.TamamlananRandevuGetirAsync(id, hekim.Id);
+        if (randevu == null)
+        {
+            return NotFound();
+        }
+
+        ViewBag.Randevu = randevu;
+        return View(new AsiFormVM());
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AsiEkle(int id, AsiFormVM model)
+    {
+        var hekim = await HekimiBulAsync();
+        if (hekim == null)
+        {
+            return await OturumuKapatAsync();
+        }
+
+        var randevu = await _muayeneServisi.TamamlananRandevuGetirAsync(id, hekim.Id);
+        if (randevu == null)
+        {
+            return NotFound();
+        }
+
+        // Yeni kaydın numarasını veritabanı verir; adresteki randevu numarası aşıya geçmesin
+        model.Id = 0;
+
+        if (!ModelState.IsValid)
+        {
+            ViewBag.Randevu = randevu;
+            return View(model);
+        }
+
+        // Hekimin girdiği kayıt "Klinik" olarak saklanır; üye bunu değiştiremez
+        await _asiServisi.AsiEkleAsync(model.KayitOlustur(randevu.EvcilHayvanId, AsiKaynagi.Klinik));
+
+        TempData["Mesaj"] = $"{randevu.EvcilHayvan?.Ad} için aşı kaydı eklendi.";
+        return RedirectToAction(nameof(Randevular), new { suzgec = RandevuSuzgeci.Tumu });
     }
 
     // Giriş yapan hesabın hekim kaydı; hekim bu arada silinmişse null döner

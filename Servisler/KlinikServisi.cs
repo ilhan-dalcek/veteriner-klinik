@@ -144,20 +144,21 @@ public class KlinikServisi : IKlinikServisi
         }
 
         var klinik = await _veriTabani.Klinikler.FindAsync(id);
-        if (klinik != null)
+        if (klinik == null)
         {
-            // Çalışma saatleri veritabanında klinikle birlikte silinir (Cascade)
-            _veriTabani.Klinikler.Remove(klinik);
-            await _veriTabani.SaveChangesAsync();
+            return "Klinik bulunamadı.";
         }
 
+        // Çalışma saatleri veritabanında klinikle birlikte silinir (Cascade)
+        _veriTabani.Klinikler.Remove(klinik);
+        await _veriTabani.SaveChangesAsync();
         return null;
     }
 
     // Aynı adda başka bir klinik var mı; düzenlenen klinik kendisiyle karşılaştırılmaz
-    private Task<bool> AdKullaniliyorMuAsync(string ad, int haricTutulanId)
+    private async Task<bool> AdKullaniliyorMuAsync(string ad, int haricTutulanId)
     {
-        return _veriTabani.Klinikler.AnyAsync(klinik => klinik.Ad == ad && klinik.Id != haricTutulanId);
+        return await _veriTabani.Klinikler.AnyAsync(klinik => klinik.Ad == ad && klinik.Id != haricTutulanId);
     }
 
     // Kliniğin hekimlerine ait aralıklar yeni çalışma saatlerine sığıyor mu; sığmayan ilk aralığın mesajı döner

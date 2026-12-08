@@ -26,6 +26,7 @@ public class YonetimKlinikController : Controller
     }
 
     // Ekle ve Duzenle aynı Form görünümünü kullanır
+    [HttpGet]
     public IActionResult Ekle()
     {
         var model = new KlinikFormVM();
@@ -68,6 +69,7 @@ public class YonetimKlinikController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    [HttpGet]
     public async Task<IActionResult> Duzenle(int id)
     {
         var klinik = await _klinikServisi.KlinikGetirAsync(id);
@@ -107,6 +109,12 @@ public class YonetimKlinikController : Controller
         // Düzenlenen kliniğin numarası adresten gelir (Duzenle/5)
         model.Id = id;
 
+        var klinik = await _klinikServisi.KlinikGetirAsync(id);
+        if (klinik == null)
+        {
+            return NotFound();
+        }
+
         if (!ModelState.IsValid)
         {
             return View("Form", model);
@@ -125,6 +133,7 @@ public class YonetimKlinikController : Controller
     }
 
     // Silme onay sayfası; klinik silinemiyorsa nedeni ViewBag ile gösterilir
+    [HttpGet]
     public async Task<IActionResult> Sil(int id)
     {
         var klinik = await _klinikServisi.KlinikGetirAsync(id);
@@ -144,7 +153,7 @@ public class YonetimKlinikController : Controller
         var engel = await _klinikServisi.KlinikSilAsync(id);
         if (engel != null)
         {
-            // Onay sayfası açıkken kliniğe hizmet eklenmiş olabilir; sayfa nedeniyle yeniden açılır
+            // Onay sayfası açıkken kliniğe hizmet eklenmiş olabilir; sayfa nedeniyle yeniden açılır, klinik silinmişse 404 döner
             return RedirectToAction(nameof(Sil), new { id });
         }
 

@@ -42,6 +42,9 @@ public interface IRandevuServisi
     Task<bool> RandevuOnaylaAsync(int id, int? hekimId);
     Task<bool> RandevuReddetAsync(int id, int? hekimId);
 
+    // Hekimin Onaylandı durumundaki, saati gelmiş randevusu Tamamlandı olur; böyle bir randevusu yoksa false döner
+    Task<bool> RandevuTamamlaAsync(int id, int hekimId);
+
     // Randevu silinemiyorsa nedenini, silinebiliyorsa null döndürür
     Task<string?> SilmeEngeliAsync(int id);
 

@@ -115,9 +115,9 @@ public class MusaitlikServisi : IMusaitlikServisi
     }
 
     // Hekim, kliniğinin çalışma saatleri ve kendi aralıklarıyla birlikte
-    private Task<Veteriner?> HekimiGetirAsync(int hekimId)
+    private async Task<Veteriner?> HekimiGetirAsync(int hekimId)
     {
-        return _veriTabani.Veterinerler
+        return await _veriTabani.Veterinerler
             .Include(hekim => hekim.Klinik!)
                 .ThenInclude(klinik => klinik.CalismaSaatleri)
             .Include(hekim => hekim.MusaitlikSaatleri)

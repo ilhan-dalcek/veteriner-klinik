@@ -51,6 +51,7 @@ public class YonetimRandevuController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    [HttpGet]
     public async Task<IActionResult> Sil(int id)
     {
         var randevu = await _randevuServisi.RandevuGetirAsync(id);
@@ -70,6 +71,7 @@ public class YonetimRandevuController : Controller
         var engel = await _randevuServisi.RandevuSilAsync(id);
         if (engel != null)
         {
+            // Onay sayfası açıkken muayene notu girilmiş olabilir; sayfa nedeniyle yeniden açılır, randevu silinmişse 404 döner
             return RedirectToAction(nameof(Sil), new { id });
         }
 

@@ -73,20 +73,23 @@ public class UzmanlikServisi : IUzmanlikServisi
         return $"Bu uzmanlık {hekimSayisi} hekimden kaldırılacak.";
     }
 
-    public async Task UzmanlikSilAsync(int id)
+    public async Task<bool> UzmanlikSilAsync(int id)
     {
         var uzmanlik = await _veriTabani.UzmanlikAlanlari.FindAsync(id);
-        if (uzmanlik != null)
+        if (uzmanlik == null)
         {
-            // Hekimlerle bağlantısı (çoka-çok ara tablo) veritabanında birlikte silinir
-            _veriTabani.UzmanlikAlanlari.Remove(uzmanlik);
-            await _veriTabani.SaveChangesAsync();
+            return false;
         }
+
+        // Hekimlerle bağlantısı (çoka-çok ara tablo) veritabanında birlikte silinir
+        _veriTabani.UzmanlikAlanlari.Remove(uzmanlik);
+        await _veriTabani.SaveChangesAsync();
+        return true;
     }
 
     // Aynı adda başka bir uzmanlık var mı; düzenlenen kayıt kendisiyle karşılaştırılmaz
-    private Task<bool> AdKullaniliyorMuAsync(string ad, int haricTutulanId)
+    private async Task<bool> AdKullaniliyorMuAsync(string ad, int haricTutulanId)
     {
-        return _veriTabani.UzmanlikAlanlari.AnyAsync(uzmanlik => uzmanlik.Ad == ad && uzmanlik.Id != haricTutulanId);
+        return await _veriTabani.UzmanlikAlanlari.AnyAsync(uzmanlik => uzmanlik.Ad == ad && uzmanlik.Id != haricTutulanId);
     }
 }

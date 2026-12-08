@@ -190,7 +190,7 @@ public class VeterinerServisi : IVeterinerServisi
             .FirstOrDefaultAsync(kayit => kayit.Id == id);
         if (hekim == null)
         {
-            return null;
+            return "Hekim bulunamadı.";
         }
 
         using var islem = await _veriTabani.Database.BeginTransactionAsync();

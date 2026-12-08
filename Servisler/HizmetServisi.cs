@@ -111,20 +111,21 @@ public class HizmetServisi : IHizmetServisi
         }
 
         var hizmet = await _veriTabani.Hizmetler.FindAsync(id);
-        if (hizmet != null)
+        if (hizmet == null)
         {
-            // Hekimlerle bağlantısı (çoka-çok ara tablo) veritabanında birlikte silinir
-            _veriTabani.Hizmetler.Remove(hizmet);
-            await _veriTabani.SaveChangesAsync();
+            return "Hizmet bulunamadı.";
         }
 
+        // Hekimlerle bağlantısı (çoka-çok ara tablo) veritabanında birlikte silinir
+        _veriTabani.Hizmetler.Remove(hizmet);
+        await _veriTabani.SaveChangesAsync();
         return null;
     }
 
     // Aynı klinikte aynı adda başka hizmet var mı; düzenlenen hizmet kendisiyle karşılaştırılmaz
-    private Task<bool> AdKullaniliyorMuAsync(int klinikId, string ad, int haricTutulanId)
+    private async Task<bool> AdKullaniliyorMuAsync(int klinikId, string ad, int haricTutulanId)
     {
-        return _veriTabani.Hizmetler.AnyAsync(hizmet =>
+        return await _veriTabani.Hizmetler.AnyAsync(hizmet =>
             hizmet.KlinikId == klinikId && hizmet.Ad == ad && hizmet.Id != haricTutulanId);
     }
 }

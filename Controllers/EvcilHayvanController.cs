@@ -15,13 +15,15 @@ public class EvcilHayvanController : Controller
 {
     private readonly IEvcilHayvanServisi _hayvanServisi;
     private readonly IFotografServisi _fotografServisi;
+    private readonly IMuayeneServisi _muayeneServisi;
     private readonly UserManager<Kullanici> _kullaniciYoneticisi;
 
     public EvcilHayvanController(IEvcilHayvanServisi hayvanServisi, IFotografServisi fotografServisi,
-        UserManager<Kullanici> kullaniciYoneticisi)
+        IMuayeneServisi muayeneServisi, UserManager<Kullanici> kullaniciYoneticisi)
     {
         _hayvanServisi = hayvanServisi;
         _fotografServisi = fotografServisi;
+        _muayeneServisi = muayeneServisi;
         _kullaniciYoneticisi = kullaniciYoneticisi;
     }
 
@@ -32,14 +34,17 @@ public class EvcilHayvanController : Controller
         return View(hayvanlar);
     }
 
+    // Hayvanın bilgileri, aşı kayıtları ve muayene geçmişi
     public async Task<IActionResult> Detay(int id)
     {
-        var hayvan = await _hayvanServisi.HayvanDetayGetirAsync(id, SahipId());
+        var sahipId = SahipId();
+        var hayvan = await _hayvanServisi.HayvanDetayGetirAsync(id, sahipId);
         if (hayvan == null)
         {
             return NotFound();
         }
 
+        ViewBag.Muayeneler = await _muayeneServisi.MuayeneGecmisiGetirAsync(id, sahipId);
         return View(hayvan);
     }
 
@@ -65,6 +70,7 @@ public class EvcilHayvanController : Controller
         return PhysicalFile(yol, _fotografServisi.IcerikTuru(hayvan.FotografAdi));
     }
 
+    [HttpGet]
     public IActionResult Ekle()
     {
         return View("Form", new EvcilHayvanFormVM());
@@ -97,6 +103,7 @@ public class EvcilHayvanController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    [HttpGet]
     public async Task<IActionResult> Duzenle(int id)
     {
         var hayvan = await _hayvanServisi.HayvanGetirAsync(id, SahipId());
@@ -164,6 +171,7 @@ public class EvcilHayvanController : Controller
     }
 
     // Silme onay sayfası; hayvan silinemiyorsa nedeni, aşı kayıtları varsa uyarı ViewBag ile gösterilir
+    [HttpGet]
     public async Task<IActionResult> Sil(int id)
     {
         var hayvan = await _hayvanServisi.HayvanGetirAsync(id, SahipId());

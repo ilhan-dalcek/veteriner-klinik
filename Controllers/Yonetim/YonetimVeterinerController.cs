@@ -44,6 +44,7 @@ public class YonetimVeterinerController : Controller
     }
 
     // Önce klinik seçilir; hizmet kutuları seçilen kliniğin hizmetlerinden oluşur
+    [HttpGet]
     public async Task<IActionResult> Ekle(int? klinikId)
     {
         await SecenekleriHazirlaAsync(klinikId);
@@ -76,6 +77,7 @@ public class YonetimVeterinerController : Controller
         return RedirectToAction(nameof(Index), new { klinikId = model.KlinikId });
     }
 
+    [HttpGet]
     public async Task<IActionResult> Duzenle(int id)
     {
         var hekim = await _veterinerServisi.VeterinerGetirAsync(id);
@@ -134,6 +136,7 @@ public class YonetimVeterinerController : Controller
     }
 
     // Silme onay sayfası; hekim silinemiyorsa nedeni ViewBag ile gösterilir
+    [HttpGet]
     public async Task<IActionResult> Sil(int id)
     {
         var hekim = await _veterinerServisi.VeterinerGetirAsync(id);
@@ -153,7 +156,7 @@ public class YonetimVeterinerController : Controller
         var engel = await _veterinerServisi.VeterinerSilAsync(id);
         if (engel != null)
         {
-            // Onay sayfası açıkken hekime randevu alınmış olabilir; sayfa nedeniyle yeniden açılır
+            // Onay sayfası açıkken hekime randevu alınmış olabilir; sayfa nedeniyle yeniden açılır, hekim silinmişse 404 döner
             return RedirectToAction(nameof(Sil), new { id });
         }
 

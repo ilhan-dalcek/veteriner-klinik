@@ -20,24 +20,7 @@
 <form method="post" class="vk-panel vk-form-genis p-3 p-sm-4">
     <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
 
-    <div class="mb-3">
-        <label asp-for="AsiAdi" class="form-label"></label>
-        <input asp-for="AsiAdi" class="form-control" placeholder="Kuduz" />
-        <span asp-validation-for="AsiAdi" class="text-danger small"></span>
-    </div>
-
-    <div class="row g-3 mb-4">
-        <div class="col-sm-6">
-            <label asp-for="YapildigiTarih" class="form-label"></label>
-            <input asp-for="YapildigiTarih" class="form-control" />
-            <span asp-validation-for="YapildigiTarih" class="text-danger small"></span>
-        </div>
-        <div class="col-sm-6">
-            <label asp-for="SonrakiDozTarihi" class="form-label"></label> <span class="text-body-secondary small">(isteğe bağlı)</span>
-            <input asp-for="SonrakiDozTarihi" class="form-control" />
-            <span asp-validation-for="SonrakiDozTarihi" class="text-danger small"></span>
-        </div>
-    </div>
+    <partial name="_AsiAlanlari" model="Model" />
 
     <div class="d-flex gap-2">
         <button type="submit" class="btn btn-primary">Kaydet</button>

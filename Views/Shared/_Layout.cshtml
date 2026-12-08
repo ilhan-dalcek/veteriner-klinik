@@ -10,8 +10,9 @@
     var kliniklerde = denetleyici == "Klinik";
     // YonetimKlinik ve YonetimHizmet de yönetim bölümüne sayılır
     var yonetimde = denetleyici != null && denetleyici.StartsWith("Yonetim", StringComparison.Ordinal);
-    // Hekimin Randevularım sayfası da hekim panelindedir ama menüde kendi bağlantısı vardır
-    var hekimRandevularinda = denetleyici == "VeterinerPanel" && islem == "Randevular";
+    // Hekimin Randevularım sayfası da hekim panelindedir ama menüde kendi bağlantısı vardır; muayene notu ve aşı sayfaları ondan açılır
+    var hekimRandevularinda = denetleyici == "VeterinerPanel"
+        && (islem == "Randevular" || islem == "MuayeneNotu" || islem == "AsiEkle");
     var hekimPanelinde = denetleyici == "VeterinerPanel" && !hekimRandevularinda;
     var favorilerde = denetleyici == "Favori";
     var hayvanlarda = denetleyici == "EvcilHayvan";

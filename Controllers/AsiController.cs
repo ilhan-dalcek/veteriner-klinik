@@ -26,6 +26,7 @@ public class AsiController : Controller
     }
 
     // Hayvanın numarası adresten gelir: Asi/Ekle?hayvanId=5
+    [HttpGet]
     public async Task<IActionResult> Ekle(int hayvanId)
     {
         var hayvan = await _hayvanServisi.HayvanGetirAsync(hayvanId, SahipId());
@@ -65,6 +66,7 @@ public class AsiController : Controller
         return RedirectToAction("Detay", "EvcilHayvan", new { id = hayvan.Id });
     }
 
+    [HttpGet]
     public async Task<IActionResult> Duzenle(int id)
     {
         var asi = await _asiServisi.SahipKaydiGetirAsync(id, SahipId());

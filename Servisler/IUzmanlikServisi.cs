@@ -18,6 +18,6 @@ public interface IUzmanlikServisi
     // Uzmanlık hekimlerde kullanılıyorsa silme onayında gösterilecek uyarı, kullanılmıyorsa null
     Task<string?> SilmeUyarisiAsync(int id);
 
-    // Silmeyi engelleyen kayıt yoktur; hekimlerle bağlantıları da birlikte silinir
-    Task UzmanlikSilAsync(int id);
+    // Silmeyi engelleyen kayıt yoktur, hekimlerle bağlantıları da birlikte silinir; uzmanlık bulunamazsa false döner
+    Task<bool> UzmanlikSilAsync(int id);
 }

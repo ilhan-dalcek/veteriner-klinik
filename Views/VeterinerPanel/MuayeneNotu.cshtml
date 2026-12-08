@@ -1,0 +1,41 @@
+﻿@model MuayeneFormVM
+@{
+    ViewData["Title"] = "Muayene notu";
+    // Randevu controller'dan ViewBag ile gelir, formdan alınmaz
+    var randevu = (Randevu)ViewBag.Randevu;
+}
+
+<h1 class="h3 mb-1">Muayene notu</h1>
+<p class="text-body-secondary mb-3">@randevu.EvcilHayvan?.Ad, @randevu.Hizmet?.Ad, @randevu.BaslangicZamani.ToString("d MMMM yyyy dddd HH.mm")</p>
+
+@* Form, sayfanın açıldığı adrese gönderilir: MuayeneNotu/12 *@
+<form method="post" class="vk-panel vk-form-genis p-3 p-sm-4">
+    <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+
+    <div class="mb-3">
+        <label asp-for="Sikayet" class="form-label"></label>
+        <textarea asp-for="Sikayet" class="form-control" rows="2"></textarea>
+        <span asp-validation-for="Sikayet" class="text-danger small"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Tani" class="form-label"></label>
+        <textarea asp-for="Tani" class="form-control" rows="2"></textarea>
+        <span asp-validation-for="Tani" class="text-danger small"></span>
+    </div>
+
+    <div class="mb-4">
+        <label asp-for="Tedavi" class="form-label"></label>
+        <textarea asp-for="Tedavi" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Tedavi" class="text-danger small"></span>
+    </div>
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Kaydet</button>
+        <a class="btn btn-outline-primary" asp-action="Randevular" asp-route-suzgec="@RandevuSuzgeci.Tumu">Vazgeç</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
