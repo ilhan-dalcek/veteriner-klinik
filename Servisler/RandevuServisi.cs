@@ -52,6 +52,16 @@ public class RandevuServisi : IRandevuServisi
             .ToListAsync();
     }
 
+    public async Task<Randevu?> UyeninRandevusunuGetirAsync(int id, string sahipId)
+    {
+        return await UyeninRandevulari(sahipId)
+            .AsNoTracking()
+            .Include(randevu => randevu.EvcilHayvan)
+            .Include(randevu => randevu.Veteriner)
+            .Include(randevu => randevu.Hizmet)
+            .FirstOrDefaultAsync(randevu => randevu.Id == id);
+    }
+
     public async Task<Randevu?> BekleyenRandevuGetirAsync(int id, string sahipId)
     {
         return await BekleyenRandevular(sahipId)

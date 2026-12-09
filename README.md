@@ -122,6 +122,74 @@ erDiagram
 - Randevusu olan hayvan, hekim ve hizmet silinemez (`DeleteBehavior.Restrict`). Bir kliniğin çalışma saatleri ve bir hekimin müsaitlik saatleri, kliniği ya da hekimi silinince birlikte silinir.
 - Bir kliniğin her gün için tek çalışma saati satırı, her randevunun da en fazla bir muayene notu olur (benzersiz indeks).
 
+## REST API
+
+API controller'ları (`Controllers/Api`) HTML yerine JSON döndürür ve entity yerine DTO (`Dtos/`) kullanır. İş kuralları web sayfalarıyla aynı servislerdedir; örneğin randevu kuralları web formu ve API için tek bir `RandevuServisi` metodunda yazılıdır. API, tarayıcının giriş çereziyle çalışır: giriş yapılmamışsa 401, rol yetmiyorsa 403 döner, giriş sayfasına yönlendirmez.
+
+| Metot | Adres | Ne yapar | Kim | Durum kodları |
+|---|---|---|---|---|
+| GET | `/api/raporlar/hizmetler?klinikId=1&baslangic=2026-12-01&bitis=2026-12-31` | Hizmete göre randevu sayısı ve ciro. Süzgeçlerin üçü de isteğe bağlıdır. LINQ: `Where`, `GroupBy`, `Count`, `Sum` | Admin | 200, 400, 401, 403, 404 |
+| POST | `/api/randevular` | Gövdedeki JSON'dan "Bekliyor" durumunda randevu oluşturur | Üye | 201, 400, 401, 403, 404 |
+| GET | `/api/randevular/{id}` | Üyenin kendi randevusu; 201 cevabındaki adres burayı gösterir | Üye | 200, 401, 403, 404 |
+
+- Raporda reddedilen ve iptal edilen randevular sayılmaz; ciro yalnızca tamamlanan randevuların ücretinden hesaplanır.
+- Yönetim panelindeki **Hizmet raporu** sayfası rapor API'sini JavaScript `fetch` ile çağırır ve gelen satırları tabloya yazar (`wwwroot/js/rapor.js`).
+- Randevu API'si yalnızca JSON gövde kabul eder; form olarak gönderilen istek 415 alır. Başka bir üyenin hayvanı ya da randevusu 404 döner.
+- `baslangicZamani` yerel saattir: `2026-12-10T10:00`.
+
+### Örnek istek ve cevaplar
+
+Rapor, 1 numaralı klinik, aralık ayı:
+
+```http
+GET /api/raporlar/hizmetler?klinikId=1&baslangic=2026-12-01&bitis=2026-12-31
+
+200 OK
+[
+  { "hizmetAdi": "Genel muayene", "randevuSayisi": 4, "ciro": 2501.50 },
+  { "hizmetAdi": "Kontrol Muayenesi", "randevuSayisi": 1, "ciro": 0.00 }
+]
+```
+
+Bitiş tarihi başlangıçtan önce ya da klinik yok:
+
+```http
+GET /api/raporlar/hizmetler?baslangic=2026-12-31&bitis=2026-12-01
+
+400 Bad Request
+{ "hata": "Bitiş tarihi başlangıçtan önce olamaz." }
+
+GET /api/raporlar/hizmetler?klinikId=999
+
+404 Not Found
+{ "hata": "Seçilen klinik bulunamadı." }
+```
+
+Randevu oluşturma:
+
+```http
+POST /api/randevular
+Content-Type: application/json
+
+{ "evcilHayvanId": 7, "veterinerId": 2, "hizmetId": 1, "baslangicZamani": "2026-12-10T10:00" }
+
+201 Created
+Location: /api/randevular/41
+{ "id": 41, "durum": "Bekliyor", "baslangic": "2026-12-10T10:00:00", "sureDakika": 30, "ucret": 1250.75, "hayvan": "Pamuk", "hekim": "Ayşe Kaya", "hizmet": "Genel muayene" }
+```
+
+Aynı hekime çakışan saat ya da hekimin müsait olmadığı saat:
+
+```http
+POST /api/randevular
+Content-Type: application/json
+
+{ "evcilHayvanId": 7, "veterinerId": 2, "hizmetId": 1, "baslangicZamani": "2026-12-10T10:15" }
+
+400 Bad Request
+{ "hata": "Bu saat, hekimin 10.00–10.30 arasındaki randevusuyla çakışıyor." }
+```
+
 ## Durum
 
 Proje geliştirme aşamasında. Bu dosya proje ilerledikçe güncellenecek.

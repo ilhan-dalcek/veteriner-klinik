@@ -16,6 +16,9 @@ public interface IRandevuServisi
     // Üyenin randevuları hayvan, hekim, hizmet ve klinikle birlikte; en yeni tarihli en üstte
     Task<List<Randevu>> RandevulariListeleAsync(string sahipId);
 
+    // Üyenin tek randevusu hayvan, hekim ve hizmetle birlikte (randevu API'si için); başka üyenin randevusuysa null
+    Task<Randevu?> UyeninRandevusunuGetirAsync(int id, string sahipId);
+
     // Üyenin Bekliyor durumundaki, saati gelmemiş randevusu; yoksa null
     Task<Randevu?> BekleyenRandevuGetirAsync(int id, string sahipId);
 

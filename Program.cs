@@ -20,6 +20,8 @@ builder.Services.AddControllersWithViews(secenekler =>
     // Listede olmayan bir seçenek gönderildiğinde (ör. tanımsız gün numarası) bu mesaj çıkar
     mesajlar.SetValueIsInvalidAccessor(deger => $"\"{deger}\" geçerli bir değer değil.");
     mesajlar.SetValueMustNotBeNullAccessor(deger => "Bu alan boş bırakılamaz.");
+    // Adresten gelen bir değer çevrilemediğinde (ör. rapor API'sinde ?baslangic=abc)
+    mesajlar.SetNonPropertyAttemptedValueIsInvalidAccessor(deger => $"\"{deger}\" geçerli bir değer değil.");
 });
 
 // Veritabanı bağlamı; bağlantı dizesi appsettings.json'daki VeriTabani'dan okunur
@@ -68,6 +70,7 @@ builder.Services.AddScoped<IFotografServisi, FotografServisi>();
 builder.Services.AddScoped<IAsiServisi, AsiServisi>();
 builder.Services.AddScoped<IRandevuServisi, RandevuServisi>();
 builder.Services.AddScoped<IMuayeneServisi, MuayeneServisi>();
+builder.Services.AddScoped<IRaporServisi, RaporServisi>();
 
 // Session: favori hekimler sunucunun belleğinde durur; tarayıcıda yalnızca anahtarı taşıyan çerez olur
 builder.Services.AddDistributedMemoryCache();

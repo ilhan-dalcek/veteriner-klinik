@@ -1,0 +1,49 @@
+﻿@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Hizmet raporu";
+    var klinikler = (SelectList)ViewBag.Klinikler;
+    var baslangic = (DateOnly)ViewBag.Baslangic;
+    var bitis = (DateOnly)ViewBag.Bitis;
+}
+
+<h1 class="h3 mb-1">Hizmet raporu</h1>
+<p class="text-body-secondary mb-3">Hizmete göre randevu sayısı ve ciro. Reddedilen ve iptal edilen randevular sayılmaz; ciro tamamlanan randevuların ücretinden hesaplanır.</p>
+
+@* Form sunucuya gönderilmez. rapor.js süzgeçleri data-api-adresi'ndeki rapor API'sine gönderir ve gelen satırları tabloya yazar.
+   Alanların adları API'nin parametre adlarıyla aynıdır: klinikId, baslangic, bitis. *@
+<form id="raporFormu" class="d-flex flex-wrap align-items-end gap-2 mb-3" data-api-adresi="@Url.Action("Hizmetler", "Raporlar")">
+    <div>
+        <label for="klinikId" class="form-label small mb-1">Klinik</label>
+        <select id="klinikId" name="klinikId" class="form-select" asp-items="klinikler">
+            <option value="">Tüm klinikler</option>
+        </select>
+    </div>
+    <div>
+        <label for="baslangic" class="form-label small mb-1">Başlangıç</label>
+        <input type="date" id="baslangic" name="baslangic" class="form-control" value="@baslangic.ToString("yyyy-MM-dd")" />
+    </div>
+    <div>
+        <label for="bitis" class="form-label small mb-1">Bitiş</label>
+        <input type="date" id="bitis" name="bitis" class="form-control" value="@bitis.ToString("yyyy-MM-dd")" />
+    </div>
+    <button type="submit" class="btn btn-outline-primary">Göster</button>
+</form>
+
+<p id="raporMesaji" class="text-body-secondary" role="status"></p>
+
+<div class="table-responsive vk-form-genis">
+    <table id="raporTablosu" class="table align-middle vk-tablo">
+        <thead>
+            <tr>
+                <th scope="col">Hizmet</th>
+                <th scope="col" class="text-end">Randevu</th>
+                <th scope="col" class="text-end">Ciro</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+</div>
+
+@section Scripts {
+    <script src="~/js/rapor.js" asp-append-version="true"></script>
+}
