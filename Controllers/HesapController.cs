@@ -3,20 +3,24 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using VeterinerKlinik.Kimlik;
 using VeterinerKlinik.Models;
+using VeterinerKlinik.Servisler;
 using VeterinerKlinik.ViewModels;
 
 namespace VeterinerKlinik.Controllers;
 
-// Üye olma, giriş, çıkış ve şifre değiştirme işlemleri
+// Üye olma, giriş, çıkış, şifre değiştirme ve üyenin MCP anahtarı
 public class HesapController : Controller
 {
     private readonly UserManager<Kullanici> _kullaniciYoneticisi;
     private readonly SignInManager<Kullanici> _girisYoneticisi;
+    private readonly IMcpAnahtarServisi _mcpAnahtarServisi;
 
-    public HesapController(UserManager<Kullanici> kullaniciYoneticisi, SignInManager<Kullanici> girisYoneticisi)
+    public HesapController(UserManager<Kullanici> kullaniciYoneticisi, SignInManager<Kullanici> girisYoneticisi,
+        IMcpAnahtarServisi mcpAnahtarServisi)
     {
         _kullaniciYoneticisi = kullaniciYoneticisi;
         _girisYoneticisi = girisYoneticisi;
+        _mcpAnahtarServisi = mcpAnahtarServisi;
     }
 
     [HttpGet]
@@ -175,9 +179,46 @@ public class HesapController : Controller
         return RedirectToAction("Index", "Home");
     }
 
+    // Üye, yapay zekâ asistanını uygulamaya bağlamak için kişisel anahtarını buradan alır
+    [Authorize(Roles = Roller.Uye)]
+    [HttpGet]
+    public async Task<IActionResult> McpAnahtari()
+    {
+        var model = new McpAnahtariVM
+        {
+            AnahtarVar = await _mcpAnahtarServisi.AnahtarVarMiAsync(KullaniciId()),
+            // Anahtar yalnızca oluşturulduktan hemen sonraki açılışta gelir; sayfa yenilenince görünmez
+            YeniAnahtar = TempData["YeniAnahtar"] as string,
+            McpAdresi = $"{Request.Scheme}://{Request.Host}/mcp"
+        };
+        return View(model);
+    }
+
+    [Authorize(Roles = Roller.Uye)]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> McpAnahtariOlustur()
+    {
+        var anahtar = await _mcpAnahtarServisi.YeniAnahtarOlusturAsync(KullaniciId());
+        if (anahtar == null)
+        {
+            return NotFound();
+        }
+
+        // Anahtar yönlendirmeden sonraki sayfada bir kez gösterilir; veritabanında yalnızca özeti kalır
+        TempData["YeniAnahtar"] = anahtar;
+        return RedirectToAction(nameof(McpAnahtari));
+    }
+
     [HttpGet]
     public IActionResult ErisimEngellendi()
     {
         return View();
+    }
+
+    // Kullanıcının Id'si giriş çerezinden okunur, formdan alınmaz
+    private string KullaniciId()
+    {
+        return _kullaniciYoneticisi.GetUserId(User) ?? string.Empty;
     }
 }

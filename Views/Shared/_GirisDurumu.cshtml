@@ -2,7 +2,7 @@
 <ul class="navbar-nav align-items-lg-center">
     @if (User.Identity?.IsAuthenticated == true)
     {
-        @* Ad soyada tıklanınca hesap menüsü açılır: şifre değiştirme ve çıkış *@
+        @* Ad soyada tıklanınca hesap menüsü açılır: şifre değiştirme, üyeye MCP anahtarı ve çıkış *@
         <li class="nav-item dropdown">
             <button class="nav-link btn btn-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                 <i class="bi bi-person-circle me-1" aria-hidden="true"></i>@(User.FindFirst("AdSoyad")?.Value)
@@ -11,6 +11,12 @@
                 <li>
                     <a class="dropdown-item" asp-controller="Hesap" asp-action="SifreDegistir"><i class="bi bi-key me-2" aria-hidden="true"></i>Şifremi değiştir</a>
                 </li>
+                @if (User.IsInRole(Roller.Uye))
+                {
+                    <li>
+                        <a class="dropdown-item" asp-controller="Hesap" asp-action="McpAnahtari"><i class="bi bi-plug me-2" aria-hidden="true"></i>MCP anahtarım</a>
+                    </li>
+                }
                 <li><hr class="dropdown-divider" /></li>
                 <li>
                     @* Çıkış bağlantıyla değil POST formuyla yapılır; başka bir site kullanıcıyı habersiz çıkaramaz *@

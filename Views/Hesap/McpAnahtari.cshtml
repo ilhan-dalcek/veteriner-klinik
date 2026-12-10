@@ -1,0 +1,39 @@
+﻿@model McpAnahtariVM
+@{
+    ViewData["Title"] = "MCP anahtarım";
+}
+
+<h1 class="h3 mb-3">MCP anahtarım</h1>
+
+<div class="vk-panel vk-form-genis p-3 p-sm-4">
+    <p>MCP destekleyen bir yapay zekâ asistanı bu anahtarla uygulamaya sizin adınıza bağlanır.</p>
+
+    @if (Model.YeniAnahtar != null)
+    {
+        <div class="alert alert-success" role="status">
+            <p class="mb-2">
+                <i class="bi bi-check-circle me-1" aria-hidden="true"></i>Yeni anahtarınız oluşturuldu. Bu anahtar yalnızca şimdi gösterilir; kopyalayıp asistanınızın ayarına ekleyin.
+            </p>
+            <code class="d-block text-break user-select-all">@Model.YeniAnahtar</code>
+        </div>
+    }
+
+    <dl class="row">
+        <dt class="col-sm-3">Adres</dt>
+        <dd class="col-sm-9"><code>@Model.McpAdresi</code></dd>
+        <dt class="col-sm-3">Başlık</dt>
+        <dd class="col-sm-9"><code>Authorization: Bearer &lt;anahtar&gt;</code></dd>
+        <dt class="col-sm-3">Durum</dt>
+        <dd class="col-sm-9">@(Model.AnahtarVar ? "Bir anahtarınız var." : "Henüz bir anahtarınız yok.")</dd>
+    </dl>
+
+    <p class="small text-body-secondary">
+        Anahtar yalnızca MCP adresini açar; sayfalara ve REST API'ye anahtarla girilemez.
+        Yeni anahtar oluşturduğunuzda eskisi hemen geçersiz olur.
+    </p>
+
+    @* Anahtar POST formuyla üretilir; başka bir site üyenin anahtarını habersiz değiştiremez *@
+    <form asp-action="McpAnahtariOlustur" method="post">
+        <button type="submit" class="btn btn-primary">@(Model.AnahtarVar ? "Yeni anahtar oluştur" : "Anahtar oluştur")</button>
+    </form>
+</div>

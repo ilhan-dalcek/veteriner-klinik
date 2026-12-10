@@ -71,6 +71,7 @@ builder.Services.AddScoped<IAsiServisi, AsiServisi>();
 builder.Services.AddScoped<IRandevuServisi, RandevuServisi>();
 builder.Services.AddScoped<IMuayeneServisi, MuayeneServisi>();
 builder.Services.AddScoped<IRaporServisi, RaporServisi>();
+builder.Services.AddScoped<IMcpAnahtarServisi, McpAnahtarServisi>();
 
 // Session: favori hekimler sunucunun belleğinde durur; tarayıcıda yalnızca anahtarı taşıyan çerez olur
 builder.Services.AddDistributedMemoryCache();
@@ -79,6 +80,10 @@ builder.Services.AddSession(secenekler =>
     // 20 dakika istek gelmezse session'daki bilgiler silinir
     secenekler.IdleTimeout = TimeSpan.FromMinutes(20);
 });
+
+// MCP sunucusu: yapay zekâ asistanı uygulamanın işlevlerini /mcp adresinden araç olarak çağırır
+builder.Services.AddMcpServer()
+    .WithHttpTransport();
 
 var app = builder.Build();
 
@@ -124,6 +129,9 @@ app.UseAuthorization();
 // Session'ı okuyan her şey (controller'lar, view'lar) bu satırdan sonra çalışır
 app.UseSession();
 
+// /mcp isteklerinde kimliği giriş çerezi değil kişisel anahtar belirler; bu yüzden UseAuthentication'dan sonra gelir
+app.UseMiddleware<McpAnahtarDenetimi>();
+
 app.MapStaticAssets();
 
 // id yalnızca sayı olabilir; /EvcilHayvan/Detay/abc gibi bir adres hiçbir action'a eşleşmez ve 404 döner
@@ -132,5 +140,7 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id:int?}")
     .WithStaticAssets();
 
+// MCP sunucusunun adresi; buraya yalnızca McpAnahtarDenetimi'nden geçen istekler ulaşır
+app.MapMcp("/mcp");
 
 app.Run();
