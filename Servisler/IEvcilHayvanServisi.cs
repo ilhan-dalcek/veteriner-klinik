@@ -15,6 +15,9 @@ public interface IEvcilHayvanServisi
     // Detay sayfası için hayvan, aşı kayıtlarıyla birlikte; yoksa ya da bu üyenin değilse null
     Task<EvcilHayvan?> HayvanDetayGetirAsync(int id, string sahipId);
 
+    // MCP araçları için üyenin bu adlı hayvanları, aşı kayıtlarıyla; aynı adda birden çok hayvan olabilir
+    Task<List<EvcilHayvan>> AdlaHayvanlariGetirAsync(string ad, string sahipId);
+
     Task HayvanEkleAsync(EvcilHayvan hayvan);
 
     // Ad, tür, ırk, doğum tarihi, kilo ve yeni yüklendiyse fotoğraf adını günceller; hayvan bu üyenin değilse false döner

@@ -15,6 +15,9 @@ public interface IKlinikServisi
     // Çalışma saatleri, hizmetleri ve hekimleriyle tek klinik; bulunamazsa null
     Task<Klinik?> KlinikGetirAsync(int id);
 
+    // MCP aracı için klinikler, hizmetleri ve her hizmeti veren hekimlerle; ad verilirse adında o geçen klinikler
+    Task<List<Klinik>> HizmetleriyleListeleAsync(string? klinikAdi);
+
     Task<string?> KlinikEkleAsync(Klinik klinik);
 
     // Ad, adres, telefon ve çalışma saatlerini günceller.

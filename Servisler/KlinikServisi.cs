@@ -51,6 +51,25 @@ public class KlinikServisi : IKlinikServisi
             .FirstOrDefaultAsync(klinik => klinik.Id == id);
     }
 
+    public async Task<List<Klinik>> HizmetleriyleListeleAsync(string? klinikAdi)
+    {
+        IQueryable<Klinik> sorgu = _veriTabani.Klinikler
+            .AsNoTracking()
+            .Include(klinik => klinik.Hizmetler.OrderBy(hizmet => hizmet.Ad))
+                .ThenInclude(hizmet => hizmet.Veterinerler.OrderBy(hekim => hekim.Ad).ThenBy(hekim => hekim.Soyad));
+
+        // Ad verildiyse süzülür: "Serdivan" yazınca "VetKlinik Serdivan" bulunur
+        if (!string.IsNullOrWhiteSpace(klinikAdi))
+        {
+            var aranan = klinikAdi.Trim();
+            sorgu = sorgu.Where(klinik => klinik.Ad.Contains(aranan));
+        }
+
+        return await sorgu
+            .OrderBy(klinik => klinik.Ad)
+            .ToListAsync();
+    }
+
     public async Task<string?> KlinikEkleAsync(Klinik klinik)
     {
         if (await AdKullaniliyorMuAsync(klinik.Ad, klinik.Id))

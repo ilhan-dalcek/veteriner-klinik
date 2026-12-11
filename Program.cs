@@ -1,9 +1,14 @@
 using System.Globalization;
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using System.Text.Unicode;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
+using ModelContextProtocol;
 using VeterinerKlinik.AraKatmanlar;
 using VeterinerKlinik.Kimlik;
+using VeterinerKlinik.Mcp;
 using VeterinerKlinik.Models;
 using VeterinerKlinik.Servisler;
 using VeterinerKlinik.Veri;
@@ -58,7 +63,7 @@ builder.Services.ConfigureApplicationCookie(secenekler =>
     secenekler.ReturnUrlParameter = "donusAdresi";
 });
 
-// Servisler: iş kuralları burada; controller'lar ve ileride API ile MCP aynı servisleri kullanır
+// Servisler: iş kuralları burada; sayfalar, REST API ve MCP araçları aynı servisleri kullanır
 builder.Services.AddScoped<IKlinikServisi, KlinikServisi>();
 builder.Services.AddScoped<IHizmetServisi, HizmetServisi>();
 builder.Services.AddScoped<IUzmanlikServisi, UzmanlikServisi>();
@@ -81,9 +86,15 @@ builder.Services.AddSession(secenekler =>
     secenekler.IdleTimeout = TimeSpan.FromMinutes(20);
 });
 
-// MCP sunucusu: yapay zekâ asistanı uygulamanın işlevlerini /mcp adresinden araç olarak çağırır
+// MCP sunucusu: yapay zekâ asistanı uygulamanın işlevlerini /mcp adresinden araç olarak çağırır.
+// Araç sonuçlarında Türkçe harfler kaçış dizisine çevrilmeden olduğu gibi yazılır.
+var mcpJsonAyarlari = new JsonSerializerOptions(McpJsonUtilities.DefaultOptions)
+{
+    Encoder = JavaScriptEncoder.Create(UnicodeRanges.All)
+};
 builder.Services.AddMcpServer()
-    .WithHttpTransport();
+    .WithHttpTransport()
+    .WithTools<McpAraclari>(mcpJsonAyarlari);
 
 var app = builder.Build();
 
@@ -142,5 +153,8 @@ app.MapControllerRoute(
 
 // MCP sunucusunun adresi; buraya yalnızca McpAnahtarDenetimi'nden geçen istekler ulaşır
 app.MapMcp("/mcp");
+// Sunucu oturumsuz çalışır, GET ile bildirim akışı açmaz; MCP kuralı bu durumda 405 ister.
+// Yazılmasaydı geliştirme ortamında statik dosyaların yedek adresi 404 döndürürdü.
+app.MapGet("/mcp", () => Results.StatusCode(StatusCodes.Status405MethodNotAllowed));
 
 app.Run();

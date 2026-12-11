@@ -77,6 +77,7 @@ erDiagram
         string Email
         string Ad
         string Soyad
+        string McpAnahtarOzeti "MCP anahtarının SHA-256 özeti"
     }
     EvcilHayvan {
         int Id PK
@@ -189,6 +190,66 @@ Content-Type: application/json
 400 Bad Request
 { "hata": "Bu saat, hekimin 10.00–10.30 arasındaki randevusuyla çakışıyor." }
 ```
+
+## MCP sunucusu
+
+Uygulama `/mcp` adresinde bir MCP (Model Context Protocol) sunucusu çalıştırır; bunun için resmî `ModelContextProtocol.AspNetCore` paketi kullanılır. MCP destekleyen bir yapay zekâ asistanı bu adrese bağlanır, araç listesini görür ve soruya göre bir aracı çağırır. Araçlar (`Mcp/McpAraclari.cs`) iş kuralı içermez; web sayfaları ve REST API'nin kullandığı servisleri çağırır ve sonucu DTO olarak döndürür.
+
+### Kişisel anahtar
+
+1. Üye, hesap menüsündeki **MCP anahtarım** sayfasında anahtar oluşturur. Anahtar yalnızca bir kez gösterilir; veritabanında anahtarın kendisi değil SHA-256 özeti tutulur. Yeni anahtar oluşturulunca eskisi geçersiz olur.
+2. Asistan her isteği `Authorization: Bearer <anahtar>` başlığıyla gönderir.
+3. `McpAnahtarDenetimi` ara katmanı (`AraKatmanlar/`) anahtarın özetini veritabanında arar. Bulursa istek o üye adına çalışır, bulamazsa 401 döner. Anahtar yalnızca `/mcp` adresini açar; sayfalar ve REST API anahtarla açılmaz.
+4. Araçlar üyenin kimliğini bu istekten alır ve yalnızca onun hayvanlarına bakar. Başka bir üyenin hayvanı adıyla sorulsa da bulunamaz.
+
+### Araçlar
+
+| Araç | Parametreler | Ne yapar |
+|---|---|---|
+| `klinik_hizmetleri` | `klinikAdi` (isteğe bağlı) | Klinikleri, hizmetlerini (numara, süre, ücret) ve her hizmeti veren hekimleri numaralarıyla listeler. Asistan `hizmetId` ve `veterinerId` değerlerini buradan öğrenir. |
+| `asi_takvimi` | `hayvanAdi` | Üyenin bu adlı hayvanının yapılan ve yaklaşan aşılarını döndürür. Aynı adda birden çok hayvan varsa hepsi türü ve doğum tarihiyle döner. |
+| `randevu_olustur` | `hayvanAdi`, `hizmetId`, `veterinerId`, `baslangic` | "Bekliyor" durumunda randevu oluşturur (veri yazan araç). Kurallar web formundaki ve REST API'deki aynı `RandevuServisi` metodunda denenir; saat uygun değilse neden yazar. |
+
+Kural tutmazsa araç hata sonucu döner ve mesajda nedeni yazar; asistan bunu kullanıcıya iletir.
+
+Örnek: `asi_takvimi`, `{ "hayvanAdi": "Pamuk" }`
+
+```json
+[
+  {
+    "hayvan": "Pamuk",
+    "tur": "Kedi",
+    "dogumTarihi": "2023-03-12",
+    "yapilanAsilar": [
+      { "asiAdi": "İç parazit", "yapildigiTarih": "2026-10-01", "sonrakiDozTarihi": null, "kaynak": "SahipBeyani" },
+      { "asiAdi": "Kuduz", "yapildigiTarih": "2026-02-10", "sonrakiDozTarihi": "2027-02-10", "kaynak": "SahipBeyani" },
+      { "asiAdi": "Karma aşı", "yapildigiTarih": "2025-12-20", "sonrakiDozTarihi": "2026-12-20", "kaynak": "Klinik" }
+    ],
+    "yaklasanAsilar": [
+      { "asiAdi": "Karma aşı", "yapildigiTarih": "2025-12-20", "sonrakiDozTarihi": "2026-12-20", "kaynak": "Klinik" },
+      { "asiAdi": "Kuduz", "yapildigiTarih": "2026-02-10", "sonrakiDozTarihi": "2027-02-10", "kaynak": "SahipBeyani" }
+    ]
+  }
+]
+```
+
+Örnek: `randevu_olustur`, hekimin dolu saatine:
+
+```text
+{ "hayvanAdi": "Karabaş", "hizmetId": 1, "veterinerId": 1, "baslangic": "2026-12-14T10:15" }
+
+Hata: Bu saat, hekimin 10.00–10.30 arasındaki randevusuyla çakışıyor.
+```
+
+### MCP Inspector ile deneme
+
+1. Uygulama Visual Studio'da `http` profiliyle çalıştırılır (`http://localhost:5174`).
+2. Üye girişi yapılır ve **MCP anahtarım** sayfasından anahtar alınır.
+3. `npx @modelcontextprotocol/inspector` komutu Inspector'ı tarayıcıda açar.
+4. **Add Servers** ile bağlantı türü **Streamable HTTP**, adres `http://localhost:5174/mcp` olan bir sunucu eklenir. Sunucunun **Settings** penceresinde başlık olarak `Authorization` ve değeri `Bearer <anahtar>` yazılır, ardından bağlanılır.
+5. Araç listesinde üç araç görünür; biri seçilip parametreleri yazılarak çalıştırılır.
+
+![MCP Inspector'da asi_takvimi aracının çağrılması](ekran-goruntuleri/mcp-inspector.jpg)
 
 ## Durum
 

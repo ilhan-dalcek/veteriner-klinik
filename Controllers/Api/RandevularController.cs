@@ -39,7 +39,7 @@ public class RandevularController : ControllerBase
             return NotFound(new { hata = "Randevu bulunamadı." });
         }
 
-        return Ok(DtoOlustur(randevu));
+        return Ok(RandevuDto.Olustur(randevu));
     }
 
     // POST /api/randevular: gövdedeki JSON'dan Bekliyor durumunda randevu oluşturur
@@ -70,28 +70,12 @@ public class RandevularController : ControllerBase
             return NotFound(new { hata = "Randevu bulunamadı." });
         }
 
-        return CreatedAtAction(nameof(Getir), new { id = kayit.Id }, DtoOlustur(kayit));
+        return CreatedAtAction(nameof(Getir), new { id = kayit.Id }, RandevuDto.Olustur(kayit));
     }
 
     // Giriş yapan üyenin numarası; [Authorize] olduğu için boş gelmez
     private string SahipId()
     {
         return _kullaniciYoneticisi.GetUserId(User) ?? string.Empty;
-    }
-
-    // Entity'den yalnızca gösterilecek alanlar alınır
-    private static RandevuDto DtoOlustur(Randevu randevu)
-    {
-        return new RandevuDto
-        {
-            Id = randevu.Id,
-            Durum = randevu.Durum.ToString(),
-            Baslangic = randevu.BaslangicZamani,
-            SureDakika = randevu.SureDakika,
-            Ucret = randevu.Ucret,
-            Hayvan = randevu.EvcilHayvan?.Ad ?? string.Empty,
-            Hekim = $"{randevu.Veteriner?.Ad} {randevu.Veteriner?.Soyad}",
-            Hizmet = randevu.Hizmet?.Ad ?? string.Empty
-        };
     }
 }
