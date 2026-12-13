@@ -24,6 +24,23 @@ Uygulama bazı işlevlerini bir MCP (Model Context Protocol) sunucusu üzerinden
 
 Bir üye, adres çubuğundaki numarayı değiştirerek başka bir üyenin hayvanını ya da randevusunu açamaz. Kayıt her zaman giriş yapan hesapla birlikte aranır ve bulunamazsa 404 döner. Hekim de yalnızca kendi randevularını görür.
 
+## Temel varlıklar ve işlemler
+
+| Varlık | Ekleme | Listeleme | Düzenleme | Silme | Kim |
+|---|---|---|---|---|---|
+| Klinik (çalışma saatleriyle) | Var | Var | Var | Var | Admin |
+| Hizmet | Var | Var | Var | Var | Admin |
+| Veteriner (giriş hesabıyla) | Var | Var | Var | Var | Admin |
+| Uzmanlık alanı | Var | Var | Var | Var | Admin |
+| Evcil hayvan | Var | Var | Var | Var | Üye, kendi hayvanları |
+| Aşı kaydı | Var | Var | Var | Var | Üye, kendi girdiği kayıtlar. Hekim de ekler. |
+| Randevu | Var | Var | Var | Var | Üye alır, değiştirir ve iptal eder. Admin siler. |
+
+- Klinikler, hizmetler ve hekimler ziyaretçiye de listelenir.
+- Randevu yalnızca "Bekliyor" durumundayken ve saati gelmeden değiştirilir. Üye randevuyu silmez, iptal eder. Kayıt "İptal edildi" olarak kalır.
+- Hekimin müsaitlik saatlerini hekimin kendisi ve admin ekleyip siler. Muayene notunu hekim girer ve günceller, üye hayvan sayfasında görür.
+- Başka kayıtlarda kullanılan bir kayıt silinemiyorsa nedeni silme onay sayfasında yazar. Örneğin randevusu olan bir hizmet silinmez.
+
 ## Kullanılan teknolojiler
 
 - ASP.NET Core MVC (.NET 10), C#
@@ -31,6 +48,38 @@ Bir üye, adres çubuğundaki numarayı değiştirerek başka bir üyenin hayvan
 - ASP.NET Core Identity (roller, giriş çerezi, hesap kilitleme)
 - ModelContextProtocol.AspNetCore (MCP sunucusu)
 - Bootstrap 5, Bootstrap Icons, HTML5, CSS3, JavaScript, jQuery Validation
+
+## Mimari
+
+Uygulamaya üç yoldan ulaşılır: web sayfaları, REST API ve MCP sunucusu. Üçü de aynı servisleri kullanır, iş kuralları tek yerde yazılıdır. Örneğin randevu web formundan, API'den ya da MCP aracından alınsa da kurallar `RandevuServisi` içindeki aynı metotta denenir.
+
+```mermaid
+flowchart TD
+    Tarayici["Tarayıcı<br>Razor sayfaları"] --> Sayfalar["Controllers"]
+    RaporJs["rapor.js<br>fetch"] --> Api["Controllers/Api"]
+    Istemci["MCP istemcisi<br>asistan ya da Inspector"] --> Denetim["McpAnahtarDenetimi"]
+    Denetim --> Araclar["Mcp/McpAraclari"]
+    Sayfalar --> Servisler["Servisler"]
+    Api --> Servisler
+    Araclar --> Servisler
+    Servisler --> VeriTabani["Veri/VeriTabani<br>EF Core"]
+    VeriTabani --> Sql[("SQL Server LocalDB")]
+```
+
+| Klasör | İçinde |
+|---|---|
+| `Controllers` | Sayfaların controller'ları. Yönetim paneli `Controllers/Yonetim`, REST API `Controllers/Api` altında. |
+| `Mcp` | MCP araçları |
+| `Servisler` | İş kuralları ve veritabanı işlemleri. Her servisin bir arayüzü var. |
+| `Models` | Veritabanı tabloları |
+| `ViewModels` | Formların modelleri ve doğrulama kuralları |
+| `Dtos` | API'nin ve MCP araçlarının döndürdüğü nesneler |
+| `Veri` | Veritabanı bağlamı, migration'lar ve başlangıç verisi |
+| `AraKatmanlar` | `/mcp` isteklerinde anahtarı denetleyen ara katman |
+| `Dogrulama` | Projeye özel doğrulama öznitelikleri |
+| `TagHelpers`, `ViewComponents` | `<durum-rozeti>` ve hekimin onay bekleyen randevu sayısı |
+| `Kimlik` | Rol adları ve Identity'nin Türkçe hata mesajları |
+| `Yardimcilar` | Saat listesi, hafta günleri, Session ve yaş hesabı yardımcıları |
 
 ## Kurulum ve çalıştırma
 
@@ -190,6 +239,47 @@ erDiagram
 - Randevusu olan hayvan, hekim ve hizmet silinemez (`DeleteBehavior.Restrict`). Bir kliniğin çalışma saatleri ve bir hekimin müsaitlik saatleri, kliniği ya da hekimi silinince birlikte silinir.
 - Bir kliniğin her gün için tek çalışma saati satırı, her randevunun da en fazla bir muayene notu olur (benzersiz indeks).
 - Örnek veriler (iki klinik, çalışma saatleri, ödevdeki hizmet türleri ve uzmanlık alanları) `VeriTabani.OnModelCreating` içinde `HasData` ile yazılıdır ve `OrnekVeri` migration'ıyla gelir. Hesaplar şifre gerektirdiği için migration'a yazılmaz. Roller ve admin hesabı açılışta `BaslangicVerisi` ile eklenir.
+
+## Randevu kuralları
+
+Randevu alınırken ve değiştirilirken kurallar `RandevuServisi` içinde sırayla denenir. Tutmayan ilk kuralın nedeni kullanıcıya yazılır, hepsi tutarsa randevu "Bekliyor" durumunda kaydedilir:
+
+1. Seçilen hekim bu hizmeti veriyor mu
+2. Saat geçmişte mi
+3. Hekim o gün çalışıyor mu
+4. Randevu, hizmet süresiyle birlikte hekimin müsait aralıklarından birine baştan sona sığıyor mu. Sığmazsa hekimin o günkü aralıkları yazılır.
+5. Hekimin o günkü başka bir randevusuyla çakışıyor mu. Çakışırsa o randevunun saatleri yazılır.
+6. Hayvan giriş yapan üyenin mi
+
+- Randevunun bitişi, başlangıç artı hizmet süresidir. İki randevu, her biri ötekinin bitişinden önce başlıyorsa çakışır. Uç uca gelen randevular çakışmaz.
+- Bekliyor, Onaylandı ve Tamamlandı durumundaki randevular hekimin saatini doldurur. Reddedilen ve iptal edilen randevular saati boşaltır.
+- Hekim yalnızca kendi randevularını, admin bütün randevuları onaylar ya da reddeder. Tamamlanan randevuya hekim muayene notu ve aşı kaydı girer.
+
+```mermaid
+stateDiagram-v2
+    state "Bekliyor" as Bekliyor
+    state "Onaylandı" as Onaylandi
+    state "Reddedildi" as Reddedildi
+    state "Tamamlandı" as Tamamlandi
+    state "İptal edildi" as Iptal
+    [*] --> Bekliyor: üye randevu alır
+    Bekliyor --> Onaylandi: hekim ya da admin onaylar
+    Bekliyor --> Reddedildi: hekim ya da admin reddeder
+    Bekliyor --> Iptal: üye iptal eder
+    Onaylandi --> Iptal: üye iptal eder
+    Onaylandi --> Tamamlandi: hekim, saati gelince
+```
+
+## Doğrulama ve güvenlik
+
+- Formlar hem tarayıcıda (jQuery Validation ve `wwwroot/js/dogrulama-tr.js`) hem sunucuda (`ModelState.IsValid`) denetlenir. Hata mesajları Türkçedir.
+- Projeye özel kurallar `Dogrulama` klasöründedir. Doğum tarihi ve aşı tarihi bugünden sonra olamaz (`[GelecekTarihOlamaz]`). Fotoğraf yalnızca .jpg ya da .png olabilir ve en fazla 2 MB olur (`[IzinliResim]`). İkisi tarayıcıda da çalışır.
+- İki alana birlikte bakan kurallar `IValidatableObject` ile yazılır. Örneğin kapanış saati açılıştan, sonraki doz tarihi aşının yapıldığı tarihten sonra olmalıdır.
+- Sayfalar `[Authorize(Roles = ...)]` ile korunur. Hayvan, aşı ve randevu kayıtları giriş yapan hesapla birlikte aranır, başkasının kaydı 404 döner.
+- Bütün POST formlarında sahte istek koruması vardır (`[ValidateAntiForgeryToken]`). Çıkış da POST formuyla yapılır.
+- Hesap 5 hatalı girişten sonra 5 dakika kilitlenir.
+- Hayvan fotoğrafları `wwwroot` dışında rastgele adla saklanır ve yalnızca hayvanın sahibine gönderilir.
+- MCP anahtarının kendisi değil SHA-256 özeti saklanır. Anahtar yalnızca `/mcp` adresini açar.
 
 ## REST API
 
