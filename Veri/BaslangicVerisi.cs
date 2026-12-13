@@ -4,7 +4,7 @@ using VeterinerKlinik.Models;
 
 namespace VeterinerKlinik.Veri;
 
-// Uygulama açılırken rolleri ve admin hesabını ekler; zaten varsa dokunmaz
+// Uygulama açılırken rolleri ve admin hesabını ekler, varsa dokunmaz
 public static class BaslangicVerisi
 {
     // istenen admin hesabı

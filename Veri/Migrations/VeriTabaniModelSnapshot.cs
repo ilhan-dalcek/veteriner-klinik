@@ -17,7 +17,7 @@ namespace VeterinerKlinik.Veri.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -243,6 +243,104 @@ namespace VeterinerKlinik.Veri.Migrations
                         .IsUnique();
 
                     b.ToTable("CalismaSaatleri");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            AcilisSaati = new TimeOnly(9, 0, 0),
+                            Gun = 1,
+                            KapanisSaati = new TimeOnly(18, 0, 0),
+                            KlinikId = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            AcilisSaati = new TimeOnly(9, 0, 0),
+                            Gun = 2,
+                            KapanisSaati = new TimeOnly(18, 0, 0),
+                            KlinikId = 1
+                        },
+                        new
+                        {
+                            Id = 3,
+                            AcilisSaati = new TimeOnly(9, 0, 0),
+                            Gun = 3,
+                            KapanisSaati = new TimeOnly(18, 0, 0),
+                            KlinikId = 1
+                        },
+                        new
+                        {
+                            Id = 4,
+                            AcilisSaati = new TimeOnly(9, 0, 0),
+                            Gun = 4,
+                            KapanisSaati = new TimeOnly(18, 0, 0),
+                            KlinikId = 1
+                        },
+                        new
+                        {
+                            Id = 5,
+                            AcilisSaati = new TimeOnly(9, 0, 0),
+                            Gun = 5,
+                            KapanisSaati = new TimeOnly(18, 0, 0),
+                            KlinikId = 1
+                        },
+                        new
+                        {
+                            Id = 6,
+                            AcilisSaati = new TimeOnly(10, 0, 0),
+                            Gun = 6,
+                            KapanisSaati = new TimeOnly(14, 0, 0),
+                            KlinikId = 1
+                        },
+                        new
+                        {
+                            Id = 7,
+                            AcilisSaati = new TimeOnly(8, 30, 0),
+                            Gun = 1,
+                            KapanisSaati = new TimeOnly(17, 30, 0),
+                            KlinikId = 2
+                        },
+                        new
+                        {
+                            Id = 8,
+                            AcilisSaati = new TimeOnly(8, 30, 0),
+                            Gun = 2,
+                            KapanisSaati = new TimeOnly(17, 30, 0),
+                            KlinikId = 2
+                        },
+                        new
+                        {
+                            Id = 9,
+                            AcilisSaati = new TimeOnly(8, 30, 0),
+                            Gun = 3,
+                            KapanisSaati = new TimeOnly(17, 30, 0),
+                            KlinikId = 2
+                        },
+                        new
+                        {
+                            Id = 10,
+                            AcilisSaati = new TimeOnly(8, 30, 0),
+                            Gun = 4,
+                            KapanisSaati = new TimeOnly(17, 30, 0),
+                            KlinikId = 2
+                        },
+                        new
+                        {
+                            Id = 11,
+                            AcilisSaati = new TimeOnly(8, 30, 0),
+                            Gun = 5,
+                            KapanisSaati = new TimeOnly(17, 30, 0),
+                            KlinikId = 2
+                        },
+                        new
+                        {
+                            Id = 12,
+                            AcilisSaati = new TimeOnly(9, 0, 0),
+                            Gun = 6,
+                            KapanisSaati = new TimeOnly(13, 0, 0),
+                            KlinikId = 2
+                        });
                 });
 
             modelBuilder.Entity("VeterinerKlinik.Models.EvcilHayvan", b =>
@@ -315,6 +413,88 @@ namespace VeterinerKlinik.Veri.Migrations
                     b.HasIndex("KlinikId");
 
                     b.ToTable("Hizmetler");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Ad = "Genel muayene",
+                            KlinikId = 1,
+                            SureDakika = 30,
+                            Ucret = 750m
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Ad = "Aşı uygulaması",
+                            KlinikId = 1,
+                            SureDakika = 15,
+                            Ucret = 450m
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Ad = "Kısırlaştırma",
+                            KlinikId = 1,
+                            SureDakika = 120,
+                            Ucret = 6500m
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Ad = "Diş temizliği",
+                            KlinikId = 1,
+                            SureDakika = 60,
+                            Ucret = 2400m
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Ad = "Tıraş ve bakım",
+                            KlinikId = 1,
+                            SureDakika = 60,
+                            Ucret = 1200m
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Ad = "Genel muayene",
+                            KlinikId = 2,
+                            SureDakika = 30,
+                            Ucret = 700m
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Ad = "Aşı uygulaması",
+                            KlinikId = 2,
+                            SureDakika = 15,
+                            Ucret = 400m
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Ad = "Kısırlaştırma",
+                            KlinikId = 2,
+                            SureDakika = 90,
+                            Ucret = 6000m
+                        },
+                        new
+                        {
+                            Id = 9,
+                            Ad = "Diş temizliği",
+                            KlinikId = 2,
+                            SureDakika = 45,
+                            Ucret = 2200m
+                        },
+                        new
+                        {
+                            Id = 10,
+                            Ad = "Tıraş ve bakım",
+                            KlinikId = 2,
+                            SureDakika = 45,
+                            Ucret = 1000m
+                        });
                 });
 
             modelBuilder.Entity("VeterinerKlinik.Models.Klinik", b =>
@@ -343,6 +523,22 @@ namespace VeterinerKlinik.Veri.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Klinikler");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Ad = "VetKlinik Serdivan",
+                            Adres = "Kemalpaşa Mah. Üniversite Cad. No: 24, Serdivan / Sakarya",
+                            Telefon = "0264 555 10 20"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Ad = "VetKlinik Adapazarı",
+                            Adres = "Tığcılar Mah. Atatürk Bulvarı No: 112, Adapazarı / Sakarya",
+                            Telefon = "0264 555 30 40"
+                        });
                 });
 
             modelBuilder.Entity("VeterinerKlinik.Models.Kullanici", b =>
@@ -548,6 +744,28 @@ namespace VeterinerKlinik.Veri.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("UzmanlikAlanlari");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Ad = "Küçük hayvan"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Ad = "Egzotik hayvan"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Ad = "Cerrahi"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Ad = "Dermatoloji"
+                        });
                 });
 
             modelBuilder.Entity("VeterinerKlinik.Models.Veteriner", b =>
