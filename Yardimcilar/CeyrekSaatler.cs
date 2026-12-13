@@ -2,7 +2,7 @@ using VeterinerKlinik.Models;
 
 namespace VeterinerKlinik.Yardimcilar;
 
-// Formlardaki saat listesi; müsaitlik formu ve randevu formu aynı listeyi kullanır
+// Formlardaki saat listesi, müsaitlik ve randevu formu aynı listeyi kullanır
 public static class CeyrekSaatler
 {
     // Kliniğin en erken açılışından en geç kapanışına 15'er dakika

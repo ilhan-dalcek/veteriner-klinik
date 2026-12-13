@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace VeterinerKlinik.Models;
 
-// Hayvanın aşı kaydı; sonraki doz tarihi bilinmiyorsa boş kalabilir
+// Hayvanın aşı kaydı, sonraki doz tarihi bilinmiyorsa boş kalabilir
 public class AsiKaydi
 {
     public int Id { get; set; }

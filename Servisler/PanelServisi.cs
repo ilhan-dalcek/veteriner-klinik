@@ -4,7 +4,7 @@ using VeterinerKlinik.Veri;
 
 namespace VeterinerKlinik.Servisler;
 
-// IPanelServisi'nin veritabanıyla çalışan hâli
+// Yönetim panelindeki sayıları veritabanında sayar
 public class PanelServisi : IPanelServisi
 {
     private readonly VeriTabani _veriTabani;

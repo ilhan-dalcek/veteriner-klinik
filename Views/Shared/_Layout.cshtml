@@ -10,7 +10,8 @@
     var kliniklerde = denetleyici == "Klinik";
     // YonetimKlinik ve YonetimHizmet de yönetim bölümüne sayılır
     var yonetimde = denetleyici != null && denetleyici.StartsWith("Yonetim", StringComparison.Ordinal);
-    // Hekimin Randevularım sayfası da hekim panelindedir ama menüde kendi bağlantısı vardır; muayene notu ve aşı sayfaları ondan açılır
+    // Randevularım da hekim panelindedir ama menüde ayrı bağlantısı vardır
+    // Not ve aşı sayfaları da Randevularım'dan açıldığı için ona sayılır
     var hekimRandevularinda = denetleyici == "VeterinerPanel"
         && (islem == "Randevular" || islem == "MuayeneNotu" || islem == "AsiEkle");
     var hekimPanelinde = denetleyici == "VeterinerPanel" && !hekimRandevularinda;
@@ -34,7 +35,6 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body class="d-flex flex-column min-vh-100">
-    <a class="visually-hidden-focusable vk-icerige-gec" href="#icerik">İçeriğe geç</a>
     <header>
         <nav class="navbar navbar-expand-lg vk-bant" data-bs-theme="dark" aria-label="Ana menü">
             <div class="container">
@@ -104,7 +104,7 @@
         </nav>
     </header>
 
-    <main id="icerik" class="flex-grow-1">
+    <main class="flex-grow-1">
         @await RenderSectionAsync("Bant", required: false)
         <div class="container py-4">
             @RenderBody()

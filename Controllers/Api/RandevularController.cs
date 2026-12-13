@@ -8,12 +8,13 @@ using VeterinerKlinik.Servisler;
 
 namespace VeterinerKlinik.Controllers.Api;
 
-// Üyenin randevu API'si; kurallar web formundakiyle aynı RandevuServisi metodundadır, yalnızca Üye rolü çağırabilir.
-// Giriş yoksa 401, yetki yoksa 403 döner; başkasının hayvanı ya da randevusu 404 döner.
+// Üyenin randevu API'si, yalnızca Üye rolü çağırabilir
+// Kurallar web formunun da kullandığı RandevuServisi metodundadır
+// Giriş yoksa 401, yetki yoksa 403, başkasının kaydı için 404 döner
 [ApiController]
 [Route("api/randevular")]
 [Authorize(Roles = Roller.Uye)]
-// 401 ve 403 cevaplarına sitenin HTML hata sayfası eklenmesin (Program.cs'teki UseStatusCodePagesWithReExecute)
+// 401 ve 403 cevaplarına sitenin HTML hata sayfası eklenmesin
 [SkipStatusCodePages]
 public class RandevularController : ControllerBase
 {
@@ -29,7 +30,8 @@ public class RandevularController : ControllerBase
         _kullaniciYoneticisi = kullaniciYoneticisi;
     }
 
-    // GET /api/randevular/41: üyenin kendi randevusu; yeni randevunun 201 cevabındaki adres burayı gösterir
+    // GET /api/randevular/41: üyenin kendi randevusu
+    // Yeni randevunun 201 cevabındaki Location adresi burayı gösterir
     [HttpGet("{id:int}")]
     public async Task<IActionResult> Getir(int id)
     {
@@ -73,7 +75,7 @@ public class RandevularController : ControllerBase
         return CreatedAtAction(nameof(Getir), new { id = kayit.Id }, RandevuDto.Olustur(kayit));
     }
 
-    // Giriş yapan üyenin numarası; [Authorize] olduğu için boş gelmez
+    // Giriş yapan üyenin numarası, [Authorize] olduğu için boş gelmez
     private string SahipId()
     {
         return _kullaniciYoneticisi.GetUserId(User) ?? string.Empty;

@@ -4,7 +4,7 @@ using VeterinerKlinik.Veri;
 
 namespace VeterinerKlinik.Servisler;
 
-// IHizmetServisi'nin veritabanıyla çalışan hâli
+// Kliniklerin hizmetlerini ekler, günceller ve siler
 public class HizmetServisi : IHizmetServisi
 {
     private readonly VeriTabani _veriTabani;
@@ -20,7 +20,7 @@ public class HizmetServisi : IHizmetServisi
             .AsNoTracking()
             .Include(hizmet => hizmet.Klinik);
 
-        // Klinik seçildiyse sorguya filtre eklenir; seçilmediyse bütün hizmetler gelir
+        // Klinik seçildiyse sorguya filtre eklenir, yoksa bütün hizmetler gelir
         if (klinikId.HasValue)
         {
             sorgu = sorgu.Where(hizmet => hizmet.KlinikId == klinikId.Value);
@@ -65,7 +65,7 @@ public class HizmetServisi : IHizmetServisi
             return "Hizmet bulunamadı.";
         }
 
-        // Ad, hizmetin kayıtlı kliniğinde karşılaştırılır; formdan gelen klinik kullanılmaz
+        // Ad, hizmetin kayıtlı kliniğinde aranır, formdaki klinik kullanılmaz
         if (await AdKullaniliyorMuAsync(mevcut.KlinikId, guncel.Ad, mevcut.Id))
         {
             return "Bu klinikte aynı adda bir hizmet var.";
@@ -122,7 +122,7 @@ public class HizmetServisi : IHizmetServisi
         return null;
     }
 
-    // Aynı klinikte aynı adda başka hizmet var mı; düzenlenen hizmet kendisiyle karşılaştırılmaz
+    // Aynı klinikte aynı adda başka hizmet var mı, düzenlenen hizmet sayılmaz
     private async Task<bool> AdKullaniliyorMuAsync(int klinikId, string ad, int haricTutulanId)
     {
         return await _veriTabani.Hizmetler.AnyAsync(hizmet =>

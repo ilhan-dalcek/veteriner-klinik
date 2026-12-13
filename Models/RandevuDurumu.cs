@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace VeterinerKlinik.Models;
 
-// Randevu durumları; Bekliyor, Onaylandı ve Tamamlandı hekimin saatini doldurur
+// Randevu durumları. Bekliyor, Onaylandı ve Tamamlandı hekimin saatini doldurur
 public enum RandevuDurumu
 {
     Bekliyor,

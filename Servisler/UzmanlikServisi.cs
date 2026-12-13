@@ -4,7 +4,7 @@ using VeterinerKlinik.Veri;
 
 namespace VeterinerKlinik.Servisler;
 
-// IUzmanlikServisi'nin veritabanıyla çalışan hâli
+// Uzmanlık alanlarını ekler, günceller ve siler
 public class UzmanlikServisi : IUzmanlikServisi
 {
     private readonly VeriTabani _veriTabani;
@@ -87,7 +87,7 @@ public class UzmanlikServisi : IUzmanlikServisi
         return true;
     }
 
-    // Aynı adda başka bir uzmanlık var mı; düzenlenen kayıt kendisiyle karşılaştırılmaz
+    // Aynı adda başka uzmanlık var mı
     private async Task<bool> AdKullaniliyorMuAsync(string ad, int haricTutulanId)
     {
         return await _veriTabani.UzmanlikAlanlari.AnyAsync(uzmanlik => uzmanlik.Ad == ad && uzmanlik.Id != haricTutulanId);

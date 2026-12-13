@@ -6,11 +6,11 @@ using VeterinerKlinik.Yardimcilar;
 
 namespace VeterinerKlinik.Controllers;
 
-// Üyenin favori hekimleri; liste veritabanında değil session'da, hekim numaraları olarak tutulur
+// Üyenin favori hekimleri, liste veritabanında değil session'da tutulur
 [Authorize(Roles = Roller.Uye)]
 public class FavoriController : Controller
 {
-    // Session'daki listenin anahtarı; hekim kartı da hekimin favoride olup olmadığını bununla okur
+    // Session'daki listenin anahtarı, hekim kartı da bunu kullanır
     public const string FavoriAnahtari = "FavoriHekimler";
 
     private readonly IVeterinerServisi _veterinerServisi;
@@ -74,7 +74,7 @@ public class FavoriController : Controller
         return GeriDon(donusAdresi);
     }
 
-    // Düğmeye basılan sayfaya dönülür; yalnızca site içindeki bir adrese yönlendirilir
+    // Düğmeye basılan sayfaya dönülür, yalnızca site içi adres kabul edilir
     private IActionResult GeriDon(string? donusAdresi)
     {
         if (Url.IsLocalUrl(donusAdresi))

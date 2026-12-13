@@ -24,8 +24,8 @@
 
 <div class="row g-4">
     <div class="col-lg-5">
-        <section class="vk-panel p-3 p-sm-4" aria-labelledby="saatlerBaslik">
-            <h2 id="saatlerBaslik" class="h5 mb-2">Çalışma saatleri</h2>
+        <section class="vk-panel p-3 p-sm-4">
+            <h2 class="h5 mb-2">Çalışma saatleri</h2>
 
             @if (bugununSaati == null)
             {
@@ -45,7 +45,6 @@
             }
 
             <table class="table table-sm vk-saatler mt-3 mb-0">
-                <caption class="visually-hidden">Haftalık çalışma saatleri</caption>
                 <tbody>
                     @foreach (var gun in HaftaGunleri.Sirali)
                     {
@@ -59,7 +58,7 @@
                                 }
                             </th>
                             <td class="text-end @(saat == null ? "text-body-secondary" : null)">
-                                @(saat == null ? "Kapalı" : $"{saat.AcilisSaati:HH.mm}–{saat.KapanisSaati:HH.mm}")
+                                @(saat == null ? "Kapalı" : $"{saat.AcilisSaati:HH.mm}-{saat.KapanisSaati:HH.mm}")
                             </td>
                         </tr>
                     }
@@ -69,8 +68,8 @@
     </div>
 
     <div class="col-lg-7">
-        <section aria-labelledby="hizmetlerBaslik">
-            <h2 id="hizmetlerBaslik" class="h5 mb-3">Hizmetler</h2>
+        <section>
+            <h2 class="h5 mb-3">Hizmetler</h2>
 
             @if (Model.Hizmetler.Count == 0)
             {
@@ -93,7 +92,7 @@
                                 <tr>
                                     <td>@hizmet.Ad</td>
                                     <td class="text-nowrap">@hizmet.SureDakika dk</td>
-                                    <td class="text-end text-nowrap vk-tutar">@hizmet.Ucret.ToString("C")</td>
+                                    <td class="text-end text-nowrap">@hizmet.Ucret.ToString("C")</td>
                                 </tr>
                             }
                         </tbody>
@@ -104,8 +103,8 @@
     </div>
 </div>
 
-<section class="mt-4" aria-labelledby="hekimlerBaslik">
-    <h2 id="hekimlerBaslik" class="h5 mb-3">Hekimler</h2>
+<section class="mt-4">
+    <h2 class="h5 mb-3">Hekimler</h2>
 
     @if (Model.Veterinerler.Count == 0)
     {

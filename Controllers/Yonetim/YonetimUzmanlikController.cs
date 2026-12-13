@@ -7,7 +7,7 @@ using VeterinerKlinik.ViewModels;
 
 namespace VeterinerKlinik.Controllers.Yonetim;
 
-// Yönetim panelinde hekimlerin uzmanlık alanları; yalnızca Admin rolü girebilir
+// Yönetim panelinde hekimlerin uzmanlık alanları
 [Authorize(Roles = Roller.Admin)]
 public class YonetimUzmanlikController : Controller
 {
@@ -34,7 +34,7 @@ public class YonetimUzmanlikController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Ekle(UzmanlikFormVM model)
     {
-        // Yeni kaydın numarasını veritabanı verir; formdan gelen değer kullanılmaz
+        // Yeni uzmanlığın numarasını veritabanı verir
         model.Id = 0;
 
         if (!ModelState.IsValid)
@@ -69,7 +69,7 @@ public class YonetimUzmanlikController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Duzenle(int id, UzmanlikFormVM model)
     {
-        // Düzenlenen uzmanlığın numarası adresten gelir (Duzenle/5)
+        // Numara adresten gelir
         model.Id = id;
 
         var uzmanlik = await _uzmanlikServisi.UzmanlikGetirAsync(id);
@@ -94,7 +94,7 @@ public class YonetimUzmanlikController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // Silme onay sayfası; uzmanlık hekimlerde kullanılıyorsa kaç hekimden kalkacağı yazılır
+    // Uzmanlık hekimlerde kullanılıyorsa kaç hekimden kalkacağı yazılır
     [HttpGet]
     public async Task<IActionResult> Sil(int id)
     {

@@ -7,7 +7,7 @@ public static class YasHesabi
     {
         var bugun = DateOnly.FromDateTime(DateTime.Now);
 
-        // Geçen tam ay sayısı; bu ay doğum gününe gelinmediyse son ay sayılmaz
+        // Geçen tam ay sayısı, bu ay doğum gününe gelinmediyse son ay sayılmaz
         var ay = (bugun.Year - dogumTarihi.Year) * 12 + bugun.Month - dogumTarihi.Month;
         if (bugun.Day < dogumTarihi.Day)
         {

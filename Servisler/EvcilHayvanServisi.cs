@@ -4,7 +4,7 @@ using VeterinerKlinik.Veri;
 
 namespace VeterinerKlinik.Servisler;
 
-// IEvcilHayvanServisi'nin veritabanıyla çalışan hâli
+// Evcil hayvanların veritabanı işlemleri
 public class EvcilHayvanServisi : IEvcilHayvanServisi
 {
     private readonly VeriTabani _veriTabani;
@@ -26,7 +26,7 @@ public class EvcilHayvanServisi : IEvcilHayvanServisi
 
     public async Task<EvcilHayvan?> HayvanGetirAsync(int id, string sahipId)
     {
-        // Numara tek başına yetmez; hayvanın sahibi de giriş yapan üye olmalı
+        // Numara tek başına yetmez, hayvanın sahibi de giriş yapan üye olmalı
         return await _veriTabani.EvcilHayvanlar
             .AsNoTracking()
             .FirstOrDefaultAsync(hayvan => hayvan.Id == id && hayvan.SahipId == sahipId);
@@ -34,7 +34,7 @@ public class EvcilHayvanServisi : IEvcilHayvanServisi
 
     public async Task<EvcilHayvan?> HayvanDetayGetirAsync(int id, string sahipId)
     {
-        // Aşılar yapıldığı tarihe göre yeniden eskiye sıralı gelir; aynı gün yapılanlar ada göre dizilir
+        // Aşılar yeniden eskiye sıralı gelir, aynı gün yapılanlar ada göre dizilir
         return await _veriTabani.EvcilHayvanlar
             .AsNoTracking()
             .Include(hayvan => hayvan.AsiKayitlari
@@ -45,7 +45,7 @@ public class EvcilHayvanServisi : IEvcilHayvanServisi
 
     public async Task<List<EvcilHayvan>> AdlaHayvanlariGetirAsync(string ad, string sahipId)
     {
-        // Yalnızca bu üyenin hayvanları aranır; ad karşılaştırmasında büyük-küçük harf fark etmez
+        // Yalnızca bu üyenin hayvanları aranır, büyük küçük harf fark etmez
         var aranan = ad.Trim();
         return await _veriTabani.EvcilHayvanlar
             .AsNoTracking()
@@ -72,14 +72,14 @@ public class EvcilHayvanServisi : IEvcilHayvanServisi
             return false;
         }
 
-        // Sahibi formdan gelmez, kayıttaki hâliyle kalır
+        // Sahibi formdan gelmez, kayıttaki haliyle kalır
         mevcut.Ad = guncel.Ad;
         mevcut.Tur = guncel.Tur;
         mevcut.Irk = guncel.Irk;
         mevcut.DogumTarihi = guncel.DogumTarihi;
         mevcut.Kilo = guncel.Kilo;
 
-        // Yeni fotoğraf yüklendiyse adı değişir; boşsa mevcut fotoğraf kalır
+        // Yeni fotoğraf yüklendiyse adı değişir, yoksa mevcut fotoğraf kalır
         if (guncel.FotografAdi != null)
         {
             mevcut.FotografAdi = guncel.FotografAdi;

@@ -8,8 +8,8 @@ using VeterinerKlinik.Servisler;
 
 namespace VeterinerKlinik.Mcp;
 
-// Yapay zekâ asistanının /mcp adresinden çağırdığı üç araç.
-// İş kuralları servislerdedir; araçlar web sayfaları ve REST API ile aynı servisleri çağırır, sonucu DTO'ya çevirir.
+// Yapay zeka asistanının /mcp adresinden çağırdığı üç araç
+// Araçlar web sayfaları ve REST API ile aynı servisleri çağırır, sonucu DTO'ya çevirir
 [McpServerToolType]
 public class McpAraclari
 {
@@ -27,7 +27,7 @@ public class McpAraclari
     [McpServerTool(Name = "klinik_hizmetleri")]
     [Description("Klinikleri, hizmetlerini (numara, süre, ücret) ve her hizmeti veren hekimleri numaralarıyla listeler. randevu_olustur için gereken hizmetId ve veterinerId buradan öğrenilir.")]
     public async Task<List<KlinikDto>> KlinikHizmetleri(
-        // Boş metin varsayılanı, şemada tek tür (string) yazılsın diye; null'lı tür bazı istemcilerde sorun çıkarır
+        // Varsayılan boş metin, çünkü null olabilen tür bazı istemcilerde sorun çıkarır
         [Description("Klinik adının bir parçası, ör. Serdivan. Boş bırakılırsa bütün klinikler gelir.")] string klinikAdi = "")
     {
         var klinikler = await _klinikServisi.HizmetleriyleListeleAsync(klinikAdi);
@@ -100,13 +100,14 @@ public class McpAraclari
             throw new McpException($"Bu adda {hayvanlar.Count} hayvanınız var ({liste}). Randevuyu web sitesinden alın.");
         }
 
-        // Asistan saati UTC olarak gönderirse (sonunda Z) yerel saate çevrilir; uygulama her yerde yerel saat kullanır
+        // Asistan saati UTC gönderirse (sonunda Z) yerel saate çevrilir
+        // Uygulama her yerde yerel saat kullanır
         if (baslangic.Kind == DateTimeKind.Utc)
         {
             baslangic = baslangic.ToLocalTime();
         }
 
-        // Kurallar web formu ve REST API'deki aynı metotta denenir; uymayan kuralın nedeni asistana döner
+        // Kurallar form ve API ile aynı metotta denenir, hatanın nedeni asistana döner
         var randevu = new Randevu
         {
             EvcilHayvanId = hayvanlar[0].Id,

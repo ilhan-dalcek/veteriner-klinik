@@ -2,8 +2,8 @@ using VeterinerKlinik.Models;
 
 namespace VeterinerKlinik.Servisler;
 
-// Klinik işlemleri; MVC sayfaları, API ve MCP aynı servisi kullanır.
-// Ekle, Guncelle ve Sil işlemi yapamazsa nedenini döndürür, yaparsa null döner.
+// Klinik işlemleri. Sayfalar, API ve MCP aynı servisi kullanır
+// Ekle, Guncelle ve Sil yapamazsa nedenini döndürür
 public interface IKlinikServisi
 {
     // Klinikleri ada göre sıralı getirir
@@ -12,10 +12,10 @@ public interface IKlinikServisi
     // Yönetim listesi: her kliniğin hizmet ve hekim sayısıyla
     Task<List<KlinikOzeti>> KlinikOzetleriniGetirAsync();
 
-    // Çalışma saatleri, hizmetleri ve hekimleriyle tek klinik; bulunamazsa null
+    // Çalışma saatleri, hizmetleri ve hekimleriyle tek klinik, bulunamazsa null
     Task<Klinik?> KlinikGetirAsync(int id);
 
-    // MCP aracı için klinikler, hizmetleri ve her hizmeti veren hekimlerle; ad verilirse adında o geçen klinikler
+    // MCP aracı için klinikler, hizmetleri ve hekimleriyle. Ad verilirse adında o geçenler gelir
     Task<List<Klinik>> HizmetleriyleListeleAsync(string? klinikAdi);
 
     Task<string?> KlinikEkleAsync(Klinik klinik);
@@ -29,3 +29,6 @@ public interface IKlinikServisi
 
     Task<string?> KlinikSilAsync(int id);
 }
+
+// Yönetimdeki klinik listesinin bir satırı, sayılar veritabanında hesaplanır
+public record KlinikOzeti(int Id, string Ad, string Adres, string Telefon, int HizmetSayisi, int HekimSayisi);

@@ -5,8 +5,8 @@ using VeterinerKlinik.Veri;
 
 namespace VeterinerKlinik.Servisler;
 
-// IMcpAnahtarServisi'nin veritabanıyla çalışan hâli
-// Veritabanına anahtarın kendisi değil SHA-256 özeti yazılır; veritabanı ele geçse bile anahtar ele geçmez
+// Üyeye MCP anahtarı üretir ve gelen anahtarın sahibini bulur
+// Veritabanına anahtar değil SHA-256 özeti yazılır, veritabanı ele geçse de anahtar bilinmez
 public class McpAnahtarServisi : IMcpAnahtarServisi
 {
     private readonly VeriTabani _veriTabani;
@@ -30,9 +30,9 @@ public class McpAnahtarServisi : IMcpAnahtarServisi
             return null;
         }
 
-        // 32 rastgele bayt, 64 karakterlik onaltılık (hex) metin olur; tahmin edilemez
+        // 32 rastgele bayt 64 karakterlik hex metin olur, tahmin edilemez
         var anahtar = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
-        // Eski özetin yerine yenisi yazılır; eski anahtarla gelen istek artık kimseye eşleşmez
+        // Eski özetin yerine yenisi yazılır, eski anahtar artık çalışmaz
         kullanici.McpAnahtarOzeti = OzetHesapla(anahtar);
         await _veriTabani.SaveChangesAsync();
         return anahtar;
@@ -47,7 +47,8 @@ public class McpAnahtarServisi : IMcpAnahtarServisi
             .FirstOrDefaultAsync();
     }
 
-    // Aynı anahtar her seferinde aynı özeti verir, bu yüzden özetle arama yapılabilir; özetten anahtar geri bulunamaz
+    // Aynı anahtar hep aynı özeti verir, bu yüzden özetle arama yapılır
+    // Özetten anahtar geri bulunamaz
     private static string OzetHesapla(string anahtar)
     {
         var ozet = SHA256.HashData(Encoding.UTF8.GetBytes(anahtar));

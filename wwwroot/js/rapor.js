@@ -1,4 +1,4 @@
-﻿// Hizmet raporu sayfası: süzgeç formu gönderilince rapor API'si çağrılır, gelen satırlar tabloya yazılır
+﻿// Hizmet raporu: form gönderilince API çağrılır, gelen satırlar tabloya yazılır
 (function () {
     var form = document.getElementById('raporFormu');
     if (!form) {
@@ -9,7 +9,7 @@
     var mesaj = document.getElementById('raporMesaji');
     var para = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' });
 
-    // Hücreye metin olarak yazılır; veri HTML diye yorumlanmaz
+    // Hücreye metin olarak yazılır, veri HTML diye yorumlanmaz
     function hucreEkle(satir, metin, sinif) {
         var hucre = document.createElement('td');
         hucre.textContent = metin;
@@ -48,7 +48,7 @@
                     var satir = document.createElement('tr');
                     hucreEkle(satir, satirVerisi.hizmetAdi);
                     hucreEkle(satir, satirVerisi.randevuSayisi, 'text-end');
-                    hucreEkle(satir, para.format(satirVerisi.ciro), 'text-end text-nowrap vk-tutar');
+                    hucreEkle(satir, para.format(satirVerisi.ciro), 'text-end text-nowrap');
                     govde.appendChild(satir);
                 });
             })

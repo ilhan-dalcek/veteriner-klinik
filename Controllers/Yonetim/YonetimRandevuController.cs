@@ -5,7 +5,7 @@ using VeterinerKlinik.Servisler;
 
 namespace VeterinerKlinik.Controllers.Yonetim;
 
-// Yönetim panelinde bütün hekimlerin randevuları: onaylama, reddetme ve silme; yalnızca Admin rolü girebilir
+// Yönetim panelinde bütün hekimlerin randevuları: onaylama, reddetme ve silme
 [Authorize(Roles = Roller.Admin)]
 public class YonetimRandevuController : Controller
 {
@@ -26,7 +26,7 @@ public class YonetimRandevuController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Onayla(int id)
     {
-        // Admin her hekimin randevusunu yanıtlayabilir; bu yüzden hekim numarası yerine null verilir
+        // Admin her hekimin randevusunu yanıtlar, bu yüzden hekim numarası null verilir
         var onaylandi = await _randevuServisi.RandevuOnaylaAsync(id, null);
         if (!onaylandi)
         {
@@ -71,7 +71,7 @@ public class YonetimRandevuController : Controller
         var engel = await _randevuServisi.RandevuSilAsync(id);
         if (engel != null)
         {
-            // Onay sayfası açıkken muayene notu girilmiş olabilir; sayfa nedeniyle yeniden açılır, randevu silinmişse 404 döner
+            // Randevu silinemediyse onay sayfası nedeniyle tekrar açılır
             return RedirectToAction(nameof(Sil), new { id });
         }
 

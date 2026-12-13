@@ -1,6 +1,6 @@
 namespace VeterinerKlinik.Models;
 
-// Hekimin randevu verebildiği saat aralığı; aynı güne birden çok aralık girilebilir
+// Hekimin randevu verebildiği saat aralığı, aynı güne birden çok aralık girilebilir
 public class MusaitlikSaati
 {
     public int Id { get; set; }

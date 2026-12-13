@@ -6,7 +6,7 @@ using VeterinerKlinik.Models;
 namespace VeterinerKlinik.Kimlik;
 
 // Giriş çerezine konan bilgileri (talepleri) üretir
-// Identity'nin varsayılanlarına ad soyadı ekler; menü her sayfada veritabanına gitmeden adı gösterir
+// Varsayılan taleplere ad soyadı ekler, menü adı veritabanına gitmeden gösterir
 public class KullaniciTalepFabrikasi : UserClaimsPrincipalFactory<Kullanici, IdentityRole>
 {
     public KullaniciTalepFabrikasi(UserManager<Kullanici> kullaniciYoneticisi,

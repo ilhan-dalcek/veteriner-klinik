@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace VeterinerKlinik.Models;
 
-// Evcil hayvan türleri; Display ile ekranda Türkçe yazılışı görünür
+// Evcil hayvan türleri, Display ile ekranda Türkçe yazılır
 public enum HayvanTuru
 {
     Kedi,

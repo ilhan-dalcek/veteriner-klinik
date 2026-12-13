@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace VeterinerKlinik.Models;
 
-// Klinikte çalışan hekim; sisteme kendi kullanıcı hesabıyla giriş yapar
+// Klinikte çalışan hekim, sisteme kendi hesabıyla giriş yapar
 // Bir giriş hesabı yalnızca bir hekime bağlanır
 [Index(nameof(KullaniciId), IsUnique = true)]
 public class Veteriner

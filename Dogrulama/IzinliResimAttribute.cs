@@ -3,7 +3,8 @@ using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 
 namespace VeterinerKlinik.Dogrulama;
 
-// Yüklenen fotoğraf yalnızca .jpg, .jpeg ya da .png olabilir ve en fazla 2 MB olur; kural hem sunucuda hem tarayıcıda çalışır
+// Fotoğraf yalnızca .jpg, .jpeg ya da .png olabilir, en fazla 2 MB olur
+// Kural sunucuda ve tarayıcıda çalışır
 [AttributeUsage(AttributeTargets.Property)]
 public class IzinliResimAttribute : ValidationAttribute, IClientModelValidator
 {
@@ -18,14 +19,14 @@ public class IzinliResimAttribute : ValidationAttribute, IClientModelValidator
     // Sunucudaki kontrol
     public override bool IsValid(object? deger)
     {
-        // Dosya seçilmediyse bakılacak bir şey yok; fotoğraf isteğe bağlı
+        // Dosya seçilmediyse bakılacak bir şey yok, fotoğraf isteğe bağlı
         var dosya = deger as IFormFile;
         if (dosya == null)
         {
             return true;
         }
 
-        // Uzantı küçük harfe çevrilerek karşılaştırılır; FOTO.JPG de kabul edilir
+        // Uzantı küçük harfe çevrilir, FOTO.JPG de kabul edilir
         var uzanti = Path.GetExtension(dosya.FileName).ToLowerInvariant();
         if (!IzinliUzantilar.Contains(uzanti))
         {

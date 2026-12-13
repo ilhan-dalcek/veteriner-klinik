@@ -20,7 +20,7 @@
     --vk-baglanti-ustunde-rgb: 58, 18, 72;
 }
 
-/* Koyu tema renkleri; tema çerezi "koyu" ise html etiketine data-bs-theme="dark" yazılır */
+/* Koyu tema renkleri, tema çerezi "koyu" ise html etiketine data-bs-theme="dark" yazılır */
 :root[data-bs-theme=dark] {
     --vk-patlican: #7A3A94;
     --vk-patlican-koyu: #63287A;
@@ -55,7 +55,6 @@
 
 h1, h2, h3, h4, .h1, .h2, .h3, .h4 {
     font-weight: 800;
-    letter-spacing: -.01em;
 }
 
 h5, h6, .h5, .h6 {
@@ -117,19 +116,6 @@ h5, h6, .h5, .h6 {
     border-color: var(--vk-patlican);
 }
 
-/* "İçeriğe geç" bağlantısı yalnızca klavyeyle odaklanınca görünür */
-.vk-icerige-gec:focus {
-    position: absolute;
-    top: .5rem;
-    left: .5rem;
-    z-index: 1080;
-    padding: .5rem 1rem;
-    border-radius: .5rem;
-    background: var(--vk-bal);
-    color: #3A1248;
-    font-weight: 800;
-}
-
 /* Üst menü: her sayfada patlıcan renkli şerit */
 .vk-bant {
     background-color: var(--vk-bant);
@@ -164,67 +150,21 @@ h5, h6, .h5, .h6 {
     font-weight: 800;
 }
 
-/* Pati işareti; boyutu kullanıldığı yere göre değişir */
+/* Pati işareti, boyutu kullanıldığı yere göre değişir */
 .vk-pati {
     width: 1.5em;
     height: 1.5em;
     fill: var(--vk-bal);
 }
 
-/* Ana sayfanın karşılama bölümü; menüyle aynı renkte devam eder */
+/* Ana sayfanın karşılama bölümü, menüyle aynı renkte devam eder */
 .vk-karsilama {
     padding: 2.5rem 0 3.5rem;
 }
 
-/* text-wrap: satırlar dengeli bölünür, son kelime tek başına kalmaz */
-.vk-karsilama h1 {
-    max-width: 20ch;
-    font-size: clamp(2rem, 4.5vw, 3rem);
-    line-height: 1.12;
-    text-wrap: balance;
-}
-
 .vk-karsilama .lead {
-    max-width: 42ch;
     margin-bottom: 1.75rem;
     color: rgba(255, 255, 255, .85);
-    text-wrap: pretty;
-}
-
-/* Örnek randevu kartı; alttaki kesik çizgi bir randevu fişini andırır */
-.vk-randevu-karti {
-    position: relative;
-    max-width: 21rem;
-    padding: 1.25rem 1.25rem 1rem;
-    border: 1px solid var(--vk-cizgi);
-    border-radius: 1rem;
-    background: var(--vk-zemin);
-    color: var(--vk-metin);
-    box-shadow: 0 1rem 2.5rem rgba(20, 6, 26, .35);
-}
-
-.vk-ornek {
-    position: absolute;
-    top: 1rem;
-    right: 1.1rem;
-    font-size: .8rem;
-    color: var(--vk-metin-ikincil);
-}
-
-.vk-kart-baslik {
-    margin-bottom: .5rem;
-    font-size: 1.15rem;
-    font-weight: 800;
-}
-
-.vk-kart-satir {
-    margin-bottom: .25rem;
-    color: var(--vk-metin-ikincil);
-}
-
-.vk-kart-satir .bi {
-    margin-right: .4rem;
-    color: var(--vk-baglanti);
 }
 
 /* Durum rozetleri: onaylandı, şu an açık gibi */
@@ -247,7 +187,7 @@ h5, h6, .h5, .h6 {
     color: var(--vk-metin-ikincil);
 }
 
-/* Bekliyor ve Reddedildi rozetleri; renkler Bootstrap'in değişkenlerinden gelir, koyu temada kendiliğinden koyulaşır */
+/* Bekliyor ve Reddedildi rozetleri, renkler Bootstrap değişkenlerinden gelir */
 .vk-rozet-sari {
     background: var(--bs-warning-bg-subtle);
     color: var(--bs-warning-text-emphasis);
@@ -270,14 +210,6 @@ h5, h6, .h5, .h6 {
     color: #3A1248;
 }
 
-.vk-randevu-karti figcaption {
-    margin-top: 1rem;
-    padding-top: .75rem;
-    border-top: 1px dashed var(--vk-cizgi);
-    font-size: .85rem;
-    color: var(--vk-metin-ikincil);
-}
-
 /* Randevu adımlarının numaraları */
 .vk-adim-no {
     display: inline-flex;
@@ -298,7 +230,7 @@ h5, h6, .h5, .h6 {
     background: var(--vk-yuzey);
 }
 
-/* Klinik kartı; stretched-link sayesinde kartın tamamı tıklanır */
+/* Klinik kartı, stretched-link ile kartın tamamı tıklanır */
 .vk-klinik {
     position: relative;
     height: 100%;
@@ -308,8 +240,7 @@ h5, h6, .h5, .h6 {
     background: var(--vk-zemin);
 }
 
-.vk-klinik:hover,
-.vk-klinik:focus-within {
+.vk-klinik:hover {
     border-color: var(--vk-baglanti);
 }
 
@@ -323,7 +254,7 @@ h5, h6, .h5, .h6 {
     color: var(--vk-baglanti);
 }
 
-/* Klinik sayfasındaki hekim kartı; bir sayfaya gitmediği için üstüne gelince renk değiştirmez */
+/* Klinik sayfasındaki hekim kartı, tıklanmadığı için üstüne gelince renk değişmez */
 .vk-hekim {
     position: relative;
     height: 100%;
@@ -343,7 +274,7 @@ h5, h6, .h5, .h6 {
     height: auto;
 }
 
-/* Üyenin gördüğü favori kalbi kartın sağ üst köşesinde durur; ad kalbin altına girmesin diye sağda boşluk bırakılır */
+/* Favori kalbi sağ üst köşede durur, ad altına girmesin diye sağda boşluk bırakılır */
 .vk-hekim-favorili h3 {
     padding-right: 2.25rem;
 }
@@ -370,11 +301,6 @@ h5, h6, .h5, .h6 {
 
 .vk-favori:hover {
     background: var(--vk-yuzey);
-}
-
-.vk-favori:focus-visible {
-    outline: 2px solid var(--vk-baglanti);
-    outline-offset: 2px;
 }
 
 /* Favorideki hekimin kalbi bal zeminli olur */
@@ -479,8 +405,7 @@ h5, h6, .h5, .h6 {
     text-decoration: none;
 }
 
-.vk-sayi-baglanti:hover,
-.vk-sayi-baglanti:focus-within {
+.vk-sayi-baglanti:hover {
     background: var(--vk-cizgi);
 }
 
@@ -493,14 +418,7 @@ h5, h6, .h5, .h6 {
     max-width: 16rem;
 }
 
-/* Hekim formundaki onay kutuları; genişlik yettikçe yan yana sütunlara dizilir */
-.vk-secim-listesi {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
-    gap: .25rem 1rem;
-}
-
-/* Klinik formundaki gün satırları; kapalı günün saat kutuları soluk görünür */
+/* Klinik formundaki gün satırları, kapalı günün saatleri soluk görünür */
 .vk-gun {
     border-bottom: 1px solid var(--vk-cizgi);
 }
@@ -530,18 +448,7 @@ h5, h6, .h5, .h6 {
     color: var(--vk-metin-ikincil);
 }
 
-/* Başlıktaki görünmez "İşlemler" yazısı (visually-hidden) kaydırma kutusunun dışına taşıp
-   dar ekranda bütün sayfayı yana kaydırmasın diye kutu konum referansı yapılır */
-.table-responsive {
-    position: relative;
-}
-
-/* Ücretlerin rakamları alt alta hizalanır */
-.vk-tutar {
-    font-variant-numeric: tabular-nums;
-}
-
-/* Hayvanın fotoğrafı; kare kutuya sığdırılır, taşan kısmı kırpılır. Fotoğraf yoksa aynı kutuda pati görünür */
+/* Hayvanın fotoğrafı kare kutuya sığdırılır, fotoğraf yoksa pati görünür */
 .vk-hayvan-foto {
     width: 9rem;
     height: 9rem;
@@ -587,7 +494,7 @@ h5, h6, .h5, .h6 {
     --bs-table-bg: transparent;
 }
 
-/* Gün adları normal yazılır; böylece yalnızca bugünün satırı kalın görünür */
+/* Gün adları normal yazılır, yalnızca bugünün satırı kalın olur */
 .vk-saatler th {
     padding-left: .6rem;
     font-weight: 400;
@@ -599,7 +506,7 @@ h5, h6, .h5, .h6 {
 }
 
 .vk-saatler .vk-bugun th {
-    box-shadow: inset 3px 0 0 var(--vk-bal);
+    border-left: 3px solid var(--vk-bal);
 }
 
 .vk-bugun-yazi {
@@ -607,6 +514,11 @@ h5, h6, .h5, .h6 {
     font-size: .8rem;
     font-weight: 700;
     color: var(--vk-metin-ikincil);
+}
+
+/* Muayene notu, hekimin yazdığı gibi satır satır görünür */
+.vk-not-metni {
+    white-space: pre-line;
 }
 
 /* Köşe bildirimi ve altbilgi */
@@ -618,7 +530,7 @@ h5, h6, .h5, .h6 {
     color: var(--vk-metin-ikincil);
 }
 
-/* Müsaitlik: gün satırları ve aralık çipleri; hekim paneli ve yönetim aynı görünümü kullanır */
+/* Müsaitlik tablosunun gün satırları ve aralık çipleri */
 .vk-musaitlik {
     padding: .25rem 1rem;
     border: 1px solid var(--vk-cizgi);
@@ -655,10 +567,9 @@ h5, h6, .h5, .h6 {
     color: var(--vk-baglanti);
     font-size: .85rem;
     font-weight: 800;
-    font-variant-numeric: tabular-nums;
 }
 
-/* Silme düğmesi olan çipte sağ boşluk daralır, düğme çipin içinde durur; sınıf Razor'da eklenir */
+/* Silme düğmesi olan çipte sağ boşluk daralır, düğme çipin içinde durur */
 .vk-aralik-silinebilir {
     padding-right: .3rem;
 }
@@ -677,8 +588,7 @@ h5, h6, .h5, .h6 {
     font-size: .65rem;
 }
 
-.vk-aralik-sil:hover,
-.vk-aralik-sil:focus-visible {
+.vk-aralik-sil:hover {
     background: var(--vk-patlican);
     color: #fff;
 }

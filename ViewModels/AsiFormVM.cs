@@ -4,7 +4,7 @@ using VeterinerKlinik.Models;
 
 namespace VeterinerKlinik.ViewModels;
 
-// Aşı ekleme ve düzenleme formu; hayvan adresten, kaynak sunucudan alınır
+// Aşı ekleme ve düzenleme formu. Hayvan adresten, kaynak sunucudan alınır
 public class AsiFormVM : IValidatableObject
 {
     // 0 ise yeni kayıt eklenir, değilse bu numaralı kayıt düzenlenir
@@ -21,12 +21,12 @@ public class AsiFormVM : IValidatableObject
     [GelecekTarihOlamaz]
     public DateOnly? YapildigiTarih { get; set; }
 
-    // İsteğe bağlı; boş bırakılırsa null gelir
+    // İsteğe bağlı, boş bırakılırsa null gelir
     [Display(Name = "Sonraki doz tarihi")]
     [DataType(DataType.Date)]
     public DateOnly? SonrakiDozTarihi { get; set; }
 
-    // İki tarihe birden bakan kural; yalnızca sunucuda çalışır
+    // İki tarihe birden bakan kural, yalnızca sunucuda çalışır
     public IEnumerable<ValidationResult> Validate(ValidationContext baglam)
     {
         if (YapildigiTarih == null || SonrakiDozTarihi == null)
@@ -40,7 +40,7 @@ public class AsiFormVM : IValidatableObject
         }
     }
 
-    // Formdaki bilgilerden aşı kaydı oluşturulur; doğrulamadan sonra çağrıldığı için zorunlu alanlar boş değildir
+    // Formdan aşı kaydı oluşturulur, doğrulamadan sonra çağrıldığı için zorunlu alanlar doludur
     public AsiKaydi KayitOlustur(int hayvanId, AsiKaynagi kaynak)
     {
         return new AsiKaydi

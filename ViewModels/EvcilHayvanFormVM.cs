@@ -4,7 +4,7 @@ using VeterinerKlinik.Models;
 
 namespace VeterinerKlinik.ViewModels;
 
-// Evcil hayvan ekleme ve düzenleme formu; hayvanın sahibi formdan değil giriş yapan üyeden alınır
+// Evcil hayvan ekleme ve düzenleme formu, sahibi formdan alınmaz
 public class EvcilHayvanFormVM
 {
     // 0 ise yeni hayvan eklenir, değilse bu numaralı hayvan düzenlenir
@@ -36,7 +36,7 @@ public class EvcilHayvanFormVM
     [Range(0.01, 200.0, ErrorMessage = "Kilo 0,01 ile 200 kg arasında olmalı.")]
     public decimal? Kilo { get; set; }
 
-    // İsteğe bağlı; seçilmezse null gelir. Düzenlemede boş bırakılırsa mevcut fotoğraf kalır
+    // İsteğe bağlı. Düzenlemede boş bırakılırsa mevcut fotoğraf kalır
     [Display(Name = "Fotoğraf")]
     [IzinliResim]
     public IFormFile? Fotograf { get; set; }

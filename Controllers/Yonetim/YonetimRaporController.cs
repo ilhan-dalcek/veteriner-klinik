@@ -7,7 +7,7 @@ using VeterinerKlinik.Servisler;
 
 namespace VeterinerKlinik.Controllers.Yonetim;
 
-// Yönetim panelindeki hizmet raporu; tabloyu sayfadaki JavaScript rapor API'sinden doldurur. Yalnızca Admin rolü girebilir
+// Yönetim panelindeki hizmet raporu, tabloyu sayfadaki JavaScript API'den doldurur
 [Authorize(Roles = Roller.Admin)]
 public class YonetimRaporController : Controller
 {
@@ -18,7 +18,7 @@ public class YonetimRaporController : Controller
         _klinikServisi = klinikServisi;
     }
 
-    // Sayfa yalnızca süzgeç formunu hazırlar; rapor verisi API'den gelir
+    // Sayfa yalnızca süzgeç formunu hazırlar, rapor verisi API'den gelir
     public async Task<IActionResult> Index()
     {
         var klinikler = await _klinikServisi.KlinikleriListeleAsync();

@@ -3,7 +3,8 @@ using VeterinerKlinik.Models;
 
 namespace VeterinerKlinik.Dtos;
 
-// POST /api/randevular isteğinin gövdesi; randevuyu alan üye gövdeden değil giriş yapan hesaptan alınır
+// POST /api/randevular isteğinin gövdesi
+// Randevuyu alan üye gövdeden değil giriş yapan hesaptan alınır
 public class RandevuIstegiDto
 {
     [Required(ErrorMessage = "Hayvan zorunludur.")]
@@ -18,7 +19,7 @@ public class RandevuIstegiDto
     [Required(ErrorMessage = "Randevu zamanı zorunludur.")]
     public DateTime? BaslangicZamani { get; set; }
 
-    // İstekten randevu kaydı oluşturulur; doğrulamadan sonra çağrıldığı için alanlar boş değildir
+    // İstekten randevu kaydı oluşturulur, doğrulamadan sonra çağrılır
     public Randevu RandevuOlustur()
     {
         return new Randevu

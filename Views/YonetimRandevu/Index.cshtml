@@ -21,7 +21,7 @@ else
                     <th scope="col">Hizmet</th>
                     <th scope="col">Hekim</th>
                     <th scope="col">Durum</th>
-                    <th scope="col"><span class="visually-hidden">İşlemler</span></th>
+                    <th scope="col"></th>
                 </tr>
             </thead>
             <tbody>
@@ -30,7 +30,7 @@ else
                     <tr>
                         <td class="text-nowrap">
                             @randevu.BaslangicZamani.ToString("d MMMM yyyy")
-                            <div class="small text-body-secondary">@randevu.BaslangicZamani.ToString("ddd HH.mm")–@randevu.BitisZamani.ToString("HH.mm")</div>
+                            <div class="small text-body-secondary">@($"{randevu.BaslangicZamani:ddd HH.mm}-{randevu.BitisZamani:HH.mm}")</div>
                         </td>
                         <td>
                             @randevu.EvcilHayvan?.Ad

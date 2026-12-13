@@ -7,7 +7,7 @@
 
 <h1 class="h3 mb-3">@ViewData["Title"]</h1>
 
-@* Form, sayfanın açıldığı adrese gönderilir: Ekle ya da Duzenle/5 *@
+@* Form açıldığı adrese gönderilir *@
 <form method="post" class="vk-panel vk-form-genis p-3 p-sm-4">
     <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
 
@@ -19,7 +19,7 @@
 
     <div class="d-flex gap-2">
         <button type="submit" class="btn btn-primary">Kaydet</button>
-        <a class="btn btn-outline-primary" asp-action="Index">İptal</a>
+        <a class="btn btn-outline-primary" asp-action="Index">Vazgeç</a>
     </div>
 </form>
 

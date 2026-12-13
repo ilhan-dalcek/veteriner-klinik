@@ -7,7 +7,7 @@
 
 <h1 class="h3 mb-3">@ViewData["Title"]</h1>
 
-@* Form, sayfanın açıldığı adrese gönderilir: Ekle ya da Duzenle/5 *@
+@* Form açıldığı adrese gönderilir *@
 <form method="post" class="vk-panel vk-form-genis p-3 p-sm-4">
     <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
 
@@ -33,7 +33,7 @@
         <legend class="h5 mb-1">Çalışma saatleri</legend>
         <p class="small text-body-secondary mb-2">Klinik o gün kapalıysa Açık düğmesini kapatın.</p>
 
-        <div class="row g-2 d-none d-sm-flex small text-body-secondary" aria-hidden="true">
+        <div class="row g-2 d-none d-sm-flex small text-body-secondary">
             <div class="col-sm-5">Gün</div>
             <div class="col-sm-3">Açılış</div>
             <div class="col-sm-4">Kapanış</div>
@@ -48,7 +48,7 @@
                     <span class="vk-gun-adi">@gunAdi</span>
                     <div class="form-check form-switch mb-0">
                         <input class="form-check-input" type="checkbox" role="switch" asp-for="Gunler[i].Acik" />
-                        <label class="form-check-label" asp-for="Gunler[i].Acik"><span class="visually-hidden">@gunAdi </span>Açık</label>
+                        <label class="form-check-label" asp-for="Gunler[i].Acik">Açık</label>
                     </div>
                 </div>
                 <div class="col-6 col-sm-3">
@@ -64,7 +64,7 @@
 
     <div class="d-flex gap-2 mt-4">
         <button type="submit" class="btn btn-primary">Kaydet</button>
-        <a class="btn btn-outline-primary" asp-action="Index">İptal</a>
+        <a class="btn btn-outline-primary" asp-action="Index">Vazgeç</a>
     </div>
 </form>
 

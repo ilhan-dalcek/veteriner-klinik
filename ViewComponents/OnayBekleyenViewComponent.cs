@@ -5,7 +5,7 @@ using VeterinerKlinik.Servisler;
 
 namespace VeterinerKlinik.ViewComponents;
 
-// Hekim menüsündeki rozet: onay bekleyen randevu sayısını kendisi getirir, sayfaların controller'ları bununla uğraşmaz
+// Hekim menüsündeki rozet, onay bekleyen randevu sayısını kendisi getirir
 public class OnayBekleyenViewComponent : ViewComponent
 {
     private readonly IRandevuServisi _randevuServisi;

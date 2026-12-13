@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace VeterinerKlinik.Models;
 
-// Klinik bilgileri; çalışma saatleri, hizmetler ve hekimler bir kliniğe bağlıdır
+// Klinik bilgileri. Çalışma saatleri, hizmetler ve hekimler kliniğe bağlıdır
 public class Klinik
 {
     public int Id { get; set; }

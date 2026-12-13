@@ -3,7 +3,7 @@ using VeterinerKlinik.Models;
 
 namespace VeterinerKlinik.ViewModels;
 
-// Müsaitlik sayfasındaki ekleme formu: gün ile 15'er dakikalık listeden seçilen başlangıç ve bitiş saati
+// Müsaitlik ekleme formu: gün, listeden seçilen başlangıç ve bitiş saati
 public class MusaitlikFormVM : IValidatableObject
 {
     [Display(Name = "Gün")]
@@ -18,7 +18,7 @@ public class MusaitlikFormVM : IValidatableObject
     [Required(ErrorMessage = "Bitiş saatini seçin.")]
     public TimeOnly? BitisSaati { get; set; }
 
-    // İki alana birden bakan kurallar; listede olmayan bir saat gönderilirse de burada yakalanır
+    // İki alana birden bakan kurallar, listede olmayan saat de burada yakalanır
     public IEnumerable<ValidationResult> Validate(ValidationContext baglam)
     {
         if (BaslangicSaati == null || BitisSaati == null)
@@ -37,7 +37,7 @@ public class MusaitlikFormVM : IValidatableObject
         }
     }
 
-    // Formdan verilen hekime ait yeni aralık oluşturulur; doğrulamadan sonra çağrıldığı için alanlar boş değildir
+    // Hekime ait yeni aralık oluşturulur, doğrulamadan sonra çağrılır
     public MusaitlikSaati AralikOlustur(int hekimId)
     {
         return new MusaitlikSaati

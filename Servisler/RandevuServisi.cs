@@ -5,7 +5,7 @@ using VeterinerKlinik.Yardimcilar;
 
 namespace VeterinerKlinik.Servisler;
 
-// IRandevuServisi'nin veritabanıyla çalışan hâli
+// Randevu kurallarını dener ve randevuları kaydeder
 public class RandevuServisi : IRandevuServisi
 {
     private readonly VeriTabani _veriTabani;
@@ -77,7 +77,7 @@ public class RandevuServisi : IRandevuServisi
             return "Randevu bulunamadı ya da artık değiştirilemez.";
         }
 
-        // Hizmet değişmez; randevu henüz kesinleşmediği için süre ve ücret hizmetten yeniden okunur
+        // Hizmet değişmez ama süre ve ücret yeniden okunur, randevu henüz kesin değil
         guncel.HizmetId = mevcut.HizmetId;
         var hata = await KurallariDeneAsync(guncel, sahipId);
         if (hata != null)
@@ -106,7 +106,7 @@ public class RandevuServisi : IRandevuServisi
             return false;
         }
 
-        // Kayıt silinmez; İptal edildi durumu hekimin saatini boşaltır
+        // Kayıt silinmez, İptal edildi durumu hekimin saatini boşaltır
         randevu.Durum = RandevuDurumu.IptalEdildi;
         await _veriTabani.SaveChangesAsync();
         return true;
@@ -211,7 +211,8 @@ public class RandevuServisi : IRandevuServisi
         return null;
     }
 
-    // Hekimin numarası sorguya yazılır; başka bir hekimin randevusu hiç yokmuş gibi bulunamaz. Admin için numara null gelir.
+    // Hekimin numarası sorguya yazılır, başka hekimin randevusu bulunamaz
+    // Admin için numara null gelir
     private async Task<bool> YanitlaAsync(int id, int? hekimId, RandevuDurumu yanit)
     {
         var randevu = await _veriTabani.Randevular.FirstOrDefaultAsync(kayit => kayit.Id == id
@@ -239,7 +240,8 @@ public class RandevuServisi : IRandevuServisi
                 .ThenInclude(hizmet => hizmet.Klinik);
     }
 
-    // Randevu alırken de değiştirirken de aynı kurallar sırayla denenir. Tutmayan kuralın nedeni döner, hepsi tutarsa null.
+    // Randevu alırken ve değiştirirken aynı kurallar sırayla denenir
+    // Tutmayan kuralın nedeni döner, hepsi tutarsa null
     private async Task<string?> KurallariDeneAsync(Randevu randevu, string sahipId)
     {
         var hizmet = await _veriTabani.Hizmetler.FindAsync(randevu.HizmetId);
@@ -248,7 +250,7 @@ public class RandevuServisi : IRandevuServisi
             return "Seçilen hizmet bulunamadı.";
         }
 
-        // Süre ve ücret o anki hizmetten kopyalanır; hizmet sonradan değişse de randevudaki değer kalır
+        // Süre ve ücret hizmetten kopyalanır, hizmet sonra değişse de randevu etkilenmez
         randevu.SureDakika = hizmet.SureDakika;
         randevu.Ucret = hizmet.Ucret;
 
@@ -278,8 +280,8 @@ public class RandevuServisi : IRandevuServisi
             return $"Hekim {HaftaGunleri.KucukHarfliAd(gun)} günleri randevu vermiyor.";
         }
 
-        // Randevu, başlangıcına hizmet süresi eklenerek aralıklardan birine baştan sona sığmalı.
-        // Gece yarısını geçen randevuda bitiş saati başlangıçtan küçük çıkar; böyle bir randevu hiçbir aralığa sığmaz.
+        // Randevu, hizmet süresiyle birlikte aralıklardan birine baştan sona sığmalı
+        // Gece yarısını geçen randevunun bitişi başlangıçtan küçük çıkar, hiçbir aralığa sığmaz
         var baslangicSaati = TimeOnly.FromDateTime(randevu.BaslangicZamani);
         var bitisSaati = baslangicSaati.AddMinutes(randevu.SureDakika);
         var sigiyor = baslangicSaati < bitisSaati
@@ -287,14 +289,14 @@ public class RandevuServisi : IRandevuServisi
         if (!sigiyor)
         {
             var araliklar = string.Join(", ", gununAraliklari
-                .Select(aralik => $"{aralik.BaslangicSaati:HH.mm}–{aralik.BitisSaati:HH.mm}"));
+                .Select(aralik => $"{aralik.BaslangicSaati:HH.mm}-{aralik.BitisSaati:HH.mm}"));
             return $"Hekim bu saatte müsait değil. {randevu.SureDakika} dakikalık randevu, hekimin " +
                 $"{HaftaGunleri.KucukHarfliAd(gun)} aralıklarından birine sığmalı: {araliklar}.";
         }
 
-        // Hekimin o günkü, saati dolduran randevuları; Reddedildi ve İptal edildi saati boşaltır.
-        // Değiştirilen randevu kendisiyle çakışmış sayılmaz; yeni randevunun numarası 0 olduğu için ona etkisi yok.
-        // Bitiş zamanının veritabanında sütunu olmadığı için çakışma bellekte kontrol edilir.
+        // Hekimin o günkü randevuları. Reddedildi ve İptal edildi saati boşaltır
+        // Değiştirilen randevu kendisiyle çakışmaz, yeni randevunun numarası zaten 0
+        // Bitiş zamanının veritabanında sütunu olmadığı için çakışma bellekte kontrol edilir
         var gununBasi = randevu.BaslangicZamani.Date;
         var ertesiGun = gununBasi.AddDays(1);
         var gununRandevulari = await _veriTabani.Randevular
@@ -305,12 +307,12 @@ public class RandevuServisi : IRandevuServisi
                     || eski.Durum == RandevuDurumu.Tamamlandi))
             .ToListAsync();
 
-        // İki randevu, her biri ötekinin bitişinden önce başlıyorsa çakışır; uç uca gelenler çakışmaz
+        // Her biri ötekinin bitişinden önce başlıyorsa iki randevu çakışır
         var cakisan = gununRandevulari.FirstOrDefault(eski =>
             randevu.BaslangicZamani < eski.BitisZamani && eski.BaslangicZamani < randevu.BitisZamani);
         if (cakisan != null)
         {
-            return $"Bu saat, hekimin {cakisan.BaslangicZamani:HH.mm}–{cakisan.BitisZamani:HH.mm} arasındaki randevusuyla çakışıyor.";
+            return $"Bu saat, hekimin {cakisan.BaslangicZamani:HH.mm}-{cakisan.BitisZamani:HH.mm} arasındaki randevusuyla çakışıyor.";
         }
 
         var hayvanUyeninMi = await _veriTabani.EvcilHayvanlar
@@ -323,7 +325,8 @@ public class RandevuServisi : IRandevuServisi
         return null;
     }
 
-    // Randevu, hayvanın sahibi üzerinden üyeye bağlanır; numarayı değiştiren üye başkasının randevusuna ulaşamaz
+    // Randevu hayvanın sahibi üzerinden üyeye bağlanır
+    // Adresteki numarayı değiştiren üye başkasının randevusuna ulaşamaz
     private IQueryable<Randevu> UyeninRandevulari(string sahipId)
     {
         return _veriTabani.Randevular.Where(randevu => randevu.EvcilHayvan!.SahipId == sahipId);

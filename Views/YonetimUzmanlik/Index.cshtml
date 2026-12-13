@@ -21,7 +21,7 @@ else
                 <tr>
                     <th scope="col">Uzmanlık alanı</th>
                     <th scope="col" class="text-end">Hekim</th>
-                    <th scope="col"><span class="visually-hidden">İşlemler</span></th>
+                    <th scope="col"></th>
                 </tr>
             </thead>
             <tbody>
@@ -30,7 +30,7 @@ else
                     <tr>
                         <td>@uzmanlik.Ad</td>
                         <td class="text-end">
-                            <a asp-controller="YonetimVeteriner" asp-action="Index" asp-route-uzmanlikId="@uzmanlik.Id">@uzmanlik.HekimSayisi<span class="visually-hidden"> hekimi göster</span></a>
+                            <a asp-controller="YonetimVeteriner" asp-action="Index" asp-route-uzmanlikId="@uzmanlik.Id">@uzmanlik.HekimSayisi</a>
                         </td>
                         <td class="text-end text-nowrap">
                             <a class="btn btn-sm btn-outline-primary" asp-action="Duzenle" asp-route-id="@uzmanlik.Id">Düzenle</a>

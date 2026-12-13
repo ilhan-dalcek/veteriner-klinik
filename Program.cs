@@ -29,16 +29,16 @@ builder.Services.AddControllersWithViews(secenekler =>
     mesajlar.SetNonPropertyAttemptedValueIsInvalidAccessor(deger => $"\"{deger}\" geçerli bir değer değil.");
 });
 
-// Veritabanı bağlamı; bağlantı dizesi appsettings.json'daki VeriTabani'dan okunur
+// Veritabanı bağlamı, bağlantı dizesi appsettings.json'dan okunur
 builder.Services.AddDbContext<VeriTabani>(secenekler =>
     secenekler.UseSqlServer(builder.Configuration.GetConnectionString("VeriTabani"),
-        // Birden çok liste tek sorguyla gelir (EF'nin varsayılanı); açıkça yazıldığı için uyarı çıkmaz
+        // Include'lar tek sorguyla gelir (EF'nin varsayılanı), açıkça yazılınca uyarı çıkmaz
         sqlSecenekleri => sqlSecenekleri.UseQuerySplittingBehavior(QuerySplittingBehavior.SingleQuery)));
 
 // Identity: kullanıcılar ve roller VeriTabani'ndaki AspNet tablolarında tutulur
 builder.Services.AddIdentity<Kullanici, IdentityRole>(secenekler =>
     {
-        // Admin şifresi "sau" olduğu için kurallar gevşek; üyelerden kayıt formunda 6 karakter istenir
+        // Admin şifresi "sau" olduğu için kurallar gevşek, üyelerden formda 6 karakter istenir
         secenekler.Password.RequiredLength = 3;
         secenekler.Password.RequireDigit = false;
         secenekler.Password.RequireLowercase = false;
@@ -63,7 +63,7 @@ builder.Services.ConfigureApplicationCookie(secenekler =>
     secenekler.ReturnUrlParameter = "donusAdresi";
 });
 
-// Servisler: iş kuralları burada; sayfalar, REST API ve MCP araçları aynı servisleri kullanır
+// Servisler: sayfalar, REST API ve MCP araçları aynı servisleri kullanır
 builder.Services.AddScoped<IKlinikServisi, KlinikServisi>();
 builder.Services.AddScoped<IHizmetServisi, HizmetServisi>();
 builder.Services.AddScoped<IUzmanlikServisi, UzmanlikServisi>();
@@ -78,7 +78,7 @@ builder.Services.AddScoped<IMuayeneServisi, MuayeneServisi>();
 builder.Services.AddScoped<IRaporServisi, RaporServisi>();
 builder.Services.AddScoped<IMcpAnahtarServisi, McpAnahtarServisi>();
 
-// Session: favori hekimler sunucunun belleğinde durur; tarayıcıda yalnızca anahtarı taşıyan çerez olur
+// Session: favori hekimler sunucunun belleğinde durur, tarayıcıda yalnızca çerezi olur
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(secenekler =>
 {
@@ -86,7 +86,7 @@ builder.Services.AddSession(secenekler =>
     secenekler.IdleTimeout = TimeSpan.FromMinutes(20);
 });
 
-// MCP sunucusu: yapay zekâ asistanı uygulamanın işlevlerini /mcp adresinden araç olarak çağırır.
+// MCP sunucusu: yapay zeka asistanı uygulamanın işlevlerini /mcp adresinden araç olarak çağırır.
 // Araç sonuçlarında Türkçe harfler kaçış dizisine çevrilmeden olduğu gibi yazılır.
 var mcpJsonAyarlari = new JsonSerializerOptions(McpJsonUtilities.DefaultOptions)
 {
@@ -140,21 +140,22 @@ app.UseAuthorization();
 // Session'ı okuyan her şey (controller'lar, view'lar) bu satırdan sonra çalışır
 app.UseSession();
 
-// /mcp isteklerinde kimliği giriş çerezi değil kişisel anahtar belirler; bu yüzden UseAuthentication'dan sonra gelir
+// /mcp isteklerinde kimliği çerez değil kişisel anahtar belirler
+// Bu yüzden UseAuthentication'dan sonra gelir
 app.UseMiddleware<McpAnahtarDenetimi>();
 
 app.MapStaticAssets();
 
-// id yalnızca sayı olabilir; /EvcilHayvan/Detay/abc gibi bir adres hiçbir action'a eşleşmez ve 404 döner
+// id yalnızca sayı olabilir, /EvcilHayvan/Detay/abc gibi bir adres 404 döner
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id:int?}")
     .WithStaticAssets();
 
-// MCP sunucusunun adresi; buraya yalnızca McpAnahtarDenetimi'nden geçen istekler ulaşır
+// MCP sunucusunun adresi, buraya yalnızca anahtar denetiminden geçen istek gelir
 app.MapMcp("/mcp");
-// Sunucu oturumsuz çalışır, GET ile bildirim akışı açmaz; MCP kuralı bu durumda 405 ister.
-// Yazılmasaydı geliştirme ortamında statik dosyaların yedek adresi 404 döndürürdü.
+// Sunucu oturumsuz çalıştığı için GET ile akış açmaz, MCP kuralı bu durumda 405 ister
+// Bu satır olmasa geliştirme ortamında 404 dönerdi
 app.MapGet("/mcp", () => Results.StatusCode(StatusCodes.Status405MethodNotAllowed));
 
 app.Run();

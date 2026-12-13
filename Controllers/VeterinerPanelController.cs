@@ -9,8 +9,8 @@ using VeterinerKlinik.Yardimcilar;
 
 namespace VeterinerKlinik.Controllers;
 
-// Hekimin kendi paneli; yalnızca Veteriner rolü girer.
-// Hekim adresteki bir numaradan değil giriş yapan hesaptan bulunur, böylece başka bir hekimin sayfası açılamaz.
+// Hekimin kendi paneli, yalnızca Veteriner rolü girer
+// Hekim adresten değil giriş yapan hesaptan bulunur, başka hekimin sayfası açılamaz
 [Authorize(Roles = Roller.Veteriner)]
 public class VeterinerPanelController : Controller
 {
@@ -43,7 +43,7 @@ public class VeterinerPanelController : Controller
             return await OturumuKapatAsync();
         }
 
-        // Haftalık özet salt okunur gösterilir; aralıklar Müsaitlik sayfasında eklenip silinir
+        // Haftalık özet yalnızca gösterilir, aralıklar Müsaitlik sayfasında değişir
         var tablo = await _musaitlikServisi.TabloyuGetirAsync(hekim.Id);
         if (tablo == null)
         {
@@ -65,7 +65,8 @@ public class VeterinerPanelController : Controller
         return await SayfayiGosterAsync(hekim.Id, new MusaitlikFormVM());
     }
 
-    // Formdaki alanlar Form.Gun adıyla gelir; parametrenin adı da form olduğu için model bağlama bu öneki kendisi kullanır
+    // Alanlar Form.Gun adıyla gelir
+    // Parametrenin adı da form olduğu için model bağlama bu öneki kendisi tanır
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> MusaitlikEkle(MusaitlikFormVM form)
@@ -89,7 +90,7 @@ public class VeterinerPanelController : Controller
             return await SayfayiGosterAsync(hekim.Id, form);
         }
 
-        TempData["Mesaj"] = $"{HaftaGunleri.Ad(aralik.Gun)} {aralik.BaslangicSaati:HH.mm}–{aralik.BitisSaati:HH.mm} eklendi.";
+        TempData["Mesaj"] = $"{HaftaGunleri.Ad(aralik.Gun)} {aralik.BaslangicSaati:HH.mm}-{aralik.BitisSaati:HH.mm} eklendi.";
         return RedirectToAction(nameof(Musaitlik));
     }
 
@@ -103,7 +104,7 @@ public class VeterinerPanelController : Controller
             return await OturumuKapatAsync();
         }
 
-        // Servis aralığı hekimin numarasıyla arar; başka bir hekimin aralık numarası gönderilse de silinmez
+        // Aralık hekimin numarasıyla aranır, başka hekimin aralığı silinemez
         var hata = await _musaitlikServisi.AralikSilAsync(hekim.Id, aralikId);
         if (hata != null)
         {
@@ -115,7 +116,7 @@ public class VeterinerPanelController : Controller
         return RedirectToAction(nameof(Musaitlik));
     }
 
-    // Hekimin randevuları; hangi listenin gösterileceği adresten gelir: VeterinerPanel/Randevular?suzgec=Bugun
+    // Hekimin randevuları, hangi listenin gösterileceği adresten gelir: ?suzgec=Bugun
     public async Task<IActionResult> Randevular(RandevuSuzgeci suzgec)
     {
         var hekim = await HekimiBulAsync();
@@ -139,7 +140,7 @@ public class VeterinerPanelController : Controller
             return await OturumuKapatAsync();
         }
 
-        // Servis randevuyu hekimin numarasıyla arar; başka bir hekimin randevu numarası gönderilirse 404 döner
+        // Randevu hekimin numarasıyla aranır, başka hekimin randevusu 404 döner
         var onaylandi = await _randevuServisi.RandevuOnaylaAsync(id, hekim.Id);
         if (!onaylandi)
         {
@@ -186,12 +187,12 @@ public class VeterinerPanelController : Controller
             return NotFound();
         }
 
-        // Ardından muayene notu sayfası açılır; not daha sonra listeden de girilebilir
+        // Ardından muayene notu sayfası açılır, not sonra listeden de girilebilir
         TempData["Mesaj"] = "Randevu tamamlandı.";
         return RedirectToAction(nameof(MuayeneNotu), new { id });
     }
 
-    // Tamamlanan randevunun muayene notu; not daha önce girildiyse form dolu gelir
+    // Tamamlanan randevunun muayene notu, daha önce girildiyse form dolu gelir
     [HttpGet]
     public async Task<IActionResult> MuayeneNotu(int id)
     {
@@ -229,7 +230,7 @@ public class VeterinerPanelController : Controller
             return await OturumuKapatAsync();
         }
 
-        // Form hatalı olsa bile başka hekimin randevusu için form gösterilmez
+        // Randevu bu hekimin değilse form hiç gösterilmez
         var randevu = await _muayeneServisi.TamamlananRandevuGetirAsync(id, hekim.Id);
         if (randevu == null)
         {
@@ -252,7 +253,7 @@ public class VeterinerPanelController : Controller
         return RedirectToAction(nameof(Randevular), new { suzgec = RandevuSuzgeci.Tumu });
     }
 
-    // Tamamlanan randevudaki hayvana aşı eklenir; adresteki numara randevunundur
+    // Tamamlanan randevudaki hayvana aşı eklenir, adresteki numara randevunundur
     [HttpGet]
     public async Task<IActionResult> AsiEkle(int id)
     {
@@ -288,7 +289,7 @@ public class VeterinerPanelController : Controller
             return NotFound();
         }
 
-        // Yeni kaydın numarasını veritabanı verir; adresteki randevu numarası aşıya geçmesin
+        // Adresteki numara randevunun, aşının numarasını veritabanı verir
         model.Id = 0;
 
         if (!ModelState.IsValid)
@@ -297,14 +298,14 @@ public class VeterinerPanelController : Controller
             return View(model);
         }
 
-        // Hekimin girdiği kayıt "Klinik" olarak saklanır; üye bunu değiştiremez
+        // Hekimin girdiği kayıt "Klinik" olarak saklanır, üye bunu değiştiremez
         await _asiServisi.AsiEkleAsync(model.KayitOlustur(randevu.EvcilHayvanId, AsiKaynagi.Klinik));
 
         TempData["Mesaj"] = $"{randevu.EvcilHayvan?.Ad} için aşı kaydı eklendi.";
         return RedirectToAction(nameof(Randevular), new { suzgec = RandevuSuzgeci.Tumu });
     }
 
-    // Giriş yapan hesabın hekim kaydı; hekim bu arada silinmişse null döner
+    // Giriş yapan hesabın hekim kaydı, hekim silinmişse null döner
     private async Task<Veteriner?> HekimiBulAsync()
     {
         var kullaniciId = _kullaniciYoneticisi.GetUserId(User);
@@ -316,7 +317,8 @@ public class VeterinerPanelController : Controller
         return await _veterinerServisi.KullanicininHekiminiGetirAsync(kullaniciId);
     }
 
-    // Admin hekimi silmişse çerez bir süre daha geçerli kalır ama hekim kaydı yoktur; oturum burada kapatılır
+    // Admin hekimi sildiyse çerez bir süre daha geçerlidir ama hekim kaydı yoktur
+    // Bu durumda oturum burada kapatılır
     private async Task<IActionResult> OturumuKapatAsync()
     {
         await _girisYoneticisi.SignOutAsync();
@@ -324,7 +326,7 @@ public class VeterinerPanelController : Controller
         return RedirectToAction("Giris", "Hesap");
     }
 
-    // Müsaitlik sayfası her açılışta yeniden hazırlanır; hata varsa form girilen değerlerle geri gelir
+    // Sayfa her seferinde yeniden hazırlanır, hatalı form girilen değerlerle gelir
     private async Task<IActionResult> SayfayiGosterAsync(int hekimId, MusaitlikFormVM form)
     {
         var tablo = await _musaitlikServisi.TabloyuGetirAsync(hekimId);

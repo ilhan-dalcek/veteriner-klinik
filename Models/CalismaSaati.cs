@@ -16,7 +16,7 @@ public class CalismaSaati
     public TimeOnly AcilisSaati { get; set; }
     public TimeOnly KapanisSaati { get; set; }
 
-    // Verilen aralık kliniğin bu günkü saatlerine sığıyor mu; hekimin müsaitlik aralıkları buna göre kontrol edilir
+    // Aralık kliniğin o günkü saatlerine sığıyor mu, hekim aralıkları bununla denetlenir
     public bool Kapsar(TimeOnly baslangic, TimeOnly bitis)
     {
         return AcilisSaati <= baslangic && bitis <= KapanisSaati;

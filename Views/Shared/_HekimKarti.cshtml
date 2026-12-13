@@ -1,6 +1,7 @@
 ﻿@model Veteriner
 @using VeterinerKlinik.Controllers
-@* Hekim kartı: klinik sayfasında ve favorilerde listelenir; ziyaretçiye hekimin e-postası ve telefonu gösterilmez *@
+@* Hekim kartı: klinik sayfasında ve favorilerde listelenir *@
+@* Ziyaretçiye hekimin e-postası ve telefonu gösterilmez *@
 @{
     // Hekimin müsait olduğu günler pazartesiden başlayarak kısa adlarıyla yazılır
     var calistigiGunler = HaftaGunleri.Sirali
@@ -8,7 +9,7 @@
         .Select(gun => HaftaGunleri.KisaAd(gun))
         .ToList();
 
-    // Kalp düğmesi yalnızca üyeye görünür; hekimin favoride olup olmadığı session'daki listeden okunur
+    // Kalp düğmesi yalnızca üyeye görünür, favori listesi session'dan okunur
     var uyeMi = User.IsInRole(Roller.Uye);
     var favoride = false;
     if (uyeMi)
@@ -44,7 +45,7 @@
     @if (calistigiGunler.Count > 0)
     {
         <p class="small mb-0 mt-1">
-            <i class="bi bi-calendar-week" aria-hidden="true"></i><span class="visually-hidden">Çalıştığı günler: </span>@string.Join(" · ", calistigiGunler)
+            <i class="bi bi-calendar-week" aria-hidden="true"></i>@string.Join(", ", calistigiGunler)
         </p>
     }
 </div>

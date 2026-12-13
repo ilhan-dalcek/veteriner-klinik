@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace VeterinerKlinik.ViewModels;
 
-// Klinik ekleme ve düzenleme formu; çalışma saatleri haftanın 7 günü için satır satır girilir
+// Klinik ekleme ve düzenleme formu, çalışma saatleri 7 gün için satır satır girilir
 public class KlinikFormVM
 {
     // 0 ise yeni klinik eklenir, değilse bu numaralı klinik düzenlenir
@@ -27,4 +27,40 @@ public class KlinikFormVM
 
     // Pazartesiden pazara 7 satır
     public List<CalismaGunuVM> Gunler { get; set; } = new List<CalismaGunuVM>();
+}
+
+// Klinik formundaki bir günün satırı: o gün açık mı, açılış ve kapanış saati
+public class CalismaGunuVM : IValidatableObject
+{
+    public DayOfWeek Gun { get; set; }
+
+    [Display(Name = "Açık")]
+    public bool Acik { get; set; }
+
+    // DataType.Time ile form bu alan için saat kutusu (type="time") çizer
+    [Display(Name = "Açılış saati")]
+    [DataType(DataType.Time)]
+    public TimeOnly? AcilisSaati { get; set; }
+
+    [Display(Name = "Kapanış saati")]
+    [DataType(DataType.Time)]
+    public TimeOnly? KapanisSaati { get; set; }
+
+    // İki alana birden bakan kural, kapalı günün saatlerine bakılmaz
+    public IEnumerable<ValidationResult> Validate(ValidationContext baglam)
+    {
+        if (!Acik)
+        {
+            yield break;
+        }
+
+        if (AcilisSaati == null || KapanisSaati == null)
+        {
+            yield return new ValidationResult("Açık günde açılış ve kapanış saati girilmeli.", new[] { nameof(KapanisSaati) });
+        }
+        else if (KapanisSaati <= AcilisSaati)
+        {
+            yield return new ValidationResult("Kapanış saati açılıştan sonra olmalı.", new[] { nameof(KapanisSaati) });
+        }
+    }
 }

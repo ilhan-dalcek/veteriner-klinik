@@ -8,7 +8,7 @@ using VeterinerKlinik.Yardimcilar;
 
 namespace VeterinerKlinik.Controllers.Yonetim;
 
-// Yönetim panelinde klinikler ve çalışma saatleri; yalnızca Admin rolü girebilir
+// Yönetim panelinde klinikler ve çalışma saatleri
 [Authorize(Roles = Roller.Admin)]
 public class YonetimKlinikController : Controller
 {
@@ -31,7 +31,7 @@ public class YonetimKlinikController : Controller
     {
         var model = new KlinikFormVM();
 
-        // Yeni klinikte hafta içi açık gelir; bütün günlere 09.00-18.00 önerilir
+        // Yeni klinikte hafta içi açık gelir, her güne 09.00-18.00 önerilir
         foreach (var gun in HaftaGunleri.Sirali)
         {
             model.Gunler.Add(new CalismaGunuVM
@@ -50,7 +50,7 @@ public class YonetimKlinikController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Ekle(KlinikFormVM model)
     {
-        // Yeni kaydın numarasını veritabanı verir; formdan gelen değer kullanılmaz
+        // Yeni kliniğin numarasını veritabanı verir
         model.Id = 0;
 
         if (!ModelState.IsValid)
@@ -86,7 +86,7 @@ public class YonetimKlinikController : Controller
             Telefon = klinik.Telefon
         };
 
-        // Kayıtlı saati olan gün açık gelir; kapalı günlere 09.00-18.00 önerilir
+        // Kayıtlı saati olan gün açık gelir, kapalı günlere 09.00-18.00 önerilir
         foreach (var gun in HaftaGunleri.Sirali)
         {
             var saat = klinik.CalismaSaatleri.FirstOrDefault(kayit => kayit.Gun == gun);
@@ -106,7 +106,7 @@ public class YonetimKlinikController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Duzenle(int id, KlinikFormVM model)
     {
-        // Düzenlenen kliniğin numarası adresten gelir (Duzenle/5)
+        // Numara adresten gelir
         model.Id = id;
 
         var klinik = await _klinikServisi.KlinikGetirAsync(id);
@@ -123,7 +123,7 @@ public class YonetimKlinikController : Controller
         var hata = await _klinikServisi.KlinikGuncelleAsync(FormdanKlinik(model));
         if (hata != null)
         {
-            // Hata klinik adıyla ya da hekimlerin müsaitliğiyle ilgili olabilir; formun üstünde gösterilir
+            // Hata klinik adıyla ya da hekimlerin müsaitliğiyle ilgili olabilir, formun üstünde çıkar
             ModelState.AddModelError(string.Empty, hata);
             return View("Form", model);
         }
@@ -132,7 +132,7 @@ public class YonetimKlinikController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // Silme onay sayfası; klinik silinemiyorsa nedeni ViewBag ile gösterilir
+    // Klinik silinemiyorsa nedeni ViewBag ile gönderilir
     [HttpGet]
     public async Task<IActionResult> Sil(int id)
     {
@@ -153,7 +153,7 @@ public class YonetimKlinikController : Controller
         var engel = await _klinikServisi.KlinikSilAsync(id);
         if (engel != null)
         {
-            // Onay sayfası açıkken kliniğe hizmet eklenmiş olabilir; sayfa nedeniyle yeniden açılır, klinik silinmişse 404 döner
+            // Klinik silinemediyse onay sayfası nedeniyle tekrar açılır
             return RedirectToAction(nameof(Sil), new { id });
         }
 
@@ -161,7 +161,7 @@ public class YonetimKlinikController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // Formdaki bilgilerden klinik kaydı oluşturulur; yalnızca açık günlerin saatleri alınır
+    // Formdan klinik kaydı oluşturulur, yalnızca açık günlerin saatleri alınır
     private static Klinik FormdanKlinik(KlinikFormVM model)
     {
         var klinik = new Klinik
@@ -172,7 +172,7 @@ public class YonetimKlinikController : Controller
             Telefon = model.Telefon.Trim()
         };
 
-        // Her gün en fazla bir kez alınır; istek değiştirilip aynı gün iki kez gelse de tek kayıt oluşur
+        // Her gün bir kez alınır, aynı gün iki kez gönderilse de tek kayıt oluşur
         foreach (var gun in HaftaGunleri.Sirali)
         {
             var satir = model.Gunler.FirstOrDefault(gunSatiri => gunSatiri.Gun == gun);

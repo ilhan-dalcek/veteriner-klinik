@@ -19,6 +19,6 @@ public class GirisVM
     [Display(Name = "Beni hatırla")]
     public bool BeniHatirla { get; set; }
 
-    // Giriş istenmeden önce açılmak istenen sayfa; girişten sonra oraya dönülür
+    // Girişten önce açılmak istenen sayfa, girişten sonra oraya dönülür
     public string? DonusAdresi { get; set; }
 }

@@ -2,15 +2,15 @@ using VeterinerKlinik.Models;
 
 namespace VeterinerKlinik.Servisler;
 
-// Aşı kayıtları; üye yalnızca kendi hayvanına kendisinin girdiği (Sahip beyanı) kaydı değiştirebilir
+// Aşı kayıtları. Üye yalnızca kendi girdiği (Sahip beyanı) kaydı değiştirebilir
 public interface IAsiServisi
 {
-    // Hayvan bilgisiyle gelir; kayıt yoksa, başka üyenin hayvanına aitse ya da kliniğin girdiği kayıtsa null
+    // Hayvanıyla birlikte gelir, başkasının ya da kliniğin kaydıysa null döner
     Task<AsiKaydi?> SahipKaydiGetirAsync(int id, string sahipId);
 
     Task AsiEkleAsync(AsiKaydi asi);
 
-    // Aşı adını ve tarihleri günceller; kayıt bu üyenin değiştirebileceği bir kayıt değilse false döner
+    // Aşı adını ve tarihleri günceller, üye bu kaydı değiştiremiyorsa false döner
     Task<bool> AsiGuncelleAsync(AsiKaydi guncel, string sahipId);
 
     // Kayıt bu üyenin değiştirebileceği bir kayıt değilse hiçbir şey silinmez, false döner

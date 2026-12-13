@@ -4,7 +4,7 @@ using VeterinerKlinik.Veri;
 
 namespace VeterinerKlinik.Servisler;
 
-// IAsiServisi'nin veritabanıyla çalışan hâli
+// Aşı kayıtlarını veritabanına ekler, günceller ve siler
 public class AsiServisi : IAsiServisi
 {
     private readonly VeriTabani _veriTabani;
@@ -37,7 +37,7 @@ public class AsiServisi : IAsiServisi
             return false;
         }
 
-        // Hayvan ve kaynak formdan gelmez, kayıttaki hâliyle kalır
+        // Hayvan ve kaynak formdan gelmez, kayıttaki haliyle kalır
         mevcut.AsiAdi = guncel.AsiAdi;
         mevcut.YapildigiTarih = guncel.YapildigiTarih;
         mevcut.SonrakiDozTarihi = guncel.SonrakiDozTarihi;

@@ -5,7 +5,7 @@ using VeterinerKlinik.Yardimcilar;
 
 namespace VeterinerKlinik.Servisler;
 
-// IKlinikServisi'nin veritabanıyla çalışan hâli
+// Klinikleri ve çalışma saatlerini veritabanında yönetir
 public class KlinikServisi : IKlinikServisi
 {
     private readonly VeriTabani _veriTabani;
@@ -26,7 +26,7 @@ public class KlinikServisi : IKlinikServisi
 
     public async Task<List<KlinikOzeti>> KlinikOzetleriniGetirAsync()
     {
-        // Select ile yalnızca gereken sütunlar alınır; hizmetler ve hekimler yüklenmeden veritabanında sayılır
+        // Select ile gereken sütunlar alınır, hizmet ve hekimler veritabanında sayılır
         return await _veriTabani.Klinikler
             .OrderBy(klinik => klinik.Ad)
             .Select(klinik => new KlinikOzeti(
@@ -40,7 +40,7 @@ public class KlinikServisi : IKlinikServisi
             .AsNoTracking()
             .Include(klinik => klinik.CalismaSaatleri)
             .Include(klinik => klinik.Hizmetler.OrderBy(hizmet => hizmet.Ad))
-            // Hekimler uzmanlıkları ve verdikleri hizmetlerle gelir; sıralama yalnızca ilk Include'da yazılır
+            // Hekimler uzmanlık ve hizmetleriyle gelir, sıralama ilk Include'da yazılır
             .Include(klinik => klinik.Veterinerler.OrderBy(hekim => hekim.Ad).ThenBy(hekim => hekim.Soyad))
                 .ThenInclude(hekim => hekim.UzmanlikAlanlari.OrderBy(uzmanlik => uzmanlik.Ad))
             .Include(klinik => klinik.Veterinerler)
@@ -174,13 +174,13 @@ public class KlinikServisi : IKlinikServisi
         return null;
     }
 
-    // Aynı adda başka bir klinik var mı; düzenlenen klinik kendisiyle karşılaştırılmaz
+    // Aynı adda başka klinik var mı
     private async Task<bool> AdKullaniliyorMuAsync(string ad, int haricTutulanId)
     {
         return await _veriTabani.Klinikler.AnyAsync(klinik => klinik.Ad == ad && klinik.Id != haricTutulanId);
     }
 
-    // Kliniğin hekimlerine ait aralıklar yeni çalışma saatlerine sığıyor mu; sığmayan ilk aralığın mesajı döner
+    // Hekim aralıkları yeni çalışma saatlerine sığıyor mu, sığmayan ilk aralık yazılır
     private async Task<string?> DisaridaKalanAralikAsync(Klinik guncel)
     {
         var araliklar = await _veriTabani.MusaitlikSaatleri
@@ -191,12 +191,12 @@ public class KlinikServisi : IKlinikServisi
 
         foreach (var aralik in araliklar)
         {
-            // Kapatılan günün yeni saati yoktur; o güne girilmiş her aralık dışarıda kalır
+            // Kapatılan günün saati yoktur, o günün her aralığı dışarıda kalır
             var yeniSaat = guncel.CalismaSaatleri.FirstOrDefault(saat => saat.Gun == aralik.Gun);
             if (yeniSaat == null || !yeniSaat.Kapsar(aralik.BaslangicSaati, aralik.BitisSaati))
             {
                 return $"Vet. Hek. {aralik.Veteriner!.Ad} {aralik.Veteriner.Soyad}: {HaftaGunleri.KucukHarfliAd(aralik.Gun)} "
-                    + $"{aralik.BaslangicSaati:HH.mm}–{aralik.BitisSaati:HH.mm} aralığı yeni saatlerin dışında kalıyor. Önce bu aralığı silin.";
+                    + $"{aralik.BaslangicSaati:HH.mm}-{aralik.BitisSaati:HH.mm} aralığı yeni saatlerin dışında kalıyor. Önce bu aralığı silin.";
             }
         }
 

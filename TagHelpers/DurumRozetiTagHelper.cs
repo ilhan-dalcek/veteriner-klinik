@@ -36,7 +36,7 @@ public class DurumRozetiTagHelper : TagHelper
                 break;
         }
 
-        // View'da etiket kendini kapatsa da çıktı açılış ve kapanış etiketiyle yazılır; yoksa metin görünmez
+        // Etiket kendini kapatsa da çıktı açılış ve kapanış etiketiyle yazılır, yoksa metin görünmez
         cikti.TagName = "span";
         cikti.TagMode = TagMode.StartTagAndEndTag;
         cikti.Attributes.SetAttribute("class", "vk-rozet " + renk);

@@ -31,18 +31,18 @@ else
                     <th scope="col">Hekim</th>
                     <th scope="col" class="text-end">Ücret</th>
                     <th scope="col">Durum</th>
-                    <th scope="col"><span class="visually-hidden">İşlemler</span></th>
+                    <th scope="col"></th>
                 </tr>
             </thead>
             <tbody>
                 @foreach (var randevu in Model)
                 {
-                    // Saati geçmiş randevu değiştirilemez ve iptal edilemez; servis bunu ayrıca denetler
+                    // Saati geçmiş randevu değiştirilemez ve iptal edilemez, servis de denetler
                     var saatiGelmedi = randevu.BaslangicZamani > simdi;
                     <tr>
                         <td class="text-nowrap">
                             @randevu.BaslangicZamani.ToString("d MMMM yyyy dddd")
-                            <div class="small text-body-secondary">@randevu.BaslangicZamani.ToString("HH.mm")–@randevu.BitisZamani.ToString("HH.mm")</div>
+                            <div class="small text-body-secondary">@($"{randevu.BaslangicZamani:HH.mm}-{randevu.BitisZamani:HH.mm}")</div>
                         </td>
                         <td>@randevu.EvcilHayvan?.Ad</td>
                         <td>
@@ -50,7 +50,7 @@ else
                             <div class="small text-body-secondary">@randevu.Hizmet?.Klinik?.Ad</div>
                         </td>
                         <td class="text-nowrap">@randevu.Veteriner?.Ad @randevu.Veteriner?.Soyad</td>
-                        <td class="text-end text-nowrap vk-tutar">@randevu.Ucret.ToString("C")</td>
+                        <td class="text-end text-nowrap">@randevu.Ucret.ToString("C")</td>
                         <td><durum-rozeti durum="@randevu.Durum" /></td>
                         <td class="text-end text-nowrap">
                             @if (randevu.Durum == RandevuDurumu.Bekliyor && saatiGelmedi)

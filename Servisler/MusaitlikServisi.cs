@@ -5,7 +5,7 @@ using VeterinerKlinik.Yardimcilar;
 
 namespace VeterinerKlinik.Servisler;
 
-// IMusaitlikServisi'nin veritabanıyla çalışan hâli
+// Hekimlerin müsaitlik aralıklarını ekler, siler ve haftalık tabloyu hazırlar
 public class MusaitlikServisi : IMusaitlikServisi
 {
     private readonly VeriTabani _veriTabani;
@@ -23,7 +23,7 @@ public class MusaitlikServisi : IMusaitlikServisi
             return null;
         }
 
-        // Günler pazartesiden başlar; her günün aralıkları başlangıç saatine göre sıralanır
+        // Günler pazartesiden başlar, aralıklar başlangıç saatine göre sıralanır
         var gunler = HaftaGunleri.Sirali
             .Select(gun => new MusaitlikGunu(
                 gun,
@@ -34,7 +34,7 @@ public class MusaitlikServisi : IMusaitlikServisi
                     .ToList()))
             .ToList();
 
-        return new MusaitlikTablosu(hekim.Id, $"{hekim.Ad} {hekim.Soyad}", hekim.Klinik.Ad,
+        return new MusaitlikTablosu($"{hekim.Ad} {hekim.Soyad}", hekim.Klinik.Ad,
             gunler, CeyrekSaatler.Listele(hekim.Klinik.CalismaSaatleri));
     }
 
@@ -66,15 +66,15 @@ public class MusaitlikServisi : IMusaitlikServisi
 
         if (!klinikSaati.Kapsar(aralik.BaslangicSaati, aralik.BitisSaati))
         {
-            return $"Aralık kliniğin {gunAdi} saatlerine ({klinikSaati.AcilisSaati:HH.mm}–{klinikSaati.KapanisSaati:HH.mm}) sığmıyor.";
+            return $"Aralık kliniğin {gunAdi} saatlerine ({klinikSaati.AcilisSaati:HH.mm}-{klinikSaati.KapanisSaati:HH.mm}) sığmıyor.";
         }
 
-        // İki aralık, her biri ötekinin bitişinden önce başlıyorsa çakışır; uç uca gelen aralıklar çakışmaz
+        // Her biri ötekinin bitişinden önce başlıyorsa iki aralık çakışır, uç uca gelenler çakışmaz
         var cakisan = hekim.MusaitlikSaatleri.FirstOrDefault(eski => eski.Gun == aralik.Gun
             && aralik.BaslangicSaati < eski.BitisSaati && eski.BaslangicSaati < aralik.BitisSaati);
         if (cakisan != null)
         {
-            return $"Bu aralık {gunAdi} {cakisan.BaslangicSaati:HH.mm}–{cakisan.BitisSaati:HH.mm} aralığıyla çakışıyor.";
+            return $"Bu aralık {gunAdi} {cakisan.BaslangicSaati:HH.mm}-{cakisan.BitisSaati:HH.mm} aralığıyla çakışıyor.";
         }
 
         _veriTabani.MusaitlikSaatleri.Add(aralik);
@@ -84,7 +84,7 @@ public class MusaitlikServisi : IMusaitlikServisi
 
     public async Task<string?> AralikSilAsync(int hekimId, int aralikId)
     {
-        // Aralık, hekimin numarasıyla birlikte aranır; başka bir hekimin aralığı bulunamaz
+        // Aralık hekimin numarasıyla birlikte aranır, başka hekimin aralığı bulunamaz
         var aralik = await _veriTabani.MusaitlikSaatleri
             .FirstOrDefaultAsync(kayit => kayit.Id == aralikId && kayit.VeterinerId == hekimId);
         if (aralik == null)
@@ -92,7 +92,7 @@ public class MusaitlikServisi : IMusaitlikServisi
             return "Aralık bulunamadı.";
         }
 
-        // Hekimin ileri tarihli ve saati dolduran randevuları alınır; haftanın günü bellekte karşılaştırılır
+        // Hekimin ileri tarihli, saati dolduran randevuları alınır. Gün bellekte karşılaştırılır
         var simdi = DateTime.Now;
         var randevular = await _veriTabani.Randevular
             .AsNoTracking()

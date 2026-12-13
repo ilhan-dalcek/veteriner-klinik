@@ -5,12 +5,12 @@ using VeterinerKlinik.Servisler;
 
 namespace VeterinerKlinik.Controllers.Api;
 
-// Yönetim raporlarının API'si; HTML yerine JSON döndürür, yalnızca Admin rolü çağırabilir.
-// Giriş yoksa 401, yetki yoksa 403 döner; [ApiController] olduğu için giriş sayfasına yönlendirilmez.
+// Yönetim raporlarının API'si, yalnızca Admin rolü çağırabilir
+// Giriş yoksa 401, yetki yoksa 403 döner, giriş sayfasına yönlendirilmez
 [ApiController]
 [Route("api/raporlar")]
 [Authorize(Roles = Roller.Admin)]
-// 401 ve 403 cevaplarına sitenin HTML hata sayfası eklenmesin (Program.cs'teki UseStatusCodePagesWithReExecute)
+// Hata kodlarına sitenin HTML hata sayfası eklenmesin
 [SkipStatusCodePages]
 public class RaporlarController : ControllerBase
 {

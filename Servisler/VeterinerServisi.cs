@@ -6,7 +6,7 @@ using VeterinerKlinik.Veri;
 
 namespace VeterinerKlinik.Servisler;
 
-// IVeterinerServisi'nin veritabanı ve Identity ile çalışan hâli
+// Hekimleri ve hekimlerin giriş hesaplarını yönetir
 public class VeterinerServisi : IVeterinerServisi
 {
     private readonly VeriTabani _veriTabani;
@@ -33,7 +33,7 @@ public class VeterinerServisi : IVeterinerServisi
             sorgu = sorgu.Where(hekim => hekim.UzmanlikAlanlari.Any(uzmanlik => uzmanlik.Id == uzmanlikId.Value));
         }
 
-        // Select ile yalnızca listede gösterilenler alınır; uzmanlık adları her hekim için ayrı bir liste olur
+        // Select ile listede gösterilenler alınır, uzmanlık adları her hekim için bir liste olur
         return await sorgu
             .OrderBy(hekim => hekim.Klinik!.Ad)
             .ThenBy(hekim => hekim.Ad)
@@ -74,7 +74,7 @@ public class VeterinerServisi : IVeterinerServisi
 
     public async Task<List<Veteriner>> FavoriHekimleriGetirAsync(List<int> idler)
     {
-        // Contains SQL'de IN olur; müsaitlik saatleri kartta çalıştığı günleri göstermek için gelir
+        // Contains SQL'de IN olur, müsaitlik saatleri kartta günleri göstermek için gelir
         return await _veriTabani.Veterinerler
             .AsNoTracking()
             .Where(hekim => idler.Contains(hekim.Id))
@@ -102,10 +102,10 @@ public class VeterinerServisi : IVeterinerServisi
             return secimHatasi;
         }
 
-        // Hesap, rol ve hekim kaydı tek işlemde yazılır; CommitAsync'e ulaşılmazsa hepsi geri alınır
+        // Hesap, rol ve hekim kaydı tek işlemde yazılır, CommitAsync'e varılmazsa hepsi geri alınır
         using var islem = await _veriTabani.Database.BeginTransactionAsync();
 
-        // Kullanıcı adı olarak e-posta kullanılır; ad soyad menüde görünsün diye hesaba da yazılır
+        // Kullanıcı adı e-postadır, ad soyad menüde görünsün diye hesaba da yazılır
         var kullanici = new Kullanici
         {
             UserName = eposta,
@@ -144,7 +144,7 @@ public class VeterinerServisi : IVeterinerServisi
             return "Hekim bulunamadı.";
         }
 
-        // Hizmetler hekimin kayıtlı kliniğine göre süzülür; formdan gelen klinik kullanılmaz
+        // Hizmetler hekimin kayıtlı kliniğine göre süzülür, formdaki klinik kullanılmaz
         var secimHatasi = await SecimleriYukleAsync(mevcut, uzmanlikIdleri, hizmetIdleri);
         if (secimHatasi != null)
         {
@@ -155,7 +155,7 @@ public class VeterinerServisi : IVeterinerServisi
         mevcut.Soyad = guncel.Soyad;
         mevcut.Telefon = guncel.Telefon;
 
-        // Hesaptaki ad soyad da değişir; hekimin menüdeki adı bir sonraki girişte yenilenir
+        // Hesaptaki ad soyad da değişir, menüdeki ad bir sonraki girişte yenilenir
         if (mevcut.Kullanici != null)
         {
             mevcut.Kullanici.Ad = guncel.Ad;
@@ -229,7 +229,7 @@ public class VeterinerServisi : IVeterinerServisi
             .Where(hizmet => hizmetIdleri.Contains(hizmet.Id) && hizmet.KlinikId == hekim.KlinikId)
             .ToListAsync();
 
-        // Eski seçimler boşaltılıp yenileri eklenir; EF Core ara tabloya yalnızca farkı yazar
+        // Eski seçimler boşaltılıp yenileri eklenir, EF Core ara tabloya yalnızca farkı yazar
         hekim.UzmanlikAlanlari.Clear();
         foreach (var uzmanlik in uzmanliklar)
         {

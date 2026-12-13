@@ -172,14 +172,14 @@ public class HesapController : Controller
             return View(model);
         }
 
-        // Şifre değişince güvenlik damgası da değişir; çerez yenilenir ve kullanıcı oturumda kalır
+        // Şifre değişince güvenlik damgası da değişir, çerez yenilenince oturum açık kalır
         await _girisYoneticisi.RefreshSignInAsync(kullanici);
 
         TempData["Mesaj"] = "Şifreniz değiştirildi.";
         return RedirectToAction("Index", "Home");
     }
 
-    // Üye, yapay zekâ asistanını uygulamaya bağlamak için kişisel anahtarını buradan alır
+    // Üye, yapay zeka asistanını uygulamaya bağlamak için kişisel anahtarını buradan alır
     [Authorize(Roles = Roller.Uye)]
     [HttpGet]
     public async Task<IActionResult> McpAnahtari()
@@ -187,7 +187,7 @@ public class HesapController : Controller
         var model = new McpAnahtariVM
         {
             AnahtarVar = await _mcpAnahtarServisi.AnahtarVarMiAsync(KullaniciId()),
-            // Anahtar yalnızca oluşturulduktan hemen sonraki açılışta gelir; sayfa yenilenince görünmez
+            // Anahtar yalnızca oluşturulduktan sonraki ilk açılışta gelir, yenileyince görünmez
             YeniAnahtar = TempData["YeniAnahtar"] as string,
             McpAdresi = $"{Request.Scheme}://{Request.Host}/mcp"
         };
@@ -205,7 +205,7 @@ public class HesapController : Controller
             return NotFound();
         }
 
-        // Anahtar yönlendirmeden sonraki sayfada bir kez gösterilir; veritabanında yalnızca özeti kalır
+        // Anahtar sonraki sayfada bir kez gösterilir, veritabanında yalnızca özeti kalır
         TempData["YeniAnahtar"] = anahtar;
         return RedirectToAction(nameof(McpAnahtari));
     }

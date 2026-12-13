@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace VeterinerKlinik.Controllers;
 
-// Açık ve koyu tema arasında geçiş; seçim "tema" çerezinde saklanır
+// Açık ve koyu tema arasında geçiş, seçim "tema" çerezinde saklanır
 public class TemaController : Controller
 {
     [HttpPost]

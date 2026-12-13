@@ -53,9 +53,9 @@
         return uzantiUygun && dosya.size > 0 && dosya.size <= 2 * 1024 * 1024;
     });
 
-    // Onay kutusu grubunda en az bir seçim (hekimin uzmanlıkları gibi).
-    // Unobtrusive kütüphanesi "required" kuralını onay kutularında atladığı için ayrı bir kural adı kullanılır;
-    // kural jQuery Validation'ın required kuralına bağlanır, o da aynı adlı kutulardan biri işaretli mi diye bakar.
+    // Onay kutusu grubunda en az bir seçim, hekimin uzmanlıkları gibi
+    // Unobtrusive onay kutularında required kuralını atladığı için ayrı ad verilir
+    // Kural jQuery Validation'ın required kuralına bağlanır, o da aynı adlı kutulara bakar
     if ($.validator.unobtrusive) {
         $.validator.unobtrusive.adapters.add('enazbir', function (secenekler) {
             secenekler.rules.required = true;

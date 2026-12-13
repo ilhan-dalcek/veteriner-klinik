@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace VeterinerKlinik.Yardimcilar;
 
-// Session yalnızca metin ve sayı saklar; liste gibi nesneler JSON metnine çevrilerek yazılır
+// Session yalnızca metin ve sayı saklar, liste JSON metnine çevrilerek yazılır
 public static class SessionUzantilari
 {
     public static void NesneYaz<T>(this ISession session, string anahtar, T deger)

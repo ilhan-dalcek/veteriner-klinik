@@ -8,8 +8,9 @@ using VeterinerKlinik.ViewModels;
 
 namespace VeterinerKlinik.Controllers;
 
-// Üyenin kendi hayvanlarına girdiği aşı kayıtları; yalnızca Üye rolü girer.
-// Hayvan adresten, kaynak sunucudan alınır; başkasının hayvanı ya da kliniğin girdiği kayıt 404 döner.
+// Üyenin kendi hayvanlarına girdiği aşı kayıtları, yalnızca Üye rolü girer
+// Hayvan adresten, kaynak sunucudan alınır
+// Başkasının hayvanı ya da kliniğin girdiği kayıt 404 döner
 [Authorize(Roles = Roller.Uye)]
 public class AsiController : Controller
 {
@@ -50,7 +51,7 @@ public class AsiController : Controller
             return NotFound();
         }
 
-        // Yeni kaydın numarasını veritabanı verir; formdan gelen değer kullanılmaz
+        // Yeni kaydın numarasını veritabanı verir, formdan gelen değer kullanılmaz
         model.Id = 0;
 
         if (!ModelState.IsValid)
@@ -115,7 +116,7 @@ public class AsiController : Controller
         return RedirectToAction("Detay", "EvcilHayvan", new { id = mevcut.EvcilHayvanId });
     }
 
-    // Hayvan detayındaki tablodan gönderilir; ayrı bir onay sayfası yoktur
+    // Hayvan detayındaki tablodan gönderilir, ayrı onay sayfası yoktur
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Sil(int id)
@@ -139,7 +140,7 @@ public class AsiController : Controller
         return RedirectToAction("Detay", "EvcilHayvan", new { id = asi.EvcilHayvanId });
     }
 
-    // Giriş yapan üyenin numarası; sayfa [Authorize] ile korunduğu için boş gelmez
+    // Giriş yapan üyenin numarası
     private string SahipId()
     {
         return _kullaniciYoneticisi.GetUserId(User) ?? string.Empty;

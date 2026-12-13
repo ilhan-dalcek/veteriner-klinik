@@ -3,7 +3,8 @@ using VeterinerKlinik.Models;
 
 namespace VeterinerKlinik.ViewModels;
 
-// Randevu alma ve düzenleme formu: hizmet önceki adımda seçilir, düzenlemede değişmez; hekim, tarih, saat ve hayvan bu formda seçilir
+// Randevu alma ve düzenleme formu. Hizmet önceki adımda seçilir, düzenlemede değişmez
+// Hekim, tarih, saat ve hayvan bu formda seçilir
 public class RandevuFormVM
 {
     // 0 ise yeni randevu alınır, değilse bu numaralı randevu değiştirilir
@@ -28,7 +29,7 @@ public class RandevuFormVM
     [Required(ErrorMessage = "Bir hayvan seçin.")]
     public int? EvcilHayvanId { get; set; }
 
-    // Seçilen tarih ve saat tek bir randevu anı olur; doğrulamadan sonra çağrıldığı için alanlar boş değildir
+    // Tarih ve saat tek randevu anı olur, doğrulamadan sonra çağrıldığı için alanlar dolu
     public Randevu RandevuOlustur()
     {
         return new Randevu

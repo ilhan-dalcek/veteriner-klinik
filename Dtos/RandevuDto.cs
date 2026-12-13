@@ -2,7 +2,7 @@ using VeterinerKlinik.Models;
 
 namespace VeterinerKlinik.Dtos;
 
-// API'nin döndürdüğü randevu: yalnızca gösterilecek alanlar; hayvan sahibinin bilgileri dışarı çıkmaz
+// API'nin döndürdüğü randevu, hayvan sahibinin bilgileri dışarı çıkmaz
 public class RandevuDto
 {
     public int Id { get; set; }
@@ -14,7 +14,7 @@ public class RandevuDto
     public string Hekim { get; set; } = string.Empty;
     public string Hizmet { get; set; } = string.Empty;
 
-    // Entity'den yalnızca gösterilecek alanlar alınır; randevu API'si ve MCP aracı aynı dönüşümü kullanır
+    // Entity'den gösterilecek alanlar alınır, API ve MCP aracı aynı dönüşümü kullanır
     public static RandevuDto Olustur(Randevu randevu)
     {
         return new RandevuDto

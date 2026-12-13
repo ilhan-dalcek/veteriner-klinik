@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace VeterinerKlinik.ViewModels;
 
-// Üye olma formunun modeli; hata mesajları hem tarayıcıda hem sunucuda Türkçe görünür
+// Üye olma formunun modeli, hata mesajları tarayıcıda ve sunucuda Türkçe
 public class KayitVM
 {
     [Required(ErrorMessage = "Ad zorunludur.")]
@@ -19,7 +19,7 @@ public class KayitVM
     [StringLength(256, ErrorMessage = "E-posta en fazla 256 karakter olabilir.")]
     public string Eposta { get; set; } = string.Empty;
 
-    // Identity en az 3 karakter kabul eder (admin şifresi sau); üyelerden 6 istenir
+    // Identity 3 karakteri kabul eder (admin şifresi sau), üyelerden 6 istenir
     [Display(Name = "Şifre")]
     [Required(ErrorMessage = "Şifre zorunludur.")]
     [StringLength(100, MinimumLength = 6, ErrorMessage = "Şifre 6 ile 100 karakter arasında olmalı.")]

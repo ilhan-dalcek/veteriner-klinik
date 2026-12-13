@@ -4,7 +4,7 @@ using VeterinerKlinik.Veri;
 
 namespace VeterinerKlinik.Servisler;
 
-// IMuayeneServisi'nin veritabanıyla çalışan hâli
+// Muayene notlarını kaydeder ve muayene geçmişini getirir
 public class MuayeneServisi : IMuayeneServisi
 {
     private readonly VeriTabani _veriTabani;
@@ -53,7 +53,7 @@ public class MuayeneServisi : IMuayeneServisi
 
     public async Task<List<Randevu>> MuayeneGecmisiGetirAsync(int hayvanId, string sahipId)
     {
-        // Numara tek başına yetmez; hayvanın sahibi de giriş yapan üye olmalı
+        // Hayvanın sahibi de bu üye olmalı
         return await _veriTabani.Randevular
             .AsNoTracking()
             .Include(randevu => randevu.Veteriner)
@@ -66,7 +66,7 @@ public class MuayeneServisi : IMuayeneServisi
             .ToListAsync();
     }
 
-    // Hekimin tamamladığı randevular; başka bir hekimin randevu numarası gönderilse de bulunamaz
+    // Hekimin tamamladığı randevular, başka hekimin randevusu bulunamaz
     private IQueryable<Randevu> TamamlananRandevular(int hekimId)
     {
         return _veriTabani.Randevular

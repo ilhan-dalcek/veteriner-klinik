@@ -8,7 +8,7 @@ using VeterinerKlinik.ViewModels;
 
 namespace VeterinerKlinik.Controllers.Yonetim;
 
-// Yönetim panelinde kliniklerin hizmetleri; yalnızca Admin rolü girebilir
+// Yönetim panelinde kliniklerin hizmetleri
 [Authorize(Roles = Roller.Admin)]
 public class YonetimHizmetController : Controller
 {
@@ -21,7 +21,7 @@ public class YonetimHizmetController : Controller
         _klinikServisi = klinikServisi;
     }
 
-    // klinikId adres çubuğundan gelir (?klinikId=3); boşsa bütün hizmetler listelenir
+    // klinikId adresten gelir (?klinikId=3), boşsa bütün hizmetler listelenir
     public async Task<IActionResult> Index(int? klinikId)
     {
         await KlinikListesiniHazirlaAsync(klinikId);
@@ -43,7 +43,7 @@ public class YonetimHizmetController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Ekle(HizmetFormVM model)
     {
-        // Yeni kaydın numarasını veritabanı verir; formdan gelen değer kullanılmaz
+        // Yeni hizmetin numarasını veritabanı verir
         model.Id = 0;
 
         if (!ModelState.IsValid)
@@ -89,7 +89,7 @@ public class YonetimHizmetController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Duzenle(int id, HizmetFormVM model)
     {
-        // Düzenlenen hizmetin numarası adresten gelir (Duzenle/5)
+        // Numara adresten gelir
         model.Id = id;
 
         var hizmet = await _hizmetServisi.HizmetGetirAsync(id);
@@ -116,7 +116,7 @@ public class YonetimHizmetController : Controller
         return RedirectToAction(nameof(Index), new { klinikId = hizmet.KlinikId });
     }
 
-    // Silme onay sayfası; hizmet silinemiyorsa nedeni, hekimler veriyorsa uyarı ViewBag ile gösterilir
+    // Hizmet silinemiyorsa nedeni, hekimler veriyorsa uyarı ViewBag ile gönderilir
     [HttpGet]
     public async Task<IActionResult> Sil(int id)
     {
@@ -138,7 +138,7 @@ public class YonetimHizmetController : Controller
         var engel = await _hizmetServisi.HizmetSilAsync(id);
         if (engel != null)
         {
-            // Onay sayfası açıkken hizmetle randevu alınmış olabilir; sayfa nedeniyle yeniden açılır, hizmet silinmişse 404 döner
+            // Hizmet silinemediyse onay sayfası nedeniyle tekrar açılır
             return RedirectToAction(nameof(Sil), new { id });
         }
 
@@ -153,16 +153,16 @@ public class YonetimHizmetController : Controller
         ViewBag.Klinikler = new SelectList(klinikler, nameof(Klinik.Id), nameof(Klinik.Ad), seciliKlinikId);
     }
 
-    // Formdaki bilgilerden hizmet kaydı oluşturulur; doğrulama geçtiyse boş değer kalmaz
+    // Formdan hizmet kaydı oluşturulur, doğrulama geçtiyse boş alan kalmaz
     private static Hizmet FormdanHizmet(HizmetFormVM model)
     {
         return new Hizmet
         {
             Id = model.Id,
-            KlinikId = model.KlinikId ?? 0,
+            KlinikId = model.KlinikId.GetValueOrDefault(),
             Ad = model.Ad.Trim(),
-            SureDakika = model.SureDakika ?? 0,
-            Ucret = model.Ucret ?? 0
+            SureDakika = model.SureDakika.GetValueOrDefault(),
+            Ucret = model.Ucret.GetValueOrDefault()
         };
     }
 }

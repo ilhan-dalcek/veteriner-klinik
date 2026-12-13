@@ -10,7 +10,7 @@
 <div class="vk-panel vk-form-genis p-3 p-sm-4">
     <dl class="row mb-0">
         <dt class="col-sm-3">Tarih</dt>
-        <dd class="col-sm-9">@Model.BaslangicZamani.ToString("d MMMM yyyy dddd HH.mm")–@Model.BitisZamani.ToString("HH.mm")</dd>
+        <dd class="col-sm-9">@($"{Model.BaslangicZamani:d MMMM yyyy dddd HH.mm}-{Model.BitisZamani:HH.mm}")</dd>
         <dt class="col-sm-3">Hayvan</dt>
         <dd class="col-sm-9">@Model.EvcilHayvan?.Ad</dd>
         <dt class="col-sm-3">Sahibi</dt>

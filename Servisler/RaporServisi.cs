@@ -5,7 +5,7 @@ using VeterinerKlinik.Veri;
 
 namespace VeterinerKlinik.Servisler;
 
-// IRaporServisi'nin veritabanıyla çalışan hâli
+// Hizmet raporunu veritabanında LINQ ile hesaplar
 public class RaporServisi : IRaporServisi
 {
     private readonly VeriTabani _veriTabani;
@@ -44,7 +44,7 @@ public class RaporServisi : IRaporServisi
             sorgu = sorgu.Where(randevu => randevu.BaslangicZamani < ertesiGun);
         }
 
-        // Randevular hizmet adına göre gruplanır; ciro yalnızca tamamlanan randevuların ücretinden hesaplanır
+        // Randevular hizmet adına göre gruplanır, ciro tamamlananların ücretinden hesaplanır
         return await sorgu
             .GroupBy(randevu => randevu.Hizmet!.Ad)
             .Select(grup => new HizmetRaporuDto

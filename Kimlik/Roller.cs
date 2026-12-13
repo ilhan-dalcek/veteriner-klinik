@@ -1,6 +1,6 @@
 namespace VeterinerKlinik.Kimlik;
 
-// Uygulamadaki rollerin adları; [Authorize(Roles = ...)] gibi yerlerde yazım hatasını önler
+// Uygulamadaki rollerin adları, [Authorize] içinde yazım hatasını önler
 public static class Roller
 {
     public const string Admin = "Admin";

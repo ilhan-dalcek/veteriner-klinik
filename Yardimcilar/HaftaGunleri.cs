@@ -5,7 +5,7 @@ namespace VeterinerKlinik.Yardimcilar;
 // Haftanın günlerini ekranda pazartesiden başlayarak ve Türkçe adlarıyla göstermek için
 public static class HaftaGunleri
 {
-    // DayOfWeek pazardan başlar (Sunday = 0); hafta pazartesi başladığı için sıra elle verilir
+    // DayOfWeek pazardan başlar (Sunday = 0), hafta pazartesi başlasın diye sıra elle verilir
     public static readonly DayOfWeek[] Sirali = new[]
     {
         DayOfWeek.Monday,

@@ -9,8 +9,8 @@
 <h1 class="h3 mb-1">Hizmet raporu</h1>
 <p class="text-body-secondary mb-3">Hizmete göre randevu sayısı ve ciro. Reddedilen ve iptal edilen randevular sayılmaz; ciro tamamlanan randevuların ücretinden hesaplanır.</p>
 
-@* Form sunucuya gönderilmez. rapor.js süzgeçleri data-api-adresi'ndeki rapor API'sine gönderir ve gelen satırları tabloya yazar.
-   Alanların adları API'nin parametre adlarıyla aynıdır: klinikId, baslangic, bitis. *@
+@* Form sunucuya gönderilmez, rapor.js süzgeçleri data-api-adresi'ndeki API'ye yollar *@
+@* Alan adları API'nin parametreleriyle aynı: klinikId, baslangic, bitis *@
 <form id="raporFormu" class="d-flex flex-wrap align-items-end gap-2 mb-3" data-api-adresi="@Url.Action("Hizmetler", "Raporlar")">
     <div>
         <label for="klinikId" class="form-label small mb-1">Klinik</label>

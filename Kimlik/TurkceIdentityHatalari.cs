@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace VeterinerKlinik.Kimlik;
 
-// Identity hata mesajlarının Türkçesi; yalnızca bizim akışta çıkabilecek mesajlar ezilir
+// Identity hata mesajlarının Türkçesi, yalnızca uygulamada çıkabilenler değiştirildi
 public class TurkceIdentityHatalari : IdentityErrorDescriber
 {
     public override IdentityError DefaultError()

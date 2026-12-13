@@ -9,7 +9,7 @@ using VeterinerKlinik.Yardimcilar;
 
 namespace VeterinerKlinik.Controllers.Yonetim;
 
-// Yönetim panelinde hekimler ve hekimlerin giriş hesapları; yalnızca Admin rolü girebilir
+// Yönetim panelinde hekimler ve hekimlerin giriş hesapları
 [Authorize(Roles = Roller.Admin)]
 public class YonetimVeterinerController : Controller
 {
@@ -29,7 +29,7 @@ public class YonetimVeterinerController : Controller
         _musaitlikServisi = musaitlikServisi;
     }
 
-    // Süzgeçler adres çubuğundan gelir (?klinikId=1&uzmanlikId=2); boş bırakılan süzgeç uygulanmaz
+    // Süzgeçler adresten gelir (?klinikId=1&uzmanlikId=2), boş olan uygulanmaz
     public async Task<IActionResult> Index(int? klinikId, int? uzmanlikId)
     {
         var klinikler = await _klinikServisi.KlinikleriListeleAsync();
@@ -43,7 +43,7 @@ public class YonetimVeterinerController : Controller
         return View(hekimler);
     }
 
-    // Önce klinik seçilir; hizmet kutuları seçilen kliniğin hizmetlerinden oluşur
+    // Önce klinik seçilir, hizmet kutuları o kliniğin hizmetlerinden oluşur
     [HttpGet]
     public async Task<IActionResult> Ekle(int? klinikId)
     {
@@ -55,7 +55,7 @@ public class YonetimVeterinerController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Ekle(VeterinerEkleVM model)
     {
-        // Yeni kaydın numarasını veritabanı verir; formdan gelen değer kullanılmaz
+        // Yeni hekimin numarasını veritabanı verir
         model.Id = 0;
 
         if (!ModelState.IsValid)
@@ -105,7 +105,7 @@ public class YonetimVeterinerController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Duzenle(int id, VeterinerFormVM model)
     {
-        // Düzenlenen hekimin numarası adresten gelir (Duzenle/5)
+        // Numara adresten gelir
         model.Id = id;
 
         var hekim = await _veterinerServisi.VeterinerGetirAsync(id);
@@ -135,7 +135,7 @@ public class YonetimVeterinerController : Controller
         return RedirectToAction(nameof(Index), new { klinikId = hekim.KlinikId });
     }
 
-    // Silme onay sayfası; hekim silinemiyorsa nedeni ViewBag ile gösterilir
+    // Hekim silinemiyorsa nedeni ViewBag ile gönderilir
     [HttpGet]
     public async Task<IActionResult> Sil(int id)
     {
@@ -156,7 +156,7 @@ public class YonetimVeterinerController : Controller
         var engel = await _veterinerServisi.VeterinerSilAsync(id);
         if (engel != null)
         {
-            // Onay sayfası açıkken hekime randevu alınmış olabilir; sayfa nedeniyle yeniden açılır, hekim silinmişse 404 döner
+            // Hekim silinemediyse onay sayfası nedeniyle tekrar açılır
             return RedirectToAction(nameof(Sil), new { id });
         }
 
@@ -164,13 +164,13 @@ public class YonetimVeterinerController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // Hekimin müsaitlik saatleri; hekim panelindeki sayfayla aynı görünüm kullanılır
+    // Hekimin müsaitlik saatleri, hekim panelindeki görünüm kullanılır
     public async Task<IActionResult> Musaitlik(int id)
     {
         return await MusaitlikSayfasiAsync(id, new MusaitlikFormVM());
     }
 
-    // Formdaki alanlar Form.Gun adıyla gelir; parametrenin adı da form olduğu için model bağlama bu öneki kendisi kullanır
+    // Alanlar Form.Gun adıyla gelir, parametrenin adı bu yüzden form
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> MusaitlikEkle(int id, MusaitlikFormVM form)
@@ -188,7 +188,7 @@ public class YonetimVeterinerController : Controller
             return await MusaitlikSayfasiAsync(id, form);
         }
 
-        TempData["Mesaj"] = $"{HaftaGunleri.Ad(aralik.Gun)} {aralik.BaslangicSaati:HH.mm}–{aralik.BitisSaati:HH.mm} eklendi.";
+        TempData["Mesaj"] = $"{HaftaGunleri.Ad(aralik.Gun)} {aralik.BaslangicSaati:HH.mm}-{aralik.BitisSaati:HH.mm} eklendi.";
         return RedirectToAction(nameof(Musaitlik), new { id });
     }
 
@@ -207,7 +207,7 @@ public class YonetimVeterinerController : Controller
         return RedirectToAction(nameof(Musaitlik), new { id });
     }
 
-    // Müsaitlik sayfası her açılışta yeniden hazırlanır; formlar hekimin numarasıyla gönderilir
+    // Sayfa her seferinde yeniden hazırlanır, formlar hekimin numarasıyla gider
     private async Task<IActionResult> MusaitlikSayfasiAsync(int hekimId, MusaitlikFormVM form)
     {
         var tablo = await _musaitlikServisi.TabloyuGetirAsync(hekimId);
@@ -219,8 +219,8 @@ public class YonetimVeterinerController : Controller
         return View(nameof(Musaitlik), new MusaitlikSayfasiVM(tablo) { Form = form, RotaHekimId = hekimId });
     }
 
-    // Formun seçenekleri ViewBag ile gönderilir: klinik listesi, seçili kliniğin adı ve hizmetleri, uzmanlıklar.
-    // Klinik seçilmemişse ya da bulunamazsa KlinikAdi boş kalır ve form klinik seçimiyle başlar.
+    // Seçenekler ViewBag ile gider: klinikler, seçili kliniğin hizmetleri, uzmanlıklar
+    // Klinik seçilmediyse KlinikAdi boş kalır ve form klinik seçimiyle başlar
     private async Task SecenekleriHazirlaAsync(int? klinikId)
     {
         var klinikler = await _klinikServisi.KlinikleriListeleAsync();
@@ -237,13 +237,13 @@ public class YonetimVeterinerController : Controller
         ViewBag.UzmanlikSecenekleri = await _uzmanlikServisi.UzmanliklariListeleAsync();
     }
 
-    // Formdaki bilgilerden hekim kaydı oluşturulur; doğrulama geçtiyse boş değer kalmaz
+    // Formdan hekim kaydı oluşturulur, doğrulama geçtiyse boş alan kalmaz
     private static Veteriner FormdanVeteriner(VeterinerFormVM model)
     {
         return new Veteriner
         {
             Id = model.Id,
-            KlinikId = model.KlinikId ?? 0,
+            KlinikId = model.KlinikId.GetValueOrDefault(),
             Ad = model.Ad.Trim(),
             Soyad = model.Soyad.Trim(),
             Telefon = model.Telefon.Trim()

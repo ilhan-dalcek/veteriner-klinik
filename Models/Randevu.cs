@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace VeterinerKlinik.Models;
 
-// Randevu; Bekliyor olarak oluşur, hekim ya da admin onaylar veya reddeder
+// Randevu Bekliyor olarak oluşur, hekim ya da admin onaylar veya reddeder
 public class Randevu
 {
     public int Id { get; set; }

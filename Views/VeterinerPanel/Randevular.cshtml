@@ -35,7 +35,7 @@ else
                     <th scope="col">Hayvan</th>
                     <th scope="col">Hizmet</th>
                     <th scope="col">Durum</th>
-                    <th scope="col"><span class="visually-hidden">İşlemler</span></th>
+                    <th scope="col"></th>
                 </tr>
             </thead>
             <tbody>
@@ -44,7 +44,7 @@ else
                     <tr>
                         <td class="text-nowrap">
                             @randevu.BaslangicZamani.ToString("d MMMM yyyy dddd")
-                            <div class="small text-body-secondary">@randevu.BaslangicZamani.ToString("HH.mm")–@randevu.BitisZamani.ToString("HH.mm")</div>
+                            <div class="small text-body-secondary">@($"{randevu.BaslangicZamani:HH.mm}-{randevu.BitisZamani:HH.mm}")</div>
                         </td>
                         <td>
                             @randevu.EvcilHayvan?.Ad
@@ -54,7 +54,7 @@ else
                         <td><durum-rozeti durum="@randevu.Durum" /></td>
                         <td class="text-end text-nowrap">
                             <partial name="_OnayDugmeleri" model="randevu" />
-                            @* Onaylanan randevu, saati gelince tamamlanır; servis bunu ayrıca denetler *@
+                            @* Onaylanan randevu saati gelince tamamlanır, servis de denetler *@
                             @if (randevu.Durum == RandevuDurumu.Onaylandi && randevu.BaslangicZamani <= simdi)
                             {
                                 <form asp-action="Tamamla" asp-route-id="@randevu.Id" method="post" class="d-inline">

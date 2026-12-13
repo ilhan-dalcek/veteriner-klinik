@@ -1,6 +1,6 @@
 namespace VeterinerKlinik.Servisler;
 
-// IFotografServisi'nin dosyaları proje klasöründeki Yuklemeler altında tutan hâli
+// IFotografServisi'nin dosyaları proje klasöründeki Yuklemeler altında tutan hali
 public class FotografServisi : IFotografServisi
 {
     private readonly string _klasor;
@@ -15,7 +15,7 @@ public class FotografServisi : IFotografServisi
     {
         Directory.CreateDirectory(_klasor);
 
-        // Kullanıcının verdiği dosya adı kullanılmaz, yalnızca uzantısı alınır ([IzinliResim] uzantıyı denetledi)
+        // Kullanıcının verdiği dosya adı kullanılmaz, yalnızca uzantısı alınır
         var uzanti = Path.GetExtension(dosya.FileName).ToLowerInvariant();
         var dosyaAdi = Guid.NewGuid().ToString("N") + uzanti;
 
@@ -43,7 +43,7 @@ public class FotografServisi : IFotografServisi
 
     public string? YolGetir(string dosyaAdi)
     {
-        // Ad veritabanından gelir; yine de klasör dışını gösteren bir ad (..\dosya) kabul edilmez
+        // Ad veritabanından gelse de klasör dışını gösteren ad (..\dosya) kabul edilmez
         if (Path.GetFileName(dosyaAdi) != dosyaAdi)
         {
             return null;

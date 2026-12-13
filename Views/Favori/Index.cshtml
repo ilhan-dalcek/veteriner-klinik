@@ -2,7 +2,7 @@
 @{
     ViewData["Title"] = "Favori hekimlerim";
 
-    // Hekimler kliniklerine göre gruplanır; servis listeyi klinik adına göre sıralı getirir
+    // Hekimler kliniğe göre gruplanır, liste zaten klinik adına göre sıralı gelir
     var klinikGruplari = Model.GroupBy(hekim => hekim.KlinikId).ToList();
 }
 
@@ -21,8 +21,8 @@ else
     foreach (var grup in klinikGruplari)
     {
         var klinik = grup.First().Klinik!;
-        <section class="mb-4" aria-labelledby="klinik-@klinik.Id">
-            <h2 id="klinik-@klinik.Id" class="h5 mb-3">
+        <section class="mb-4">
+            <h2 class="h5 mb-3">
                 <a asp-controller="Klinik" asp-action="Detay" asp-route-id="@klinik.Id">@klinik.Ad</a>
             </h2>
             <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">

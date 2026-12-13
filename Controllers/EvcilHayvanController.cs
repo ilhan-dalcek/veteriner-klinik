@@ -8,8 +8,9 @@ using VeterinerKlinik.ViewModels;
 
 namespace VeterinerKlinik.Controllers;
 
-// Üyenin kendi evcil hayvanları; yalnızca Üye rolü girer.
-// Hayvanın sahibi formdan ya da adresten değil giriş yapan hesaptan alınır; başkasının hayvanı 404 döner.
+// Üyenin kendi evcil hayvanları, yalnızca Üye rolü girer
+// Hayvanın sahibi formdan değil giriş yapan hesaptan alınır
+// Başkasının hayvanı 404 döner
 [Authorize(Roles = Roller.Uye)]
 public class EvcilHayvanController : Controller
 {
@@ -48,7 +49,7 @@ public class EvcilHayvanController : Controller
         return View(hayvan);
     }
 
-    // Fotoğraf wwwroot dışında durduğu için bu action ile gönderilir; yalnızca hayvanın sahibi görebilir
+    // Fotoğraf wwwroot dışında olduğu için bu action ile gönderilir, yalnızca sahibi görür
     public async Task<IActionResult> Fotograf(int id)
     {
         var hayvan = await _hayvanServisi.HayvanGetirAsync(id, SahipId());
@@ -65,7 +66,7 @@ public class EvcilHayvanController : Controller
 
         // Tarayıcı dosyanın içeriğine bakıp onu resimden başka bir şey (ör. HTML) sanmasın
         Response.Headers["X-Content-Type-Options"] = "nosniff";
-        // Fotoğraf yalnızca sahibine ait; tarayıcı her açılışta değişip değişmediğini sunucuya sorar
+        // private: yalnızca tarayıcı saklar, no-cache: her açılışta sunucuya sorulur
         Response.Headers.CacheControl = "private, no-cache";
         return PhysicalFile(yol, _fotografServisi.IcerikTuru(hayvan.FotografAdi));
     }
@@ -80,7 +81,7 @@ public class EvcilHayvanController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Ekle(EvcilHayvanFormVM model)
     {
-        // Yeni kaydın numarasını veritabanı verir; formdan gelen değer kullanılmaz
+        // Yeni hayvanın numarasını veritabanı verir
         model.Id = 0;
 
         if (!ModelState.IsValid)
@@ -112,7 +113,7 @@ public class EvcilHayvanController : Controller
             return NotFound();
         }
 
-        // Formda mevcut fotoğrafın küçük hâli gösterilir
+        // Formda mevcut fotoğrafın küçük hali gösterilir
         ViewBag.FotografVar = hayvan.FotografAdi != null;
         return View("Form", new EvcilHayvanFormVM
         {
@@ -129,11 +130,11 @@ public class EvcilHayvanController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Duzenle(int id, EvcilHayvanFormVM model)
     {
-        // Düzenlenen hayvanın numarası adresten gelir (Duzenle/5)
+        // Numara adresten gelir
         model.Id = id;
         var sahipId = SahipId();
 
-        // Form hatalı olsa bile başkasının hayvanı için form gösterilmez
+        // Önce hayvanın bu üyenin olup olmadığına bakılır
         var mevcut = await _hayvanServisi.HayvanGetirAsync(id, sahipId);
         if (mevcut == null)
         {
@@ -170,7 +171,7 @@ public class EvcilHayvanController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // Silme onay sayfası; hayvan silinemiyorsa nedeni, aşı kayıtları varsa uyarı ViewBag ile gösterilir
+    // Silme onay sayfası. Hayvan silinemiyorsa nedeni, aşısı varsa uyarı gösterilir
     [HttpGet]
     public async Task<IActionResult> Sil(int id)
     {
@@ -199,7 +200,7 @@ public class EvcilHayvanController : Controller
         var engel = await _hayvanServisi.HayvanSilAsync(id, sahipId);
         if (engel != null)
         {
-            // Onay sayfası açıkken hayvana randevu alınmış olabilir; sayfa nedeniyle yeniden açılır
+            // Onay sayfası açıkken hayvana randevu alınmış olabilir, sayfa nedeniyle tekrar açılır
             return RedirectToAction(nameof(Sil), new { id });
         }
 
@@ -210,16 +211,16 @@ public class EvcilHayvanController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // Giriş yapan üyenin numarası; sayfa [Authorize] ile korunduğu için boş gelmez
+    // Giriş yapan üyenin numarası
     private string SahipId()
     {
         return _kullaniciYoneticisi.GetUserId(User) ?? string.Empty;
     }
 
-    // Formdaki bilgilerden hayvan kaydı oluşturulur; doğrulama geçtiği için zorunlu alanlar boş değildir
+    // Formdan hayvan kaydı oluşturulur, doğrulama geçtiği için zorunlu alanlar doludur
     private static EvcilHayvan FormdanHayvan(EvcilHayvanFormVM model)
     {
-        // Irk isteğe bağlı; yalnızca boşluk yazıldıysa da boş sayılır
+        // Irk isteğe bağlı, yalnızca boşluk yazıldıysa da boş sayılır
         string? irk = null;
         if (!string.IsNullOrWhiteSpace(model.Irk))
         {

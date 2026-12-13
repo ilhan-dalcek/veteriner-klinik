@@ -23,7 +23,7 @@
 }
 else
 {
-    @* Süzgeç formu GET ile gönderilir; seçimler adres çubuğunda ?klinikId=1&uzmanlikId=2 olarak görünür *@
+    @* Süzgeç formu GET ile gider, seçimler adreste görünür *@
     <form asp-action="Index" method="get" class="d-flex flex-wrap align-items-end gap-2 mb-3">
         <div>
             <label for="klinikId" class="form-label small mb-1">Klinik</label>
@@ -54,7 +54,7 @@ else
                         <th scope="col">Klinik</th>
                         <th scope="col">Uzmanlık</th>
                         <th scope="col" class="text-end">Hizmet</th>
-                        <th scope="col"><span class="visually-hidden">İşlemler</span></th>
+                        <th scope="col"></th>
                     </tr>
                 </thead>
                 <tbody>

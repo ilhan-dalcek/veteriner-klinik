@@ -5,7 +5,7 @@ using VeterinerKlinik.Servisler;
 
 namespace VeterinerKlinik.Controllers.Yonetim;
 
-// Yönetim panelinin ana sayfası; yalnızca Admin rolü girebilir
+// Yönetim panelinin ana sayfası, yalnızca Admin rolü girebilir
 [Authorize(Roles = Roller.Admin)]
 public class YonetimController : Controller
 {

@@ -3,7 +3,7 @@
     var yeni = Model.Id == 0;
     ViewData["Title"] = yeni ? "Randevu al" : "Randevuyu düzenle";
 
-    // Seçenekler controller'da hazırlanır; hizmet seçilmediyse Hizmet boştur
+    // Seçenekler controller'da hazırlanır, hizmet seçilmediyse Hizmet boştur
     var hizmet = ViewBag.Hizmet as Hizmet;
     var saatler = ViewBag.Saatler as List<TimeOnly> ?? new List<TimeOnly>();
     var hayvanlar = ViewBag.Hayvanlar as List<EvcilHayvan> ?? new List<EvcilHayvan>();
@@ -11,8 +11,8 @@
 
 <h1 class="h3 mb-3">@ViewData["Title"]</h1>
 
-@* 1. adım: hizmet seçilir, sayfa o hizmeti veren hekimlerle yeniden açılır (GET, JavaScript yok).
-   Düzenlemede hizmet değişmediği için bu adım görünmez. *@
+@* 1. adım: hizmet seçilir, sayfa o hizmeti veren hekimlerle yeniden açılır (GET ile, JavaScript yok) *@
+@* Düzenlemede hizmet değişmediği için bu adım görünmez *@
 @if (yeni)
 {
     <form asp-action="Al" method="get" class="vk-panel vk-form-genis p-3 p-sm-4 mb-3 d-flex flex-wrap align-items-end gap-2">
@@ -40,7 +40,7 @@ else if (hayvanlar.Count == 0)
 }
 else
 {
-    @* Form, sayfanın açıldığı adrese gönderilir: Al?hizmetId=3 ya da Duzenle/12 *@
+    @* Form açıldığı adrese gönderilir *@
     <form method="post" class="vk-panel vk-form-genis p-3 p-sm-4">
         <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
         @if (yeni)
@@ -49,7 +49,7 @@ else
         }
 
         <p class="mb-3">
-            <strong>@hizmet.Ad</strong> · @hizmet.Klinik?.Ad · @hizmet.SureDakika dk · @hizmet.Ucret.ToString("C")
+            <strong>@hizmet.Ad</strong>, @hizmet.Klinik?.Ad, @hizmet.SureDakika dk, @hizmet.Ucret.ToString("C")
         </p>
 
         <div class="mb-3">
@@ -97,7 +97,7 @@ else
 
         <div class="d-flex gap-2">
             <button type="submit" class="btn btn-primary">@(yeni ? "Randevu al" : "Kaydet")</button>
-            @* "İptal et" randevuyu iptal etmek demek; bu bağlantı yalnızca formdan çıkar *@
+            @* Vazgeç yalnızca formdan çıkar, randevuyu iptal etmez *@
             <a class="btn btn-outline-primary" asp-action="Index">Vazgeç</a>
         </div>
     </form>

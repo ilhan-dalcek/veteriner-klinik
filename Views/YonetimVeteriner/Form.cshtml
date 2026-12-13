@@ -4,12 +4,12 @@
     var yeni = Model.Id == 0;
     ViewData["Title"] = yeni ? "Hekim ekle" : "Hekimi düzenle";
 
-    // Seçenekler controller'da hazırlanır; klinik seçilmediyse KlinikAdi boştur
+    // Klinik seçilmediyse KlinikAdi boştur
     var klinikAdi = ViewBag.KlinikAdi as string;
     var hizmetler = ViewBag.Hizmetler as List<Hizmet> ?? new List<Hizmet>();
     var uzmanliklar = ViewBag.UzmanlikSecenekleri as List<UzmanlikOzeti> ?? new List<UzmanlikOzeti>();
 
-    // Eklemede model VeterinerEkleVM'dir; düzenlemede bu değişken boş kalır
+    // Eklemede model VeterinerEkleVM'dir, düzenlemede bu değişken boş kalır
     var ekleModeli = Model as VeterinerEkleVM;
 }
 
@@ -39,11 +39,11 @@ else if (uzmanliklar.Count == 0)
 }
 else
 {
-    @* Form, sayfanın açıldığı adrese gönderilir: Ekle?klinikId=1 ya da Duzenle/5 *@
+    @* Form açıldığı adrese gönderilir *@
     <form method="post" class="vk-panel vk-form-genis p-3 p-sm-4">
         <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
 
-        @* Hekimin kliniği sonradan değiştirilemez; düzenlemede servis bu alanı kullanmaz *@
+        @* Hekimin kliniği sonradan değişmez, düzenlemede servis bu alanı kullanmaz *@
         <input type="hidden" asp-for="KlinikId" />
         @if (!yeni)
         {
@@ -78,12 +78,12 @@ else
 
         <fieldset class="mb-3">
             <legend class="h6 mb-2">Uzmanlık alanları</legend>
-            @* "En az bir" kuralı (dogrulama-tr.js) ilk kutuya yazılır; tarayıcı aynı adlı kutuları birlikte sayar *@
-            <div class="vk-secim-listesi">
+            @* "En az bir" kuralı ilk kutuya yazılır, aynı adlı kutular birlikte sayılır *@
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-0">
                 @for (var i = 0; i < uzmanliklar.Count; i++)
                 {
                     var uzmanlik = uzmanliklar[i];
-                    <div class="form-check">
+                    <div class="col form-check">
                         <input class="form-check-input" type="checkbox" id="uzmanlik-@uzmanlik.Id"
                                name="UzmanlikIdleri" value="@uzmanlik.Id"
                                checked="@Model.UzmanlikIdleri.Contains(uzmanlik.Id)"
@@ -105,10 +105,10 @@ else
             else
             {
                 <p class="small text-body-secondary mb-2">İsteğe bağlı. Listede yalnızca bu kliniğin hizmetleri var.</p>
-                <div class="vk-secim-listesi">
+                <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-0">
                     @foreach (var hizmet in hizmetler)
                     {
-                        <div class="form-check">
+                        <div class="col form-check">
                             <input class="form-check-input" type="checkbox" id="hizmet-@hizmet.Id"
                                    name="HizmetIdleri" value="@hizmet.Id"
                                    checked="@Model.HizmetIdleri.Contains(hizmet.Id)" />
@@ -121,7 +121,7 @@ else
 
         <div class="d-flex gap-2">
             <button type="submit" class="btn btn-primary">Kaydet</button>
-            <a class="btn btn-outline-primary" asp-action="Index" asp-route-klinikId="@Model.KlinikId">İptal</a>
+            <a class="btn btn-outline-primary" asp-action="Index" asp-route-klinikId="@Model.KlinikId">Vazgeç</a>
         </div>
     </form>
 }
