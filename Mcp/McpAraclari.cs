@@ -24,7 +24,8 @@ public class McpAraclari
         _randevuServisi = randevuServisi;
     }
 
-    [McpServerTool(Name = "klinik_hizmetleri")]
+    // ReadOnly = true: asistana bu aracın hiçbir veriyi değiştirmediğini bildirir
+    [McpServerTool(Name = "klinik_hizmetleri", ReadOnly = true)]
     [Description("Klinikleri, hizmetlerini (numara, süre, ücret) ve her hizmeti veren hekimleri numaralarıyla listeler. randevu_olustur için gereken hizmetId ve veterinerId buradan öğrenilir.")]
     public async Task<List<KlinikDto>> KlinikHizmetleri(
         // Varsayılan boş metin, çünkü null olabilen tür bazı istemcilerde sorun çıkarır
@@ -50,7 +51,7 @@ public class McpAraclari
         }).ToList();
     }
 
-    [McpServerTool(Name = "asi_takvimi")]
+    [McpServerTool(Name = "asi_takvimi", ReadOnly = true)]
     [Description("Anahtarın sahibi olan üyenin bu adlı hayvanının yapılan ve yaklaşan aşılarını döndürür. Aynı adda birden çok hayvan varsa hepsi, türü ve doğum tarihiyle döner.")]
     public async Task<List<AsiTakvimiDto>> AsiTakvimi(
         ClaimsPrincipal? kullanici,
